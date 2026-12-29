@@ -17,20 +17,32 @@
 <meta property="og:description" content="你自己的护肤品牌，从想法到上架——一间奥克兰工作室。">
 <meta property="og:url" content="https://oeuvre.co.nz/zh/services/brand-workshop/">
 <meta property="og:image" content="https://oeuvre.co.nz/assets/img/brand-workshop/drawing.jpg">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1358">
+<meta property="og:image:alt" content="贴在工作室墙上的滴管瓶和按压瓶技术图纸">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="品牌孵化 — 你自己的护肤品牌，从想法到上架 | Oeuvre">
+<meta name="twitter:description" content="你自己的护肤品牌，从想法到上架——一间奥克兰工作室。">
+<meta name="twitter:image" content="https://oeuvre.co.nz/assets/img/brand-workshop/drawing.jpg">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://oeuvre.co.nz/zh/"},{"@type":"ListItem","position":2,"name":"服务","item":"https://oeuvre.co.nz/zh/services/"},{"@type":"ListItem","position":3,"name":"品牌孵化","item":"https://oeuvre.co.nz/zh/services/brand-workshop/"}]},{"@type":"Service","name":"品牌孵化","serviceType":"护肤品牌开发","description":"为新的护肤品牌提供产品规划、配方与打样、品牌设计、包装、网站和生产。","provider":{"@id":"https://oeuvre.co.nz/#org"},"areaServed":"NZ"}]}</script>
+<link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://oeuvre.co.nz/zh/"},{"@type":"ListItem","position":2,"name":"服务","item":"https://oeuvre.co.nz/zh/services/"},{"@type":"ListItem","position":3,"name":"品牌孵化","item":"https://oeuvre.co.nz/zh/services/brand-workshop/"}]},{"@type":"Service","name":"品牌孵化","serviceType":"护肤品牌开发","description":"为新的护肤品牌提供产品规划、配方与打样、品牌设计、包装、网站和生产。","provider":{"@type":"Organization","@id":"https://oeuvre.co.nz/#org","name":"Oeuvre","url":"https://oeuvre.co.nz/"},"areaServed":["Auckland","New Zealand"]}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;800;900&amp;family=Geist+Mono:wght@300;400&amp;family=Noto+Sans+SC:wght@300;900&amp;display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;800;900&amp;family=Geist+Mono:wght@300;400&amp;family=Noto+Sans+SC:wght@300;900&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;800;900&amp;family=Geist+Mono:wght@300;400&amp;family=Noto+Sans+SC:wght@300;900&amp;display=swap"></noscript>
 <style>
 /* Brand Workshop — black ground like the rest of the site, soft light cards */
+/* what stands in until Inter Tight arrives, set to its width, so no line breaks anew when it does */
+@font-face { font-family: "Inter Tight Fallback"; src: local("Arial"), local("Roboto"); size-adjust: 96%; ascent-override: 101%; descent-override: 25%; line-gap-override: 0%; }
 :root {
   --bg: #000; --fg: #fff; --dim: rgba(255,255,255,.58); --card: #efefef; --blue: #d6e2ec; --line: rgba(255,255,255,.16);
   --ink: #171717; --ink-dim: #8b8b8b;
   --r: 8px; --max: 1080px; --gutter: clamp(16px, 4vw, 56px);
-  --font: "Inter Tight", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font: "Inter Tight", "Inter Tight Fallback", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --mono: "Geist Mono", ui-monospace, Menlo, monospace;
   color-scheme: dark;
 }
@@ -181,7 +193,7 @@ main { padding-top: 76px; }
 
   <main id="main">
     <figure class="hero">
-      <img src="/assets/img/brand-workshop/drawing.jpg" width="2400" height="1358" alt="贴在工作室墙上的滴管瓶和按压瓶技术图纸" fetchpriority="high">
+      <img src="/assets/img/brand-workshop/drawing.jpg" srcset="/assets/img/brand-workshop/drawing-1200.webp 1200w, /assets/img/brand-workshop/drawing.webp 2400w" sizes="100vw" width="2400" height="1358" alt="贴在工作室墙上的滴管瓶和按压瓶技术图纸" fetchpriority="high">
       <div class="veil"></div>
       <div class="mid"><h1>品牌孵化</h1><p class="sub">一个护肤品牌的诞生，从来不止一瓶好产品。</p></div>
     </figure>

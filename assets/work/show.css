@@ -6,6 +6,11 @@
 #stage.drag { cursor: grabbing; }
 .disc { position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); padding: 0; border-radius: 50%; will-change: transform; -webkit-tap-highlight-color: transparent; }
 /* no ring round a cover: the one in the middle, with its name under it, is the one in focus */
+/* the first one stands in its place before the script runs, so it is there with the page; the script takes over from the same spot */
+#stage { --d: min(74dvh, 60vw); --cy: 45.5dvh; }
+.js #discs .disc { visibility: hidden; }
+.js #discs .disc:first-child { visibility: visible; transform: translate3d(calc(50vw - var(--d) / 2), calc(var(--cy) - var(--d) / 2), 0); }
+.disc .txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .disc:focus-visible { outline: 0; }
 .disc .obj { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
 .disc .obj { will-change: transform; pointer-events: none; }
@@ -24,10 +29,12 @@
 #scroll { height: 100%; overflow-y: auto; overflow-x: clip; outline: 0; overscroll-behavior: contain; }
 #case .big { margin: 0; font-size: clamp(34px, 4.7vw, 78px); font-weight: 500; letter-spacing: -.006em; line-height: 1.02; text-wrap: balance; }
 #case .small { margin: 0; font-size: 15px; line-height: 1.45; opacity: .62; }
+#case .cta-link { font-weight: 500; }   /* a project is in English, also on the Chinese page, which sets its own links heavier */
 .say { transition: opacity .5s, transform .9s var(--ease); }
 .wait .say { opacity: 0; transform: translateY(24px); }
 
 @media (max-width: 760px) {
+  #stage { --d: min(80vw, 50dvh); --cy: 42dvh; }
   #caption { flex-direction: column; align-items: flex-start; gap: 14px; }
   #caption .nm { font-size: 21vw; }
   #caption .ln { text-align: left; font-size: 17px; min-height: 2.7em; }
@@ -40,3 +47,14 @@
 .in-case .mini { display: none; }
 .in-case.bar-dark .bar { color: #0b0c14; }
 .in-case.bar-diff .bar { mix-blend-mode: difference; }
+
+/* without script: the projects as a plain list, and the text of the one asked for */
+.no-js .p-show { height: auto; overflow: auto; }
+.no-js #stage { position: static; overflow: visible; padding: 120px var(--gutter) 40px; touch-action: auto; user-select: auto; -webkit-user-select: auto; cursor: auto; }
+.no-js .disc:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.no-js #caption { display: none; }
+.no-js .disc { position: static; display: block; width: auto; height: auto; border-radius: 0; margin: 0 0 32px; text-align: left; }
+.no-js .disc .obj { position: static; width: 220px; height: 220px; }
+.no-js .disc .txt { position: static; display: block; width: auto; height: auto; clip-path: none; white-space: normal; margin-top: 12px; }
+.no-js #case { display: block !important; position: static; clip-path: none; }
+.no-js #scroll { height: auto; overflow: visible; }

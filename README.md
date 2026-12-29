@@ -6,7 +6,8 @@ Static site for Oeuvre (BNB Management Consulting Ltd). Plain files, no build st
 - `tools/build.py` — renders the pages from the content file: `python3 tools/build.py`
   (writes `index.html`, `work/…`, `services/`, `studio/`, `contact/`, `404.html`, `sitemap.xml`, `robots.txt`).
 - `assets/site.css`, `assets/site.js` — styles and behaviour; `assets/img/` — project images.
-- `work/index.html` + `assets/work/` — the Work page: a row of discs; BeiCare opens. Kept by hand, `build.py` skips it.
+- `work/` + `assets/work/`: the Work page, a row of discs; BeiCare opens. The projects are in `content/*.json` under `work`, the text of an open project in `content/work/`.
+- `docs/seo.md`: titles, descriptions, structured data, sitemap, llms.txt: what is automatic and how to override it. Check with `python3 tools/seo_check.py`.
 - `being/` — the home-page figure (iframe), synced from the prototype with `tools/sync_being.sh`. Contract: `docs/being-contract.md`.
 - `api/` — `talk.php` (production voice endpoint), `persona.php`, `README.md` (setup, cost guards).
 - `docs/architecture.md` — sitemap, content, tone, languages, motion.

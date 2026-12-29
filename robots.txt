@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /proto/
-Disallow: /tools/
+Disallow: /api/
 Sitemap: https://oeuvre.co.nz/sitemap.xml

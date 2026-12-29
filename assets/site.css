@@ -1,4 +1,6 @@
 /* Oeuvre — site styles. Monochrome; one dot as the only ornament. */
+/* what stands in until Inter Tight arrives, set to its width, so no line breaks anew when it does */
+@font-face { font-family: "Inter Tight Fallback"; src: local("Arial"), local("Roboto"); size-adjust: 96%; ascent-override: 101%; descent-override: 25%; line-gap-override: 0%; }
 :root {
   --bg: #000;
   --fg: #fff;
@@ -7,7 +9,7 @@
   --line: rgba(255, 255, 255, .16);
   --gutter: clamp(16px, 4vw, 56px);
   --max: 1360px;
-  --font: "Inter Tight", "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  --font: "Inter Tight", "Inter Tight Fallback", "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
   --ease: cubic-bezier(.2, .7, .2, 1);
   color-scheme: dark;
 }
@@ -231,7 +233,7 @@ html.arriving .page-title .ch, .page-title.late .ch { --d: 520ms; }
   clip-path: inset(0 100% 0 0); transition: clip-path .8s var(--ease); }
 .svc summary:hover::before, .svc summary:focus-visible::before, .svc details[open] summary::before { clip-path: inset(0 0 0 0); }
 .svc .n { font-size: 13px; color: var(--dim); position: relative; }
-.svc .sn { font-size: clamp(2rem, 6vw, 5.4rem); font-weight: 500; letter-spacing: -.05em; line-height: .95; position: relative; }
+.svc .sn { margin: 0; font-size: clamp(2rem, 6vw, 5.4rem); font-weight: 500; letter-spacing: -.05em; line-height: .95; position: relative; }
 .svc .pm { position: relative; width: 22px; height: 22px; }
 .svc .pm::before, .svc .pm::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 1.5px; background: currentColor; transition: transform .4s var(--ease); }
 .svc .pm::after { transform: rotate(90deg); }
@@ -251,10 +253,10 @@ html.arriving .page-title .ch, .page-title.late .ch { --d: 520ms; }
 .btn.ghost { border-color: var(--faint); }
 
 /* ---------- studio ---------- */
-.statement-big { font-size: clamp(2.1rem, 5.6vw, 5.6rem); font-weight: 400; letter-spacing: -.05em; line-height: .98; margin: 0 0 clamp(72px, 14vh, 140px); max-width: 15ch; }
+.statement-big { font-size: clamp(2.1rem, 5.6vw, 5.6rem); font-weight: 400; letter-spacing: -.05em; line-height: .98; margin: 0 0 clamp(72px, 14vh, 140px); max-width: 8.672em; }   /* 15 figures of Inter Tight; in em, so the line breaks do not wait for the font */
 .js .statement-big span { color: var(--faint); transition: color .6s; }
 .js .statement-big span.on { color: var(--fg); }
-.studio-body { display: grid; gap: 22px; max-width: 44ch; margin-left: auto; font-size: clamp(1.1rem, 1.7vw, 1.4rem); line-height: 1.45; margin-bottom: clamp(72px, 14vh, 140px); }
+.studio-body { display: grid; gap: 22px; max-width: 25.62em; margin-left: auto; font-size: clamp(1.1rem, 1.7vw, 1.4rem); line-height: 1.45; margin-bottom: clamp(72px, 14vh, 140px); }
 .studio-body p { margin: 0; }
 .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; border-top: 1px solid var(--line); padding-top: 24px; }
 .principles .n { font-size: 13px; color: var(--dim); }
@@ -348,6 +350,7 @@ html.arriving .page-title .ch, .page-title.late .ch { --d: 520ms; }
 
 /* ---------- services: link out to the Brand Workshop page ---------- */
 .workshop { display: grid; grid-template-columns: 3.4em auto 1fr auto; align-items: baseline; gap: 12px 24px; margin-top: clamp(40px, 7vh, 72px); padding: clamp(22px, 3.4vh, 34px) 0; border-top: 1px solid var(--fg); border-bottom: 1px solid var(--line); text-decoration: none; }
+.workshop + .workshop { margin-top: 0; border-top: 0; }
 .workshop .k { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
 .workshop .wn { font-size: clamp(2rem, 6vw, 5.4rem); font-weight: 500; letter-spacing: -.05em; line-height: .95; }
 .workshop .wt { color: var(--dim); font-size: 17px; }
@@ -356,7 +359,7 @@ html.arriving .page-title .ch, .page-title.late .ch { --d: 520ms; }
 @media (max-width: 720px) { .workshop { grid-template-columns: 1fr auto; } .workshop .k, .workshop .wt { grid-column: 1 / -1; } .workshop .wn { grid-column: 1; } }
 
 /* ---------- Chinese (思源黑体): the heaviest weight for menus and titles, light for everything else ---------- */
-:root:lang(zh) { --font: "Inter Tight", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+:root:lang(zh) { --font: "Inter Tight", "Inter Tight Fallback", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
 :lang(zh) body { font-weight: 300; }
 :lang(zh) .page-title, :lang(zh) .word, :lang(zh) .svc .sn, :lang(zh) .workshop .wn, :lang(zh) .cta-link,
 :lang(zh) .principles h3, :lang(zh) .row .nm, :lang(zh) .mail, :lang(zh) .next strong { font-weight: 900; letter-spacing: -.02em; }

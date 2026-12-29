@@ -29,12 +29,33 @@
     "ctaLink": "Start a conversation",
     "homeTitle": "Oeuvre — Brand, Website & Digital Studio in Auckland, NZ",
     "homeH1": "Oeuvre — Brand and digital studio in Auckland. Creative thinking. Digital making.",
-    "metaDescription": "Oeuvre is an Auckland brand and digital studio. Brand identity, website design, digital products and motion — one small team, from first idea to launch.",
+    "metaDescription": "Oeuvre is an Auckland brand and digital studio. Brand identity, interactive websites, apps and AI tools for small business, from first idea to launch.",
     "ogAlt": "Oeuvre — Brand and digital studio, Auckland",
     "sameAs": [
       "https://www.instagram.com/oeuvre.akl/"
     ],
-    "clarityId": "z7bwtz0c8m"
+    "clarityId": "z7bwtz0c8m",
+    "descriptor": "Oeuvre, a brand and digital studio in Auckland, New Zealand",
+    "areaServed": [
+      "Auckland",
+      "New Zealand",
+      "Worldwide"
+    ],
+    "spoken": [
+      "en",
+      "zh",
+      "mi"
+    ],
+    "knowsAbout": [
+      "Brand identity",
+      "Interactive websites",
+      "App design and development",
+      "AI for small business",
+      "AI integration",
+      "Digital product design",
+      "Motion design",
+      "Skincare brand development"
+    ]
   },
   "languages": [
     {
@@ -80,224 +101,55 @@
   ],
   "work": {
     "title": "Work",
-    "metaDescription": "Selected brand, web and digital product work by Oeuvre, an Auckland studio: BeiCare, MUZI, Folio and ACE.",
-    "intro": "Selected projects. Each one taken from first idea to the thing people use.",
-    "next": "Next project",
-    "all": "All work",
-    "labels": {
-      "brief": "The brief",
-      "did": "What we did",
-      "result": "Where it is now",
-      "role": "Role",
-      "year": "Year",
-      "sector": "Sector",
-      "visit": "Visit"
-    },
-    "projects": [
-      {
-        "slug": "beicare",
-        "name": "BeiCare",
-        "outcome": "Natural skincare, freshly made in New Zealand — the shop people see, and the iPad app that runs the workshop behind it.",
-        "sector": "Skincare / made in NZ",
-        "year": "2026",
-        "tags": [
-          "Web",
-          "App",
-          "Operations"
-        ],
-        "link": {
-          "label": "beicare.co.nz",
-          "href": "https://beicare.co.nz"
-        },
-        "hero": {
-          "src": "/assets/img/beicare-site.jpg",
-          "alt": "The BeiCare website: a glass flask of oil over dried flowers, with the line “Freshly made, naturally cared.”",
-          "w": 1440,
-          "h": 900
-        },
-        "brief": "A small maker blends hydrosols, oils and balms by hand in small batches. The shop had to feel as fresh as the product. The workshop needed one calm screen that says what to make today.",
-        "did": [
-          "Shaped the shop around the product: botanical, warm, made in small batches.",
-          "Designed an iPad instrument panel for the workshop: today's batches, stock and work, on one screen.",
-          "Made every action direct — drag a batch, tap a line, done.",
-          "Built it bilingual: English first, Chinese one tap away."
-        ],
-        "result": "The shop is live at beicare.co.nz. The workshop app is in daily use on iPad.",
-        "gallery": [
-          {
-            "src": "/assets/img/beicare-site-mobile.jpg",
-            "alt": "The BeiCare website on a phone.",
-            "w": 780,
-            "h": 1688,
-            "fit": "contain",
-            "span": "half"
-          },
-          {
-            "kind": "dashboard",
-            "alt": "Workshop app — screens with demo data to come.",
-            "caption": "Workshop app. Screens with demo data to come.",
-            "span": "half"
-          }
-        ]
-      },
-      {
-        "slug": "muzi",
-        "name": "MUZI",
-        "outcome": "A New Zealand home and garden brand, from the soil bag to the online shop.",
-        "sector": "Home & garden / retail",
-        "year": "2026",
-        "tags": [
-          "Brand",
-          "Photography",
-          "E-commerce"
-        ],
-        "link": {
-          "label": "muzi.co.nz",
-          "href": "https://muzi.co.nz"
-        },
-        "hero": {
-          "src": "/assets/img/muzi-site.jpg",
-          "alt": "The MUZI website: four hand-made glazed pots on a pale background.",
-          "w": 1440,
-          "h": 900
-        },
-        "brief": "A specialist range of succulent soils, stones and pots needed to look as considered as the plants they hold — on the shelf, in store and online.",
-        "did": [
-          "Shaped the identity and the voice: Home & Garden, quiet and earthy.",
-          "Photographed the range in one consistent light.",
-          "Organised a catalogue of around three hundred products.",
-          "Built the shop at muzi.co.nz and the retail material around it."
-        ],
-        "result": "The shop is live at muzi.co.nz, with stock in Auckland retail.",
-        "gallery": [
-          {
-            "src": "/assets/img/muzi-site-new-in.jpg",
-            "alt": "The ‘New in’ row of the MUZI shop: soil bags and granules.",
-            "w": 1440,
-            "h": 700,
-            "span": "full"
-          },
-          {
-            "src": "/assets/img/muzi-maifan.jpg",
-            "alt": "An echeveria top-dressed with 2–4 mm Maifan stone.",
-            "w": 1800,
-            "h": 1800,
-            "span": "half"
-          },
-          {
-            "src": "/assets/img/muzi-diatomite.jpg",
-            "alt": "Succulents top-dressed with 2–4 mm diatomite.",
-            "w": 1800,
-            "h": 1800,
-            "span": "half"
-          },
-          {
-            "src": "/assets/img/muzi-site-mobile.jpg",
-            "alt": "The MUZI shop on a phone.",
-            "w": 780,
-            "h": 1688,
-            "fit": "contain",
-            "span": "half"
-          },
-          {
-            "src": "/assets/img/muzi-logo.png",
-            "alt": "The MUZI Home & Garden wordmark.",
-            "w": 520,
-            "h": 241,
-            "fit": "contain",
-            "graphic": true,
-            "span": "half"
-          }
-        ]
-      },
-      {
-        "slug": "folio",
-        "name": "Folio",
-        "outcome": "A quiet reading app with a daily edition you can read or listen to.",
-        "sector": "Media / reading",
-        "year": "2026",
-        "tags": [
-          "App",
-          "Editorial",
-          "Audio"
-        ],
-        "hero": {
-          "src": "/assets/img/folio-five-topics.jpg",
-          "alt": "Five Folio articles side by side on iPhone: environment, space, technology, business and world.",
-          "w": 2400,
-          "h": 1040
-        },
-        "brief": "Reading apps shout. Folio had to feel like a well-made paper: a daily edition with a beginning and an end, read or narrated, then put down.",
-        "did": [
-          "Designed a daily edition with a clear start and finish.",
-          "Set the type for long reading, in light and dark.",
-          "Chose a calm, natural narration voice and built background listening with lock-screen controls.",
-          "Kept the whole pipeline small enough to run every day."
-        ],
-        "result": "In private testing on iPhone.",
-        "gallery": [
-          {
-            "src": "/assets/img/folio-concept.jpg",
-            "alt": "Folio concept board: onboarding, interests, the daily edition, an article and membership.",
-            "w": 2400,
-            "h": 1600,
-            "span": "full"
-          },
-          {
-            "src": "/assets/img/folio-article.jpg",
-            "alt": "A Folio article: “XRISM sees a pulsar catch stellar wind”.",
-            "w": 740,
-            "h": 1600,
-            "fit": "contain",
-            "span": "full"
-          }
-        ]
-      },
-      {
-        "slug": "ace",
-        "name": "ACE",
-        "outcome": "A music player built around a reel of tape.",
-        "sector": "Music / interaction",
-        "year": "2026",
-        "tags": [
-          "Interaction",
-          "Motion",
-          "App"
-        ],
-        "hero": {
-          "src": "/assets/img/ace-reel.png",
-          "alt": "The ACE tape reel.",
-          "w": 2000,
-          "h": 2000,
-          "fit": "contain",
-          "graphic": true
-        },
-        "brief": "Music apps reduce a track to a progress bar. ACE gives it a body again: a tape reel that turns while the music plays, and that you turn to move through it.",
-        "did": [
-          "Made a tape reel the centre of the player, labelled like a tape box: title, date, master format.",
-          "The reel turns with the music: one full turn every twenty seconds.",
-          "Grab the reel and turn it to scrub, forwards or back.",
-          "Kept everything else quiet: one play button, a countdown, a plain track list."
-        ],
-        "result": "A private tool, used every day on one Mac.",
-        "gallery": [
-          {
-            "src": "/assets/img/ace-player.jpg",
-            "alt": "The ACE player: the reel, a play button, the countdown and the tape label.",
-            "w": 1101,
-            "h": 1400,
-            "fit": "contain",
-            "span": "full"
-          }
-        ]
-      }
+    "metaTitle": "Work — Brand, web and digital product projects | Oeuvre",
+    "metaDescription": "Selected brand, app and web work by Oeuvre, an Auckland studio: BeiCare, a custom AI-integrated app, with Folio, ACE and Stillora.",
+    "close": "Close",
+    "order": [
+      "beicare",
+      "folio",
+      "ace",
+      "stillora"
     ],
-    "publishDetail": false,
-    "metaTitle": "Work — Brand, web and digital product projects | Oeuvre"
+    "projects": {
+      "beicare": {
+        "name": "BeiCare",
+        "line": "A custom AI-integrated app for a New Zealand skincare brand.",
+        "page": {
+          "metaTitle": "BeiCare — Custom AI app for a New Zealand skincare brand | Oeuvre",
+          "h1": "BeiCare: a custom AI-integrated app for a New Zealand skincare brand",
+          "metaDescription": "How Oeuvre designed and built BeiCare, a custom iPad app that brings a New Zealand skincare brand’s daily operations together and lets AI take part in real work.",
+          "image": "/assets/work/m/og-beicare.jpg",
+          "imageAlt": "Two hands, one of grains and one a single line, meet at a white dot",
+          "languages": [
+            "en"
+          ],
+          "app": {
+            "operatingSystem": "iPadOS",
+            "applicationCategory": "BusinessApplication",
+            "url": "https://apps.apple.com/nz/app/beicare/id6841932445"
+          }
+        },
+        "about": "AI reads a supplier receipt and fills in the stock entry; a person checks and confirms it. Product design, software development, AI integration, business systems."
+      },
+      "folio": {
+        "name": "Folio",
+        "line": "A quiet reading app with a daily edition.",
+        "about": "In private testing."
+      },
+      "ace": {
+        "name": "ACE",
+        "line": "A music player built around a reel of tape.",
+        "about": "A private tool, not released."
+      },
+      "stillora": {
+        "name": "Stillora",
+        "line": "A visual and digital identity for a handpan brand."
+      }
+    }
   },
   "services": {
     "title": "Services",
-    "metaDescription": "Brand identity, websites, digital products, motion and content from one Auckland studio. Hire one discipline, or all of them.",
+    "metaDescription": "Brand identity, websites, apps, AI tools for small business, motion and content from one Auckland studio. Hire one discipline, or all of them.",
     "intro": "Five disciplines, one team. Hire one, or all of them.",
     "closing": "One team, start to finish — and after.",
     "cta": "Start a project",
@@ -317,14 +169,14 @@
       {
         "id": "product",
         "name": "Digital product",
-        "what": "Apps and tools people use every day.",
+        "what": "Apps and tools people use every day, with AI where it helps.",
         "get": "Research, UX, UI, build, launch and care.",
         "time": "8–20 weeks"
       },
       {
         "id": "web",
         "name": "Web",
-        "what": "Sites and shops that are easy to run.",
+        "what": "Sites and shops that are easy to run, and interactive ones when the idea asks for it.",
         "get": "Content design, build, hosting, search basics and a care plan.",
         "time": "4–10 weeks"
       },
@@ -345,21 +197,30 @@
       }
     ],
     "metaTitle": "Services — Brand, web and digital product design | Oeuvre",
-    "workshop": {
-      "kicker": "New",
-      "name": "Brand Workshop",
-      "text": "Your own skincare brand, from idea to shelf.",
-      "href": "/services/brand-workshop/"
-    }
+    "more": [
+      {
+        "kicker": "New",
+        "name": "AI for small business",
+        "text": "Custom tools that let AI take part in daily work.",
+        "href": "/services/ai/"
+      },
+      {
+        "kicker": "New",
+        "name": "Brand Workshop",
+        "text": "Your own skincare brand, from idea to shelf.",
+        "href": "/services/brand-workshop/"
+      }
+    ]
   },
   "studio": {
     "title": "Studio",
-    "metaDescription": "Oeuvre is a small brand and digital studio in Auckland. Designers and engineers on the same brief, from first idea to launch and care.",
+    "metaDescription": "Oeuvre is a small brand and digital studio in Auckland, New Zealand. Designers and engineers on the same brief: brands, websites, apps and AI for small business.",
     "statement": "We create brands, websites and digital experiences that help businesses stand out.",
     "body": [
-      "A small studio in Auckland. Designers and engineers in the same room, on the same brief.",
+      "Oeuvre is a small brand and digital studio in Auckland, New Zealand. Designers and engineers in the same room, on the same brief.",
+      "We design brands, websites and apps, and help small businesses put AI into their daily work. [BeiCare](/work/beicare/) is one example.",
       "No hand-offs between agencies. The people who start your project are the people who look after it.",
-      "We work in English, Chinese and te reo Māori."
+      "We take on projects across New Zealand and overseas, in English, Chinese and te reo Māori."
     ],
     "principlesTitle": "Principles",
     "principles": [
@@ -380,7 +241,7 @@
   },
   "contact": {
     "title": "Contact",
-    "metaDescription": "Start a brand, website or digital product project with Oeuvre in Auckland. Write to info@bnbmanagement.co.nz.",
+    "metaDescription": "Start a brand, website, app or AI project with Oeuvre, a studio in Auckland, New Zealand. Write to info@bnbmanagement.co.nz.",
     "lead": "Tell us three things: what you make, what's not working, and when you'd like it fixed.",
     "copy": "Copy email",
     "copied": "Copied",
@@ -399,7 +260,7 @@
     "Websites",
     "Apps",
     "Product design",
-    "AI agents",
+    "AI tools",
     "Content",
     "Campaigns",
     "Motion",
@@ -490,5 +351,52 @@
       }
     ],
     "link": "Privacy"
+  },
+  "ai": {
+    "title": "AI for small business",
+    "metaTitle": "AI for Small Business — Custom AI tools, Auckland NZ | Oeuvre",
+    "metaDescription": "Oeuvre helps small businesses in New Zealand put AI into daily work: custom apps where AI prepares a job and a person checks it. Based in Auckland.",
+    "service": "Custom AI tools and digital transformation for small business",
+    "lead": "We build AI into the work a small business already does.",
+    "means": {
+      "h": "What it means",
+      "p": "For a small business, digital transformation can start with one daily job. The job moves off paper or a spreadsheet and into a tool made for it. AI takes part where it helps."
+    },
+    "do": {
+      "h": "What we do",
+      "steps": [
+        "See how the work is done now, and which parts repeat.",
+        "Choose one job for AI, with a clear start and end.",
+        "Design and build the tool around that job.",
+        "Decide where a person checks what AI has prepared.",
+        "Launch it, then look after it."
+      ]
+    },
+    "example": {
+      "h": "An example",
+      "p": "BeiCare is a custom iPad app for a New Zealand skincare brand. Photograph a supplier receipt, and AI fills in the stock entry. A person checks it, then taps Stock in.",
+      "link": "See BeiCare",
+      "href": "/work/beicare/"
+    },
+    "when": {
+      "h": "When to build",
+      "p": "If a ready-made tool already does the job, use it. Build your own when the work is particular to your business, or scattered across tools that don’t talk to each other."
+    },
+    "askTitle": "Good to know",
+    "ask": [
+      {
+        "q": "How long does it take?",
+        "a": "Usually 8–20 weeks, the same as our other digital products."
+      },
+      {
+        "q": "What does it cost?",
+        "a": "It depends on the job. Tell us what you do now and what isn’t working. We reply within two working days."
+      },
+      {
+        "q": "Where are you?",
+        "a": "In Auckland. We take on projects across New Zealand and overseas, in English, Chinese and te reo Māori."
+      }
+    ],
+    "closing": "AI prepares. You decide."
   }
 }

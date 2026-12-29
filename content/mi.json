@@ -26,7 +26,8 @@
     "homeTitle": "Oeuvre — Taiwhanga waitohu, matihiko hoki i Tāmaki Makaurau",
     "homeH1": "Oeuvre — Taiwhanga waitohu, matihiko hoki i Tāmaki Makaurau. Whakaaro auaha. Hanga matihiko.",
     "metaDescription": "He taiwhanga waitohu, matihiko hoki a Oeuvre i Tāmaki Makaurau. Tuakiri waitohu, paetukutuku, hua matihiko me te nekehanga — kotahi te kapa, mai i te whakaaro tuatahi ki te whakarewatanga me te tiaki.",
-    "ogAlt": "Oeuvre — Taiwhanga waitohu, matihiko hoki, Tāmaki Makaurau"
+    "ogAlt": "Oeuvre — Taiwhanga waitohu, matihiko hoki, Tāmaki Makaurau",
+    "descriptor": "Oeuvre, he taiwhanga waitohu, matihiko hoki i Tāmaki Makaurau, Aotearoa"
   },
   "menu": [
     {
@@ -57,218 +58,27 @@
   "work": {
     "title": "Mahi",
     "metaTitle": "Mahi — Ngā kaupapa waitohu, paetukutuku, hua matihiko | Oeuvre",
-    "metaDescription": "Ētahi mahi waitohu, paetukutuku, hua matihiko hoki nā Oeuvre, he taiwhanga i Tāmaki Makaurau: BeiCare, MUZI, Folio me ACE.",
-    "intro": "Ētahi kaupapa kua tīpakohia. Mai i te whakaaro tuatahi, tae noa ki te mea e whakamahia ana e te tangata.",
-    "next": "Kaupapa e whai ake nei",
-    "all": "Ngā mahi katoa",
-    "labels": {
-      "brief": "Te tono",
-      "did": "Ā mātou mahi",
-      "result": "Kei hea ināianei",
-      "role": "Tūranga",
-      "year": "Tau",
-      "sector": "Rāngai",
-      "visit": "Toro"
-    },
-    "projects": [
-      {
-        "slug": "beicare",
-        "name": "BeiCare",
-        "outcome": "He tiaki kiri māori, he mea hanga hōu i Aotearoa — te toa e kitea ana e te tangata, me te taupānga iPad e whakahaere ana i te awheawhe i muri.",
-        "sector": "Tiaki kiri / nō Aotearoa",
-        "year": "2026",
-        "tags": [
-          "Paetukutuku",
-          "Taupānga",
-          "Whakahaere"
-        ],
-        "link": {
-          "label": "beicare.co.nz",
-          "href": "https://beicare.co.nz"
-        },
-        "hero": {
-          "src": "/assets/img/beicare-site.jpg",
-          "alt": "Te paetukutuku o BeiCare: he ipu karaehe hinu i runga i ngā putiputi maroke.",
-          "w": 1440,
-          "h": 900
-        },
-        "brief": "A small maker blends hydrosols, oils and balms by hand in small batches. The shop had to feel as fresh as the product. The workshop needed one calm screen that says what to make today.",
-        "did": [
-          "Shaped the shop around the product: botanical, warm, made in small batches.",
-          "Designed an iPad instrument panel for the workshop: today's batches, stock and work, on one screen.",
-          "Made every action direct — drag a batch, tap a line, done.",
-          "Built it bilingual: English first, Chinese one tap away."
-        ],
-        "result": "The shop is live at beicare.co.nz. The workshop app is in daily use on iPad.",
-        "gallery": [
-          {
-            "src": "/assets/img/beicare-site-mobile.jpg",
-            "alt": "The BeiCare website on a phone.",
-            "w": 780,
-            "h": 1688,
-            "fit": "contain",
-            "span": "half"
-          },
-          {
-            "kind": "dashboard",
-            "alt": "Workshop app — screens with demo data to come.",
-            "caption": "Workshop app. Screens with demo data to come.",
-            "span": "half"
-          }
-        ]
+    "metaDescription": "Ētahi mahi waitohu, taupānga, paetukutuku hoki nā Oeuvre, he taiwhanga hoahoa i Tāmaki Makaurau: BeiCare, he taupānga motuhake kua whakaurua te AI ki roto, me Folio, me ACE, me Stillora.",
+    "close": "Katia",
+    "projects": {
+      "beicare": {
+        "line": "He taupānga motuhake kua whakaurua te AI ki roto, mā tētahi waitohu tiaki kiri nō Aotearoa.",
+        "page": {
+          "metaTitle": "BeiCare — He taupānga AI mā tētahi waitohu tiaki kiri nō Aotearoa | Oeuvre",
+          "h1": "BeiCare: he taupānga motuhake kua whakaurua te AI ki roto",
+          "metaDescription": "He taupānga motuhake kua whakaurua te AI ki roto, mā tētahi waitohu tiaki kiri nō Aotearoa. Nā Oeuvre i hoahoa, i hanga."
+        }
       },
-      {
-        "slug": "muzi",
-        "name": "MUZI",
-        "outcome": "He waitohu kāinga, māra hoki nō Aotearoa, mai i te pēke oneone ki te toa ipurangi.",
-        "sector": "Kāinga me te māra / hokohoko",
-        "year": "2026",
-        "tags": [
-          "Waitohu",
-          "Whakaahua",
-          "Toa ipurangi"
-        ],
-        "link": {
-          "label": "muzi.co.nz",
-          "href": "https://muzi.co.nz"
-        },
-        "hero": {
-          "src": "/assets/img/muzi-site.jpg",
-          "alt": "Te paetukutuku o MUZI: e whā ngā kōhua whakakarapa, he mea hanga ā-ringa, i runga i te papamuri mā.",
-          "w": 1440,
-          "h": 900
-        },
-        "brief": "A specialist range of succulent soils, stones and pots needed to look as considered as the plants they hold — on the shelf, in store and online.",
-        "did": [
-          "Shaped the identity and the voice: Home & Garden, quiet and earthy.",
-          "Photographed the range in one consistent light.",
-          "Organised a catalogue of around three hundred products.",
-          "Built the shop at muzi.co.nz and the retail material around it."
-        ],
-        "result": "The shop is live at muzi.co.nz, with stock in Auckland retail.",
-        "gallery": [
-          {
-            "src": "/assets/img/muzi-site-new-in.jpg",
-            "alt": "The ‘New in’ row of the MUZI shop: soil bags and granules.",
-            "w": 1440,
-            "h": 700,
-            "span": "full"
-          },
-          {
-            "src": "/assets/img/muzi-maifan.jpg",
-            "alt": "An echeveria top-dressed with 2–4 mm Maifan stone.",
-            "w": 1800,
-            "h": 1800,
-            "span": "half"
-          },
-          {
-            "src": "/assets/img/muzi-diatomite.jpg",
-            "alt": "Succulents top-dressed with 2–4 mm diatomite.",
-            "w": 1800,
-            "h": 1800,
-            "span": "half"
-          },
-          {
-            "src": "/assets/img/muzi-site-mobile.jpg",
-            "alt": "The MUZI shop on a phone.",
-            "w": 780,
-            "h": 1688,
-            "fit": "contain",
-            "span": "half"
-          },
-          {
-            "src": "/assets/img/muzi-logo.png",
-            "alt": "The MUZI Home & Garden wordmark.",
-            "w": 520,
-            "h": 241,
-            "fit": "contain",
-            "graphic": true,
-            "span": "half"
-          }
-        ]
+      "folio": {
+        "line": "He taupānga pānui mārie, he putanga hou i ia rā."
       },
-      {
-        "slug": "folio",
-        "name": "Folio",
-        "outcome": "He taupānga pānui mārie, he putanga ia rā ka taea te pānui, te whakarongo rānei.",
-        "sector": "Pāpāho / pānui",
-        "year": "2026",
-        "tags": [
-          "Taupānga",
-          "Ētita",
-          "Ororongo"
-        ],
-        "hero": {
-          "src": "/assets/img/folio-five-topics.jpg",
-          "alt": "E rima ngā tuhinga Folio i runga iPhone: taiao, ātea, hangarau, pakihi me te ao.",
-          "w": 2400,
-          "h": 1040
-        },
-        "brief": "Reading apps shout. Folio had to feel like a well-made paper: a daily edition with a beginning and an end, read or narrated, then put down.",
-        "did": [
-          "Designed a daily edition with a clear start and finish.",
-          "Set the type for long reading, in light and dark.",
-          "Chose a calm, natural narration voice and built background listening with lock-screen controls.",
-          "Kept the whole pipeline small enough to run every day."
-        ],
-        "result": "In private testing on iPhone.",
-        "gallery": [
-          {
-            "src": "/assets/img/folio-concept.jpg",
-            "alt": "Folio concept board: onboarding, interests, the daily edition, an article and membership.",
-            "w": 2400,
-            "h": 1600,
-            "span": "full"
-          },
-          {
-            "src": "/assets/img/folio-article.jpg",
-            "alt": "A Folio article: “XRISM sees a pulsar catch stellar wind”.",
-            "w": 740,
-            "h": 1600,
-            "fit": "contain",
-            "span": "full"
-          }
-        ]
+      "ace": {
+        "line": "He taupānga whakatangi puoro, ko te pōkai rīpene te pokapū o te hoahoa."
       },
-      {
-        "slug": "ace",
-        "name": "ACE",
-        "outcome": "He pūrei waiata kua hangaia ki te taha o tētahi pōkai rīpene.",
-        "sector": "Puoro / pāhekoheko",
-        "year": "2026",
-        "tags": [
-          "Pāhekoheko",
-          "Nekehanga",
-          "Taupānga"
-        ],
-        "hero": {
-          "src": "/assets/img/ace-reel.png",
-          "alt": "Te pōkai rīpene o ACE.",
-          "w": 2000,
-          "h": 2000,
-          "fit": "contain",
-          "graphic": true
-        },
-        "brief": "Music apps reduce a track to a progress bar. ACE gives it a body again: a tape reel that turns while the music plays, and that you turn to move through it.",
-        "did": [
-          "Made a tape reel the centre of the player, labelled like a tape box: title, date, master format.",
-          "The reel turns with the music: one full turn every twenty seconds.",
-          "Grab the reel and turn it to scrub, forwards or back.",
-          "Kept everything else quiet: one play button, a countdown, a plain track list."
-        ],
-        "result": "A private tool, used every day on one Mac.",
-        "gallery": [
-          {
-            "src": "/assets/img/ace-player.jpg",
-            "alt": "The ACE player: the reel, a play button, the countdown and the tape label.",
-            "w": 1101,
-            "h": 1400,
-            "fit": "contain",
-            "span": "full"
-          }
-        ]
+      "stillora": {
+        "line": "He tuakiri ataata, matihiko hoki mō tētahi waitohu handpan."
       }
-    ]
+    }
   },
   "services": {
     "title": "Ratonga",
@@ -293,14 +103,14 @@
       {
         "id": "product",
         "name": "Hua matihiko",
-        "what": "Ngā taupānga me ngā utauta e whakamahia ana ia rā.",
+        "what": "Ngā taupānga me ngā utauta e whakamahia ana ia rā, me te AI i ngā wāhi e āwhina ai.",
         "get": "Rangahau, UX, UI, hanga, whakarewa me te tiaki.",
         "time": "8–20 wiki"
       },
       {
         "id": "web",
         "name": "Paetukutuku",
-        "what": "Ngā pae me ngā toa ipurangi he māmā te whakahaere.",
+        "what": "Ngā pae me ngā toa ipurangi he māmā te whakahaere, me ngā pae pāhekoheko ina hiahiatia e te whakaaro.",
         "get": "Hoahoa ihirangi, hanga, manaaki, ngā tūāpapa rapu me tētahi mahere tiaki.",
         "time": "4–10 wiki"
       },
@@ -320,12 +130,20 @@
         "time": "—"
       }
     ],
-    "workshop": {
-      "kicker": "Hōu",
-      "name": "Awheawhe Waitohu",
-      "text": "Tō ake waitohu tiaki kiri, mai i te whakaaro ki te pae hoko.",
-      "href": "/services/brand-workshop/"
-    }
+    "more": [
+      {
+        "kicker": "Hōu",
+        "name": "AI mō ngā pakihi iti",
+        "text": "He utauta motuhake e whai wāhi ai te AI ki ngā mahi o ia rā.",
+        "href": "/services/ai/"
+      },
+      {
+        "kicker": "Hōu",
+        "name": "Awheawhe Waitohu",
+        "text": "Tō ake waitohu tiaki kiri, mai i te whakaaro ki te pae hoko.",
+        "href": "/services/brand-workshop/"
+      }
+    ]
   },
   "studio": {
     "title": "Taiwhanga",
@@ -333,9 +151,10 @@
     "metaDescription": "He taiwhanga waitohu, matihiko iti a Oeuvre i Tāmaki Makaurau. Ko ngā kaihoahoa me ngā kaipūkaha e mahi tahi ana i te kaupapa kotahi, mai i te whakaaro tuatahi ki te whakarewatanga me te tiaki.",
     "statement": "Ka waihanga mātou i ngā waitohu, i ngā paetukutuku me ngā wheako matihiko hei āwhina i ngā pakihi kia tū motuhake.",
     "body": [
-      "He taiwhanga iti i Tāmaki Makaurau. Ko ngā kaihoahoa me ngā kaipūkaha i te rūma kotahi, i te kaupapa kotahi.",
+      "He taiwhanga iti a Oeuvre mō te waitohu me te matihiko, i Tāmaki Makaurau, Aotearoa. Ko ngā kaihoahoa me ngā kaipūkaha i te rūma kotahi, i te kaupapa kotahi.",
+      "Ka hoahoa mātou i ngā waitohu, i ngā paetukutuku me ngā taupānga, ā, ka āwhina mātou i ngā pakihi iti ki te whakamahi i te AI i ā rātou mahi o ia rā. Ko [BeiCare](/work/beicare/) tētahi tauira.",
       "Kāore he tuku i waenga i ngā umanga. Ko te hunga ka tīmata i tō kaupapa, ko rātou anō hei tiaki.",
-      "Ka mahi mātou i te reo Pākehā, i te reo Hainamana, i te reo Māori hoki."
+      "E wātea ana mātou mō ngā kaupapa puta noa i Aotearoa, i tāwāhi hoki. Ka mahi mātou i te reo Pākehā, i te reo Hainamana, i te reo Māori hoki."
     ],
     "principlesTitle": "Ngā mātāpono",
     "principles": [

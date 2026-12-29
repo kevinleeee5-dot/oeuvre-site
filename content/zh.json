@@ -25,8 +25,19 @@
     "ctaLink": "你负责异想天开，我们负责想办法。",
     "homeTitle": "Oeuvre — 奥克兰品牌设计与网站数字工作室",
     "homeH1": "Oeuvre — 奥克兰品牌与数字工作室。创意有形，想象有为。",
-    "metaDescription": "Oeuvre 是奥克兰的品牌与数字工作室，提供品牌设计、网站设计、数字产品与动态影像，由一个小团队从创意到上线全程负责。",
-    "ogAlt": "Oeuvre — 奥克兰品牌与数字工作室"
+    "metaDescription": "Oeuvre 是奥克兰的品牌与数字工作室：品牌设计、交互式网站、应用开发，以及面向中小企业的 AI 应用定制，由一个小团队从创意到上线全程负责。",
+    "ogAlt": "Oeuvre — 奥克兰品牌与数字工作室",
+    "descriptor": "Oeuvre，新西兰奥克兰的品牌与数字工作室",
+    "knowsAbout": [
+      "品牌设计",
+      "交互式网站",
+      "应用设计与开发",
+      "中小企业 AI 应用",
+      "AI 集成",
+      "数字产品设计",
+      "动态设计",
+      "护肤品牌开发"
+    ]
   },
   "menu": [
     {
@@ -61,223 +72,32 @@
   "work": {
     "title": "作品",
     "metaTitle": "作品 — 品牌、网站与数字产品项目 | Oeuvre",
-    "metaDescription": "奥克兰工作室 Oeuvre 的品牌、网站和数字产品作品精选：BeiCare、MUZI、Folio 和 ACE。",
-    "intro": "有些始于一个想法，有些源于一个问题。我们喜欢把它们变成真正有用、值得一看的作品。",
-    "next": "下一个项目",
-    "all": "全部作品",
-    "labels": {
-      "brief": "项目需求",
-      "did": "我们做了什么",
-      "result": "现在的样子",
-      "role": "内容",
-      "year": "年份",
-      "sector": "行业",
-      "visit": "访问"
-    },
-    "projects": [
-      {
-        "slug": "beicare",
-        "name": "BeiCare",
-        "outcome": "从顾客眼前的购物体验，到工坊背后的日常运转。为新西兰手作护肤品牌打造一套内外兼修的数字体验。",
-        "sector": "护肤 / 新西兰制造",
-        "year": "2026",
-        "tags": [
-          "网站",
-          "应用",
-          "运营"
-        ],
-        "link": {
-          "label": "beicare.co.nz",
-          "href": "https://beicare.co.nz"
-        },
-        "hero": {
-          "src": "/assets/img/beicare-site.jpg",
-          "alt": "BeiCare 网站：干花上的一瓶玻璃精油，标语“新鲜手作，自然呵护”。",
-          "w": 1440,
-          "h": 900
-        },
-        "brief": "A small maker blends hydrosols, oils and balms by hand in small batches. The shop had to feel as fresh as the product. The workshop needed one calm screen that says what to make today.",
-        "did": [
-          "Shaped the shop around the product: botanical, warm, made in small batches.",
-          "Designed an iPad instrument panel for the workshop: today's batches, stock and work, on one screen.",
-          "Made every action direct — drag a batch, tap a line, done.",
-          "Built it bilingual: English first, Chinese one tap away."
-        ],
-        "result": "The shop is live at beicare.co.nz. The workshop app is in daily use on iPad.",
-        "gallery": [
-          {
-            "src": "/assets/img/beicare-site-mobile.jpg",
-            "alt": "The BeiCare website on a phone.",
-            "w": 780,
-            "h": 1688,
-            "fit": "contain",
-            "span": "half"
-          },
-          {
-            "kind": "dashboard",
-            "alt": "Workshop app — screens with demo data to come.",
-            "caption": "Workshop app. Screens with demo data to come.",
-            "span": "half"
-          }
-        ]
+    "metaDescription": "奥克兰工作室 Oeuvre 的品牌、应用和网站作品精选：定制 AI 应用 BeiCare，以及 Folio、ACE 和 Stillora。",
+    "close": "关闭",
+    "projects": {
+      "beicare": {
+        "line": "为新西兰护肤品牌定制的 AI 应用。",
+        "page": {
+          "metaTitle": "BeiCare — 为新西兰护肤品牌定制的 AI 应用 | Oeuvre",
+          "h1": "BeiCare：为新西兰护肤品牌定制的 AI 应用",
+          "metaDescription": "Oeuvre 为新西兰护肤品牌设计并开发的 iPad 应用 BeiCare：日常运营都放在一处，AI 也真的帮着干活。"
+        }
       },
-      {
-        "slug": "muzi",
-        "name": "MUZI",
-        "outcome": "从一袋土开始，长出一个家居园艺品牌。让自然的生意，也有自己的表达。",
-        "sector": "家居园艺 / 零售",
-        "year": "2026",
-        "tags": [
-          "品牌",
-          "摄影",
-          "电商"
-        ],
-        "link": {
-          "label": "muzi.co.nz",
-          "href": "https://muzi.co.nz"
-        },
-        "hero": {
-          "src": "/assets/img/muzi-site.jpg",
-          "alt": "MUZI 网站：浅色背景上的四只手工釉面花盆。",
-          "w": 1440,
-          "h": 900
-        },
-        "brief": "A specialist range of succulent soils, stones and pots needed to look as considered as the plants they hold — on the shelf, in store and online.",
-        "did": [
-          "Shaped the identity and the voice: Home & Garden, quiet and earthy.",
-          "Photographed the range in one consistent light.",
-          "Organised a catalogue of around three hundred products.",
-          "Built the shop at muzi.co.nz and the retail material around it."
-        ],
-        "result": "The shop is live at muzi.co.nz, with stock in Auckland retail.",
-        "gallery": [
-          {
-            "src": "/assets/img/muzi-site-new-in.jpg",
-            "alt": "The ‘New in’ row of the MUZI shop: soil bags and granules.",
-            "w": 1440,
-            "h": 700,
-            "span": "full"
-          },
-          {
-            "src": "/assets/img/muzi-maifan.jpg",
-            "alt": "An echeveria top-dressed with 2–4 mm Maifan stone.",
-            "w": 1800,
-            "h": 1800,
-            "span": "half"
-          },
-          {
-            "src": "/assets/img/muzi-diatomite.jpg",
-            "alt": "Succulents top-dressed with 2–4 mm diatomite.",
-            "w": 1800,
-            "h": 1800,
-            "span": "half"
-          },
-          {
-            "src": "/assets/img/muzi-site-mobile.jpg",
-            "alt": "The MUZI shop on a phone.",
-            "w": 780,
-            "h": 1688,
-            "fit": "contain",
-            "span": "half"
-          },
-          {
-            "src": "/assets/img/muzi-logo.png",
-            "alt": "The MUZI Home & Garden wordmark.",
-            "w": 520,
-            "h": 241,
-            "fit": "contain",
-            "graphic": true,
-            "span": "half"
-          }
-        ]
+      "folio": {
+        "line": "一款安静的阅读应用，每天更新一期。"
       },
-      {
-        "slug": "folio",
-        "name": "Folio",
-        "outcome": "让阅读回到简单。一款每天更新、既能读也能听的阅读应用。",
-        "sector": "媒体 / 阅读",
-        "year": "2026",
-        "tags": [
-          "应用",
-          "编辑",
-          "音频"
-        ],
-        "hero": {
-          "src": "/assets/img/folio-five-topics.jpg",
-          "alt": "并排的五篇 Folio 文章：环境、太空、科技、商业和国际。",
-          "w": 2400,
-          "h": 1040
-        },
-        "brief": "Reading apps shout. Folio had to feel like a well-made paper: a daily edition with a beginning and an end, read or narrated, then put down.",
-        "did": [
-          "Designed a daily edition with a clear start and finish.",
-          "Set the type for long reading, in light and dark.",
-          "Chose a calm, natural narration voice and built background listening with lock-screen controls.",
-          "Kept the whole pipeline small enough to run every day."
-        ],
-        "result": "In private testing on iPhone.",
-        "gallery": [
-          {
-            "src": "/assets/img/folio-concept.jpg",
-            "alt": "Folio concept board: onboarding, interests, the daily edition, an article and membership.",
-            "w": 2400,
-            "h": 1600,
-            "span": "full"
-          },
-          {
-            "src": "/assets/img/folio-article.jpg",
-            "alt": "A Folio article: “XRISM sees a pulsar catch stellar wind”.",
-            "w": 740,
-            "h": 1600,
-            "fit": "contain",
-            "span": "full"
-          }
-        ]
+      "ace": {
+        "line": "一款以磁带卷盘为设计核心的音乐播放器。"
       },
-      {
-        "slug": "ace",
-        "name": "ACE",
-        "outcome": "当复古磁带遇上数字交互，让听音乐这件事重新变得有趣。",
-        "sector": "音乐 / 交互",
-        "year": "2026",
-        "tags": [
-          "交互",
-          "动态",
-          "应用"
-        ],
-        "hero": {
-          "src": "/assets/img/ace-reel.png",
-          "alt": "ACE 的磁带盘。",
-          "w": 2000,
-          "h": 2000,
-          "fit": "contain",
-          "graphic": true
-        },
-        "brief": "Music apps reduce a track to a progress bar. ACE gives it a body again: a tape reel that turns while the music plays, and that you turn to move through it.",
-        "did": [
-          "Made a tape reel the centre of the player, labelled like a tape box: title, date, master format.",
-          "The reel turns with the music: one full turn every twenty seconds.",
-          "Grab the reel and turn it to scrub, forwards or back.",
-          "Kept everything else quiet: one play button, a countdown, a plain track list."
-        ],
-        "result": "A private tool, used every day on one Mac.",
-        "gallery": [
-          {
-            "src": "/assets/img/ace-player.jpg",
-            "alt": "The ACE player: the reel, a play button, the countdown and the tape label.",
-            "w": 1101,
-            "h": 1400,
-            "fit": "contain",
-            "span": "full"
-          }
-        ]
+      "stillora": {
+        "line": "为手碟品牌打造的视觉形象与数字设计。"
       }
-    ]
+    }
   },
   "services": {
     "title": "服务",
     "metaTitle": "服务 — 品牌、网站与数字产品设计 | Oeuvre",
-    "metaDescription": "从品牌识别、网站开发到数字产品、影像与内容，Oeuvre 将创意与技术融为一体。独立服务或完整合作，都可以。",
+    "metaDescription": "品牌设计、网站开发、应用、中小企业 AI 应用定制与动态影像，来自奥克兰的同一个团队。独立服务或完整合作，都可以。",
     "intro": "好作品，从来不是各做各的。五种专业能力，一个团队，一起把事情做好。",
     "closing": "从第一个想法，到正式亮相。之后的事，我们也认真对待。",
     "cta": "开始一个项目",
@@ -297,14 +117,14 @@
       {
         "id": "product",
         "name": "数字体验",
-        "what": "让复杂留给技术，让简单留给用户。设计真正有人愿意用的数字产品。",
+        "what": "让复杂留给技术，让简单留给用户。设计真正有人愿意用的应用和工具，需要时让 AI 参与进来。",
         "get": "从需求研究、交互和界面设计，到开发、上线与持续优化。",
         "time": "8–20 周"
       },
       {
         "id": "web",
         "name": "网站与电商",
-        "what": "不只为了好看。我们打造有辨识度、好用，也好打理的网站与电商体验。",
+        "what": "不只为了好看。我们打造有辨识度、好用，也好打理的网站与电商；想法适合动起来的，就做成交互式网站。",
         "get": "网站设计与开发、内容规划、基础搜索优化、上线部署及维护方案。",
         "time": "4–10 周"
       },
@@ -324,12 +144,20 @@
         "time": "—"
       }
     ],
-    "workshop": {
-      "kicker": "新",
-      "name": "品牌孵化",
-      "text": "有产品的想法？我们帮你把它变成真正上架的护肤品牌。",
-      "href": "/services/brand-workshop/"
-    }
+    "more": [
+      {
+        "kicker": "新",
+        "name": "小企业 AI 应用",
+        "text": "定制一个工具，让 AI 帮忙做每天的活。",
+        "href": "/services/ai/"
+      },
+      {
+        "kicker": "新",
+        "name": "品牌孵化",
+        "text": "有产品的想法？我们帮你把它变成真正上架的护肤品牌。",
+        "href": "/services/brand-workshop/"
+      }
+    ]
   },
   "studio": {
     "title": "工作室",
@@ -337,9 +165,10 @@
     "metaDescription": "认识 Oeuvre：一家位于奥克兰的独立创意工作室。我们相信好的设计与技术应该一起思考，从品牌构想到数字体验，认真做好每一个环节。",
     "statement": "我们为品牌找到自己的表达，也让创意成为看得见、用得上的真实体验。",
     "body": [
-      "我们是一间在奥克兰的小工作室。团队不大，想法不少。设计与技术坐在一起，从头到尾琢磨同一件事。",
+      "Oeuvre 是新西兰奥克兰的一间小工作室。团队不大，想法不少。设计与技术坐在一起，从头到尾琢磨同一件事。",
+      "我们做品牌设计、网站和应用，也帮小企业把 AI 用进每天的工作。[BeiCare](/work/beicare/) 就是一个例子。",
       "我们不喜欢把项目层层转手。参与构想的人，也参与实现。因为真正理解一个想法的人，才知道该如何把它做好。",
-      "中文、英文和毛利语，我们都能聊。"
+      "新西兰和海外的项目都接。中文、英文和毛利语，我们都能聊。"
     ],
     "principlesTitle": "原则",
     "principles": [
@@ -367,7 +196,7 @@
   "contact": {
     "title": "联系",
     "metaTitle": "联系 Oeuvre — 在奥克兰开始你的项目",
-    "metaDescription": "有品牌想法、网站项目或数字产品需要实现？联系奥克兰创意工作室 Oeuvre，从一次对话开始。info@bnbmanagement.co.nz。",
+    "metaDescription": "有品牌、网站、应用或 AI 项目想要实现？联系奥克兰工作室 Oeuvre，中文、英文都可以：info@bnbmanagement.co.nz。",
     "lead": "不需要准备一份完美的需求书。告诉我们你在做什么、遇到了什么，以及你希望它变成什么样。",
     "copy": "复制邮箱",
     "copied": "已复制",
@@ -454,5 +283,52 @@
       }
     ],
     "link": "隐私说明"
+  },
+  "ai": {
+    "title": "小企业 AI 应用",
+    "metaTitle": "小企业 AI 应用定制与数字化转型 — 新西兰奥克兰 | Oeuvre",
+    "metaDescription": "Oeuvre 帮助新西兰的中小企业把 AI 用进日常工作：定制应用，AI 先准备，人来确认。工作室在奥克兰，中英文都能沟通。",
+    "service": "中小企业 AI 应用定制与数字化转型",
+    "lead": "把 AI 放进小企业本来就在做的事情里。",
+    "means": {
+      "h": "这是什么",
+      "p": "小企业的数字化转型，可以从每天的一件事开始：把它从纸上、表格里搬进一个专门为它做的工具，AI 帮得上忙的地方，就交给 AI。"
+    },
+    "do": {
+      "h": "我们怎么做",
+      "steps": [
+        "先看现在是怎么做的，哪些步骤一直在重复。",
+        "选一件有头有尾的事，交给 AI。",
+        "围绕这件事，设计并开发工具。",
+        "想清楚哪一步由人来检查 AI 准备好的内容。",
+        "上线，然后继续照看它。"
+      ]
+    },
+    "example": {
+      "h": "一个例子",
+      "p": "BeiCare 是为新西兰护肤品牌定制的 iPad 应用。拍一张供应商小票，AI 填好入库单；人检查一遍，再点入库。",
+      "link": "看看 BeiCare",
+      "href": "/work/beicare/"
+    },
+    "when": {
+      "h": "什么时候值得定制",
+      "p": "现成的工具够用，就用现成的。如果这件事只有你们这样做，或者信息散在几个互不相通的工具里，再考虑定制。"
+    },
+    "askTitle": "你可能想问",
+    "ask": [
+      {
+        "q": "要做多久？",
+        "a": "一般 8–20 周，和我们的其他数字产品一样。"
+      },
+      {
+        "q": "多少钱？",
+        "a": "要看具体做什么。告诉我们现在怎么做、哪里不顺，我们会在两个工作日内回复。"
+      },
+      {
+        "q": "你们在哪里？",
+        "a": "奥克兰。新西兰和海外的项目都接，中文、英文和毛利语都能沟通。"
+      }
+    ],
+    "closing": "AI 先准备，你决定。"
   }
 }

@@ -35,7 +35,7 @@
       <div class="cam"><video src="/assets/work/m/bc-batch.mp4" poster="/assets/work/m/bc-weigh.jpg" muted loop playsinline preload="metadata" data-v aria-label="Making one batch in the app, from start to label"></video></div></div></div>
     </section>
 
-    <section class="yours" style="height:210vh"><div class="pin"><div class="burst"></div><div class="hole"><h2 class="big"><i class='nb'>Your business.</i> <i class='nb'>Your own AI.</i></h2>
+    <section class="yours" style="height:150vh"><div class="pin"><div class="burst"></div><div class="hole"><h2 class="big"><i class='nb'>Your business.</i> <i class='nb'>Your own AI.</i></h2>
       <div class="end"><p class="bt">We design and build digital systems around the way your business works, with AI taking part in everyday operations.</p><a class="cta-link" href="/contact/"><span>Let’s talk about your business</span><span class="arr" aria-hidden="true">→</span></a></div></div><canvas class="dust" aria-hidden="true"></canvas></div></section>
   </div>`;
 
@@ -66,7 +66,8 @@
   let S = null;
   /* Scrolling does not drag the picture along; it starts it. Each part has a stretch of the page. Entering one sends the scene there, and it runs
      to its end by itself, forwards or back, from wherever it is and at the speed it already has */
-  const ZONE = [0, .1, 1.35, 2.3], LAST = 3.45;
+  /* where each picture starts, in screens of scroll: one ordinary swipe from one to the next */
+  const ZONE = [0, .06, .7, 1.34], LAST = 2.05;
   const glide = (o, to, dt, w) => { w *= 1 + .55 * Math.max(0, Math.abs(to - o.x) - 1); for (let n = Math.max(1, Math.ceil(dt / 8)), h = dt / 1000 / n; n--;) { o.v += (w * w * (to - o.x) - 2 * w * o.v) * h; o.x += o.v * h; } if (Math.abs(to - o.x) < .0004 && Math.abs(o.v) < .0004) { o.x = to; o.v = 0; } return o.x; };
   function mount(sc) {
     const q = s => $(s, sc), pin = q(".net .pin");
@@ -95,12 +96,12 @@
     /* the screen is turned or the window resized: the page stays in the scene it was in (a bar of the browser that comes and goes is not a turn) */
     if (S.H0 && (Math.abs(S.H0 - H) > 120 || S.W0 !== W && S.H0 !== H)) { const was = S.yl ?? y; y = was > S.end0 ? end + (was - S.end0) : was / S.H0 * H; S.sc.scrollTop = y; S.py = y; S.H0 = H; } S.H0 = S.H0 || H; S.W0 = W; S.end0 = end; S.yl = y;
     const on = Math.max(0, y) / H;
-    let to = 0; ZONE.forEach((z, i) => { if (on >= z) to = i; }); S.aim = to; const s = calm ? S.s.x = to : glide(S.s, to, dt, 2.9);
+    let to = 0; ZONE.forEach((z, i) => { if (on >= z) to = i; }); S.aim = to; const s = calm ? S.s.x = to : glide(S.s, to, dt, 3.5);
     S.t = wait ? 0 : S.t + dt / 1000; const t = calm ? 99 : S.t;
     const lime = false, open = y < end + 4 || y > yo.offsetTop - 4; if (Math.abs(y - S.py) > 3) { S.away = y > S.py; S.py = y; } document.body.classList.toggle("bar-diff", !lime); document.body.classList.toggle("bar-dark", lime); document.body.classList.toggle("bar-away", !open && S.away);
 
     /* the end: it starts when the ring is in view, and runs to the question */
-    { const near = y > yo.offsetTop - H * 1.1, go = y > yo.offsetTop - H * .3; S.e = calm ? +go : clamp(S.e + (go ? dt / 5200 : -dt / 2400)); if (near) { const k = -.6 + 2.2 * S.e, q = seg(k, -.6, .75), R = Math.hypot(W, H) / 2 + 6, r0 = small ? 26 : clamp(H * .042, 24, 64), o = mix(r0, R, Math.pow(seg(q, 0, .9), 2.2)), w = mix(o, 2, 1 - Math.pow(1 - seg(q, .02, .36), 3)), c = r => `circle(${Math.max(0, r).toFixed(1)}px at 50% 50%)`; S.burst.style.clipPath = c(o); S.hole.style.clipPath = q >= .9 ? "none" : c(o - w); op(S.burst, q >= .9 ? 0 : 1); const z = calm ? 2 : (k - .08) / .88; if (!calm) gather(q, z, o, w, W, H);
+    { const near = y > yo.offsetTop - H * 1.1, go = y > yo.offsetTop - H * .3; S.e = calm ? +go : clamp(S.e + (go ? dt / 3400 : -dt / 2400)); if (near) { const k = -.6 + 2.2 * S.e, q = seg(k, -.6, .75), R = Math.hypot(W, H) / 2 + 6, r0 = small ? 26 : clamp(H * .042, 24, 64), o = mix(r0, R, Math.pow(seg(q, 0, .9), 2.2)), w = mix(o, 2, 1 - Math.pow(1 - seg(q, .02, .36), 3)), c = r => `circle(${Math.max(0, r).toFixed(1)}px at 50% 50%)`; S.burst.style.clipPath = c(o); S.hole.style.clipPath = q >= .9 ? "none" : c(o - w); op(S.burst, q >= .9 ? 0 : 1); const z = calm ? 2 : (k - .08) / .88; if (!calm) gather(q, z, o, w, W, H);
       { const a = (z - .7) / .275, b = (z - .56) / .275, x0 = S.ask.offsetLeft, m = b <= 0 ? "h" : a >= 1 ? "" : `linear-gradient(90deg,#000 ${(a * W - x0).toFixed(0)}px,transparent ${(b * W - x0).toFixed(0)}px)`; if (S.mask !== m) { S.mask = m; S.ask.style.visibility = m === "h" ? "hidden" : ""; S.ask.style.opacity = 1; S.ask.style.webkitMaskImage = S.ask.style.maskImage = m === "h" ? "" : m; } } const s1 = ease(seg(k, .84, 1.12)); S.end.style.setProperty("--a", s1); S.end.style.setProperty("--b", ease(seg(k, .92, 1.3))); S.end.style.setProperty("--c", ease(seg(k, 1, 1.42))); S.end.style.visibility = s1 > 0 ? "" : "hidden"; } }
     /* the film comes up to its place */
     { const st = S.stage.offsetTop + S.stage.offsetParent.offsetTop * (S.stage.offsetParent !== S.sc), k = calm || small ? 1 : glide(S.f, y > st - H * .72 ? 1 : 0, dt, 3.4); S.film.style.transform = k < 1 ? `translateY(${((1 - k) * H * .06).toFixed(1)}px) scale(${mix(.86, 1, k).toFixed(4)})` : ""; }

@@ -15,7 +15,7 @@ Options -Indexes
   RewriteRule (^|/)README\.md$ - [R=404,L]
 </IfModule>
 <IfModule mod_headers.c>
-  <FilesMatch "\.(jpg|jpeg|png|svg|webp|bin|woff2|mp4|mp3)$">
+  <FilesMatch "\.(jpg|jpeg|png|svg|webp|bin|woff2|mp4|mp3|m4a|webmanifest|ico)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
   <FilesMatch "\.(css|js)$">

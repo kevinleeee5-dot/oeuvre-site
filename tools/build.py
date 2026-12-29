@@ -3,20 +3,22 @@
 
     python3 tools/build.py
 
-Writes index.html, work/…, services/, studio/, contact/, 404.html, sitemap.xml at the repo root.
+Writes every page (index.html, work/…, services/…, studio/, contact/, privacy/, 404.html), sitemap.xml, robots.txt and llms.txt.
+Search data (title, description, share picture, structured data, sitemap, llms.txt) comes from the same content files:
+see docs/seo.md. After a build run  python3 tools/seo_check.py
 English lives at the root. A finished translation (content/zh.json, content/mi.json with "ready": true in
 the languages list) is written under /zh/ or /mi/; missing keys fall back to English.
 """
+import datetime
+import hashlib
 import html
 import json
-import os
 import re
-import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
-VERSION = "20261106c"  # bump to bust caches of css/js
+VERSION = "20261230d"  # bump to bust caches of css/js
 # the sound toggle: a speaker; off = a small cross, on = three bars as waves (css animates them)
 SOUND_ICON = ('<svg class="spk" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">'
               '<path d="M3.5 7.6h2.8L10 4.4v11.2l-3.7-3.2H3.5z" fill="currentColor"/>'
@@ -61,63 +63,87 @@ def merge(base, over):
     return over
 
 
-def image_size(src):
-    """Real pixel size of an image under the repo (keeps width/height attributes honest)."""
-    p = ROOT / src.lstrip("/")
-    if not p.exists():
-        return None
-    try:
-        out = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(p)], capture_output=True, text=True).stdout
-        w = int(re.search(r"pixelWidth: (\d+)", out).group(1))
-        h = int(re.search(r"pixelHeight: (\d+)", out).group(1))
-        return w, h
-    except Exception:
-        return None
+def text(s):
+    """Markup and [links](…) out, spaces in order: for descriptions and fingerprints."""
+    return re.sub(r"\s+", " ", re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", re.sub(r"<[^>]+>", " ", s))).strip()
 
 
-def fix_sizes(img):
-    if img and img.get("src"):
-        size = image_size(img["src"])
-        if size:
-            img["w"], img["h"] = size
-    return img
+def shorten(s, n=155):
+    """A description made from page text: whole sentences while they fit, otherwise whole words."""
+    s = text(s)
+    if len(s) <= n:
+        return s
+    ends = [m.end() for m in re.finditer(r"[.!?](?= )|[。！？]", s) if m.end() <= n]
+    return s[:ends[-1]].strip() if ends else s[:n - 1].rsplit(" ", 1)[0].rstrip(" ,;:—") + "…"
+
+
+def local(c, href):
+    """A site address in the language of the page, or in English where that page has no translation."""
+    return href if c["lang"] == "en" or c["lang"] not in LANGS.get(href, (c["lang"],)) else f"/{c['lang']}{href}"
+
+
+def links(c, s):
+    """[text](/address/) -> a link, on already-escaped text."""
+    return re.sub(r"\[([^\]]+)\]\((/[^)]*)\)", lambda m: f'<a href="{local(c, m[2])}">{m[1]}</a>', s)
+
+
+# pages that are not written in every language: the others link to the English one
+LANGS = {"/services/ai/": ("en", "zh")}
+OG = {"src": "/assets/og.png", "w": 1200, "h": 630}
 
 
 # ---------------------------------------------------------------- shell
 
-def jsonld(c, page_id, canonical, full_title, description):
-    """Structured data from facts already on the site: name, legal name, url, email, Auckland, services."""
+def jsonld(c, page_id, canonical, crumbs, extra=()):
+    """Structured data, only from facts in the content files. Nothing here that a visitor cannot also read or check."""
     s = c["site"]
-    org = {"@type": "Organization", "@id": s["url"] + "/#org", "name": s["name"], "url": s["url"] + "/",
-           "legalName": "BNB Management Consulting Ltd", "email": s["email"],
-           "logo": s["url"] + "/assets/favicon.svg", "image": s["url"] + "/assets/og.png",
-           "description": s.get("metaDescription", s["description"]),
-           "areaServed": {"@type": "Country", "name": "New Zealand"},
-           "location": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Auckland", "addressCountry": "NZ"}},
-           "knowsAbout": [i["name"] for i in c["services"]["items"] if not i.get("soon")]}
-    if s.get("sameAs"):
-        org["sameAs"] = s["sameAs"]
+    U = s["url"]
     if page_id == "home":
-        graph = [org, {"@type": "WebSite", "@id": s["url"] + "/#site", "url": s["url"] + "/", "name": s["name"],
-                       "inLanguage": c["htmlLang"], "publisher": {"@id": s["url"] + "/#org"}}]
+        org = {"@type": "Organization", "@id": U + "/#org", "name": s["name"], "url": U + "/",
+               "legalName": "BNB Management Consulting Ltd", "description": s["metaDescription"],
+               "disambiguatingDescription": s["descriptor"], "slogan": s["statement"].replace("\n", " "),
+               "email": s["email"], "logo": {"@type": "ImageObject", "url": U + "/assets/icon-512.png", "width": 512, "height": 512},
+               "image": U + "/assets/og.png",
+               "address": {"@type": "PostalAddress", "addressLocality": "Auckland", "addressCountry": "NZ"},
+               "areaServed": s["areaServed"], "knowsLanguage": s["spoken"], "knowsAbout": s["knowsAbout"],
+               "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "email": s["email"], "url": U + local(c, "/contact/"),
+                                "availableLanguage": s["spoken"]}}
+        if s.get("sameAs"):
+            org["sameAs"] = s["sameAs"]
+        graph = [org, {"@type": "WebSite", "@id": U + "/#site", "url": U + "/", "name": s["name"],
+                       "inLanguage": [l["code"] for l in c["languages"] if l["ready"]], "publisher": {"@id": U + "/#org"}}]
+    elif page_id == "notfound":
+        return ""
     else:
-        crumbs = [("Home", s["url"] + "/")]
-        if page_id != "notfound":
-            crumbs.append((full_title.split(" — ")[0], canonical))
+        crumbs = [(s["home"], U + local(c, "/"))] + list(crumbs)
         graph = [{"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(crumbs)]}]
-        if page_id == "services":
-            graph.append({"@type": "ItemList", "itemListElement": [
-                {"@type": "ListItem", "position": i + 1, "item": {"@type": "Service", "name": it["name"], "description": it["what"],
-                 "provider": {"@id": s["url"] + "/#org"}, "areaServed": "NZ"}}
-                for i, it in enumerate([x for x in c["services"]["items"] if not x.get("soon")])]})
+    graph += extra
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
 
 
-def page(c, *, lang_prefix, path, page_id, section, title, description, body, body_class="", alternates=()):
+def provider(c):
+    return {"@type": "Organization", "@id": c["site"]["url"] + "/#org", "name": c["site"]["name"], "url": c["site"]["url"] + "/"}
+
+
+def service(c, name, what, url, **more):
+    return {"@type": "Service", "@id": url, "name": name, "description": text(what), "url": url, "provider": provider(c),
+            "areaServed": c["site"]["areaServed"], **more}
+
+
+def page(c, *, path, page_id, section, title, description, body, crumbs=(), extra=(), image=None, own=None, head=""):
+    """One page. path has no language in front. own = the languages the text exists in; the others point to the English address."""
     s = c["site"]
-    full_title = s.get("homeTitle", s["name"]) if page_id == "home" else (title if s["name"] in title else f"{title} — {s['name']}")
-    canonical = s["url"] + path
+    lang_prefix = "" if c["lang"] == "en" else f"/{c['lang']}"
+    ready = [l["code"] for l in c["languages"] if l["ready"]]
+    own = [l for l in ready if l in (own or ready)]
+    lost = page_id == "notfound"
+    full_title = s.get("homeTitle", s["name"]) if page_id == "home" else (title if s["name"] in title else f"{title} | {s['name']}")
+    at = lambda l: s["url"] + ("" if l == "en" else f"/{l}") + path
+    canonical = at(c["lang"] if c["lang"] in own else "en")
+    alternates = [] if lost or len(own) < 2 or c["lang"] not in own else [(l, at(l)) for l in own] + [("x-default", at("en"))]
+    image = {"alt": s.get("ogAlt", s["name"]), **(image or OG)}
+    pic = s["url"] + image["src"]
     langs = []
     cur_label = next((l["label"] for l in c["languages"] if l["code"] == c["lang"]), c["lang"].upper())
     for l in c["languages"]:
@@ -125,7 +151,8 @@ def page(c, *, lang_prefix, path, page_id, section, title, description, body, bo
             continue
         cur = l["code"] == c["lang"]
         if l["ready"]:
-            href = ("/" if l["code"] == "en" else f"/{l['code']}/") + path.lstrip("/")
+            there = "/" if lost else path if l["code"] in LANGS.get(path, ready) else "/services/"
+            href = ("" if l["code"] == "en" else f"/{l['code']}") + there
             langs.append(f'<a href="{esc(href)}" lang="{esc(l["code"])}" hreflang="{esc(l["code"])}"'
                          f'{" aria-current=\"true\"" if cur else ""} title="{esc(l["name"])}">{esc(l["name"])}</a>')
         else:
@@ -145,8 +172,7 @@ def page(c, *, lang_prefix, path, page_id, section, title, description, body, bo
 <title>{esc(full_title)}</title>
 <meta name="description" content="{esc(description)}">
 <meta name="google-site-verification" content="HdM9d1ZrdcDQDWXiHn4fNgn0pB8N0wssrnslsydQ_Ps">
-{'<meta name="robots" content="noindex">' if page_id == "notfound" else ""}
-<link rel="canonical" href="{esc(canonical)}">
+{'<meta name="robots" content="noindex">' if lost else '<meta name="robots" content="max-image-preview:large">' + chr(10) + f'<link rel="canonical" href="{esc(canonical)}">'}
 {alt_links}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{esc(s['name'])}">
@@ -154,47 +180,47 @@ def page(c, *, lang_prefix, path, page_id, section, title, description, body, bo
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{esc(canonical)}">
 <meta property="og:locale" content="{esc(c.get('ogLocale', c['htmlLang'].replace('-', '_')))}">
-<meta property="og:image" content="{esc(s['url'])}/assets/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{esc(s.get('ogAlt', s['name']))}">
+<meta property="og:image" content="{esc(pic)}">
+<meta property="og:image:width" content="{image["w"]}">
+<meta property="og:image:height" content="{image["h"]}">
+<meta property="og:image:alt" content="{esc(image['alt'])}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(full_title)}">
 <meta name="twitter:description" content="{esc(description)}">
-<meta name="twitter:image" content="{esc(s['url'])}/assets/og.png">
+<meta name="twitter:image" content="{esc(pic)}">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Oeuvre">
 <link rel="manifest" href="/assets/site.webmanifest">
-{jsonld(c, page_id, canonical, full_title, description)}
+{jsonld(c, page_id, canonical, crumbs, extra)}
 {clarity(s)}
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+{ICONS}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="{FONTS_ZH if c['lang'] == 'zh' else FONTS}" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="{FONTS_ZH if c['lang'] == 'zh' else FONTS}"></noscript>
 <link rel="stylesheet" href="/assets/site.css?v={VERSION}">
 <script>(function(d){{d.className=d.className.replace('no-js','js');try{{if(sessionStorage.getItem('oeuvre-iris')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.className+=' arriving'}}catch(e){{}}{"try{if(!sessionStorage.getItem('oeuvre-intro')||/[?&]intro(&|$)/.test(location.search))d.className+=' intro'}catch(e){}" if page_id == 'home' else ''}}})(document.documentElement)</script>
-<script src="/assets/site.js?v={VERSION}" defer></script>
+{head}<script src="/assets/site.js?v={VERSION}" defer></script>
 </head>
-<body class="p-{page_id} {body_class}" data-page="{page_id}" data-section="{esc(section)}">
+<body class="p-{page_id}" data-page="{'work' if page_id == 'show' else page_id}" data-section="{esc(section)}">
 <a class="skip" href="#main">{esc(s['skip'])}</a>
 <header class="bar">
-  <a class="mark" href="{lang_prefix or '/'}" aria-label="{esc(s['name'])} — {esc(s['home'])}">{esc(s['name'])}</a>
+  <a class="mark" href="{lang_prefix}/" aria-label="{esc(s['name'])} — {esc(s['home'])}">{esc(s['name'])}</a>
   {mini}
-  {'<button class="snd-btn" type="button" id="soundToggle" aria-pressed="false" aria-label="' + esc(s['sound_on']) + '" data-on="' + esc(s['sound_off']) + '" data-off="' + esc(s['sound_on']) + '">' + SOUND_ICON + '</button>\n  <button class="chip" type="button" id="indexToggle" aria-pressed="false" data-on="' + esc(s['float']) + '" data-off="' + esc(s['index']) + '"' + (' data-hover="' + esc(s['indexHover']) + '"' if s.get('indexHover') else '') + '>' + esc(s['index']) + '</button>' if page_id == 'home' else ''}
+  {'<button class="snd-btn" type="button" id="soundToggle" aria-pressed="false" aria-label="' + esc(s['sound_on']) + '" data-on="' + esc(s['sound_off']) + '" data-off="' + esc(s['sound_on']) + '">' + SOUND_ICON + '</button>\n  <button class="chip" type="button" id="indexToggle" aria-pressed="false" data-on="' + esc(s['float']) + '" data-off="' + esc(s['index']) + '"' + (' data-hover="' + esc(s['indexHover']) + '"' if s.get('indexHover') else '') + '>' + esc(s['index']) + '</button>' if page_id == 'home' else ''}{'<button class="shut" type="button" hidden>' + esc(c['work']['close']) + '</button>' if page_id == 'show' else ''}
 </header>
 {body}
-{cta(c, lang_prefix) if page_id not in ("home", "contact", "notfound") else ""}
-<footer class="foot">
+{cta(c, lang_prefix) if page_id not in ("home", "contact", "notfound", "show") else ""}
+{'' if page_id == "show" else f"""<footer class="foot">
   <p class="foot-legal">{esc(s['legal'])} <a class="foot-link" href="{lang_prefix}/privacy/">{esc(c['privacy']['link'])}</a></p>
   <details class="langs"><summary aria-label="{esc(s['languages'])}: {esc(cur_label)}">{esc(cur_label)}</summary><div class="lang-menu" role="group" aria-label="{esc(s['languages'])}">{''.join(langs)}</div></details>
-</footer>
+</footer>"""}
 <canvas id="iris" aria-hidden="true"></canvas>
 <div id="live" class="sr-only" aria-live="polite"></div>
-</body>
+{WORK_JS if page_id == "show" else ""}</body>
 </html>
 """
 
@@ -209,20 +235,14 @@ def back(c, href):
     return f'<a class="back" href="{esc(href)}"><span aria-hidden="true">←</span> {esc(c["site"]["back"])}</a>'
 
 
-def figure(img, cls="", eager=False):
-    """An image that the script turns into halftone dots, then resolves into the photo."""
-    if img.get("kind") and not img.get("src"):
-        cap = f'<figcaption>{esc(img["caption"])}</figcaption>' if img.get("caption") else ""
-        return (f'<figure class="ht ph {cls}" data-kind="{esc(img["kind"])}">'
-                f'<canvas role="img" aria-label="{esc(img["alt"])}"></canvas>{cap}</figure>')
-    fit = img.get("fit", "cover")
-    g = " graphic" if img.get("graphic") else ""
-    w, h = img.get("w", 1600), img.get("h", 1000)
-    ratio = w / h
-    shape = "tall" if ratio < 0.8 else ("wide" if ratio > 1.9 else "")
-    return (f'<figure class="ht fit-{fit}{g} {shape} {cls}" style="--ar:{w}/{h}">'
-            f'<img src="{esc(img["src"])}" alt="{esc(img["alt"])}" width="{w}" height="{h}" '
-            f'{"fetchpriority=\"high\"" if eager else "loading=\"lazy\""} decoding="async"></figure>')
+ICONS = ('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">\n<link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">\n'
+         '<link rel="apple-touch-icon" href="/assets/icon-180.png">')
+
+# the scripts and styles of the projects that open: assets/work/<id>-first.js, <id>.js, <id>.css, for every text in content/work/
+OPEN = sorted(f.stem for f in (CONTENT / "work").glob("*.html"))
+there = lambda names: [n for n in names if (ROOT / "assets/work" / n).exists()]
+WORK_CSS = "".join(f'<link rel="stylesheet" href="/assets/work/{f}?v={VERSION}">\n' for f in there(["show.css"] + [k + ".css" for k in OPEN]))
+WORK_JS = "".join(f'<script src="/assets/work/{f}?v={VERSION}"></script>\n' for f in there([k + x for k in OPEN for x in ("-first.js", ".js")] + ["show.js"]))
 
 
 # ---------------------------------------------------------------- pages
@@ -252,53 +272,85 @@ def home(c, P):
     return body
 
 
-def work_index(c, P):
-    W = c["work"]
-    rows = []
-    detail = W.get("publishDetail", True)         # false: the project detail pages are off the site until the new design is ready
-    for i, p in enumerate(W["projects"]):
-        tag, href = ("a", f' href="{P}/work/{p["slug"]}/"') if detail else ("div", "")
-        rows.append(f"""<li><{tag} class="row"{href} data-src="{esc(p['hero']['src'])}" data-fit="{esc(p['hero'].get('fit', 'cover'))}"{' data-graphic' if p['hero'].get('graphic') else ''}>
-  <span class="n">0{i + 1}</span><span class="nm">{esc(p['name'])}</span>
-  <span class="meta">{' · '.join(esc(t) for t in p['tags'])} <span class="yr">— {esc(p['year'])}</span></span>
-  <span class="oc">{esc(p['outcome'])}</span></{tag}></li>""")
-    return f"""<main id="main" class="wrap">
-  {back(c, P + '/')}
-  <h1 class="page-title" data-count="{len(W['projects']):02d}">{esc(W['title'])}</h1>
-  <p class="lead">{esc(W['intro'])}</p>
-  <ol class="work-list">{''.join(rows)}</ol>
-  <canvas id="preview" aria-hidden="true"></canvas>
-</main>"""
+def srcset(src):
+    """disc-x.webp, with disc-x-960.webp and disc-x-1400.webp beside it where they exist."""
+    p = ROOT / src.lstrip("/")
+    found = sorted((int(m[1]), f.name) for f in p.parent.glob(p.stem + "-*.webp") if (m := re.fullmatch(re.escape(p.stem) + r"-(\d+)", f.stem)))
+    return ", ".join([f"{src.rsplit('/', 1)[0]}/{n} {w}w" for w, n in found] + [f"{src} {webp_width(p)}w"])
 
 
-def case(c, P, i):
-    W, L = c["work"], c["work"]["labels"]
-    p = W["projects"][i]
-    nx = W["projects"][(i + 1) % len(W["projects"])]
-    link = (f'<div><span>{esc(L["visit"])}</span><b><a href="{esc(p["link"]["href"])}" rel="noopener" target="_blank">{esc(p["link"]["label"])} ↗</a></b></div>'
-            if p.get("link") else "")
-    gallery = "".join(figure(g, g.get("span", "half")) for g in p["gallery"])
-    return f"""<main id="main">
-<article class="wrap case">
-  {back(c, P + '/work/')}
-  <header class="case-head">
-    <p class="kicker">{esc(W['title'])} / 0{i + 1}</p>
-    <h1 class="page-title">{esc(p['name'])}</h1>
-    <p class="lead">{esc(p['outcome'])}</p>
-    <div class="case-meta">
-      <div><span>{esc(L['sector'])}</span><b>{esc(p['sector'])}</b></div>
-      <div><span>{esc(L['role'])}</span><b>{' · '.join(esc(t) for t in p['tags'])}</b></div>
-      <div><span>{esc(L['year'])}</span><b>{esc(p['year'])}</b></div>
-      {link}
+def webp_width(p):
+    b = p.read_bytes()[:32]
+    kind = b[12:16]
+    if kind == b"VP8X":
+        return 1 + int.from_bytes(b[24:27], "little")
+    if kind == b"VP8L":
+        return 1 + (int.from_bytes(b[21:25], "little") & 0x3FFF)
+    return int.from_bytes(b[26:28], "little") & 0x3FFF
+
+
+def work(c, opened=None):
+    """The row of discs (assets/work/show.js rolls it). The projects are in the page itself, so they can be read without script.
+    opened = the project whose own address this is: its text is in the page too, and the script puts the moving version in its place."""
+    W, out = c["work"], []
+    for i, k in enumerate(W["order"]):
+        p = W["projects"][k]
+        first = i == 0 and not opened
+        tag, attr = ("a", f' class="disc opens" href="{local(c, "/work/")}{k}/"') if p.get("page") is not None else ("button", ' class="disc" type="button"')
+        out.append(f"""<{tag}{attr} data-id="{k}" draggable="false"><img class="obj" src="/assets/work/m/disc-{k}-960.webp" srcset="{srcset(f'/assets/work/m/disc-{k}.webp')}" sizes="(max-width: 760px) min(80vw, 50vh), min(74vh, 60vw)" alt="" fetchpriority="{'high' if first else 'low'}" draggable="false"><span class="txt"><b>{esc(p['name'])}</b> <span>{esc(p['line'])}</span></span></{tag}>""")
+    one = W["projects"][W["order"][0]]
+    body = ""
+    if opened:
+        body = (CONTENT / "work" / f"{opened}.html").read_text(encoding="utf-8").strip()
+        body = re.sub(r'href="(/[^"]*)"', lambda m: f'href="{local(c, m[1])}"', body)
+    return f"""<main id="main" tabindex="-1">
+  <h1 class="sr-only">{esc(W['projects'][opened]['page'].get('h1') or W['projects'][opened]['name'] + ': ' + W['projects'][opened]['line'] if opened else W['title'])}</h1>
+  <div id="stage">
+    <div id="discs">
+{chr(10).join(out)}
     </div>
-  </header>
-  {figure(p['hero'], 'hero', eager=True)}
-  <section class="cols"><h2>{esc(L['brief'])}</h2><p class="big">{esc(p['brief'])}</p></section>
-  <section class="cols"><h2>{esc(L['did'])}</h2><ol class="steps">{''.join(f'<li>{esc(d)}</li>' for d in p['did'])}</ol></section>
-  <div class="gallery n{len(p['gallery'])}">{gallery}</div>
-  <section class="cols"><h2>{esc(L['result'])}</h2><p class="big">{esc(p['result'])}</p></section>
-  <a class="next" href="{P}/work/{nx['slug']}/"><span>{esc(W['next'])}</span><strong>{esc(nx['name'])}</strong><em>{esc(nx['outcome'])}</em></a>
-</article>
+    <div id="caption" aria-live="polite"><p class="nm">{esc(one['name'])}</p><p class="ln">{esc(one['line'])}</p></div>
+  </div>
+</main>
+<div id="case" lang="en" hidden><div id="scroll" tabindex="-1">{body}</div></div>"""
+
+
+def project_head(c, k):
+    """Search data of a project page. Everything has a default made from the name and the line; "page" in the content file overrides it."""
+    s, p = c["site"], c["work"]["projects"][k]
+    g = p["page"]
+    line = p["line"].rstrip(".。")
+    title = g.get("metaTitle") or f"{p['name']} — {line} | {s['name']}"
+    desc = g.get("metaDescription") or shorten(p["line"] + (s["descriptor"] + "。" if c["lang"] == "zh" else " " + s["descriptor"] + "."))
+    img = {**OG, **({"src": g["image"], "alt": g.get("imageAlt", p["name"])} if g.get("image") else {})}
+    return title, desc, img
+
+
+def project_ld(c, k, url, desc, img):
+    p, s = c["work"]["projects"][k], c["site"]
+    d = {"@type": "CreativeWork", "@id": url, "name": p["name"], "url": url, "description": desc, "inLanguage": "en",
+         "image": s["url"] + img["src"], "creator": provider(c)}
+    if p["page"].get("app"):
+        d["about"] = {"@type": "SoftwareApplication", "name": p["name"], **p["page"]["app"]}
+    return d
+
+
+def ai(c, P):
+    """AI for small business: what it means, how the work goes, one real example, when not to."""
+    V = c["ai"]
+    para = lambda k, more="": f'<section class="cols"><h2>{esc(V[k]["h"])}</h2><div><p class="big">{esc(V[k]["p"])}</p>{more}</div></section>'
+    ask = "".join(f'<div><h3>{esc(q["q"])}</h3><p>{esc(q["a"])}</p></div>' for q in V["ask"])
+    return f"""<main id="main" class="wrap">
+  {back(c, P + '/services/')}
+  <h1 class="page-title">{esc(V['title'])}</h1>
+  <p class="lead">{esc(V['lead'])}</p>
+  {para('means')}
+  <section class="cols"><h2>{esc(V['do']['h'])}</h2><ol class="steps">{''.join(f'<li>{esc(t)}</li>' for t in V['do']['steps'])}</ol></section>
+  {para('example', f'<a class="btn" href="{local(c, V["example"]["href"])}">{esc(V["example"]["link"])} <span aria-hidden="true">→</span></a>')}
+  {para('when')}
+  <h2 class="label">{esc(V['askTitle'])}</h2>
+  <div class="principles">{ask}</div>
+  <p class="closing">{esc(V['closing'])}</p>
 </main>"""
 
 
@@ -310,7 +362,7 @@ def services(c, P):
         cta = f' <a href="{P}/contact/">{esc(c["contact"]["write"])} →</a>' if it.get("soon") else ""
         rows.append(f"""<li class="svc{' soon' if it.get('soon') else ''}" id="{it['id']}">
   <details>
-    <summary><span class="n">0{i + 1}</span><span class="sn">{esc(it['name'])}{soon}</span><span class="pm" aria-hidden="true"></span></summary>
+    <summary><span class="n">0{i + 1}</span><h2 class="sn">{esc(it['name'])}{soon}</h2><span class="pm" aria-hidden="true"></span></summary>
     <div class="svc-body">
       <div><h3>{esc(L['what'])}</h3><p>{esc(it['what'])}</p></div>
       <div><h3>{esc(L['get'])}</h3><p>{esc(it['get'])}{cta}</p></div>
@@ -323,16 +375,14 @@ def services(c, P):
   <h1 class="page-title">{esc(V['title'])}</h1>
   <p class="lead">{esc(V['intro'])}</p>
   <ul class="svc-list">{''.join(rows)}</ul>
-  {workshop(V.get("workshop"), P)}
+  {''.join(more(c, w) for w in V["more"])}
   <p class="closing">{esc(V['closing'])}</p>
 </main>"""
 
 
-def workshop(w, P):
-    """A link out to the Brand Workshop page (a separate, light-coloured page kept by hand)."""
-    if not w:
-        return ""
-    return (f'<a class="workshop" href="{P}{esc(w["href"])}"><span class="k">{esc(w["kicker"])}</span>'
+def more(c, w):
+    """A row that leads to a page of its own, under the list of services."""
+    return (f'<a class="workshop" href="{esc(local(c, w["href"]))}"><span class="k">{esc(w["kicker"])}</span>'
             f'<span class="wn">{esc(w["name"])}</span><span class="wt">{esc(w["text"])}</span>'
             f'<span class="arr" aria-hidden="true">→</span></a>')
 
@@ -347,7 +397,7 @@ def studio(c, P):
   {back(c, P + '/')}
   <h1 class="page-title">{esc(V['title'])}</h1>
   <p class="statement-big">{words}</p>
-  <div class="studio-body">{''.join(f'<p>{esc(t)}</p>' for t in V['body'])}</div>
+  <div class="studio-body">{''.join(f'<p>{links(c, esc(t))}</p>' for t in V['body'])}</div>
   {manifesto(V.get('manifesto'))}
   <h2 class="label">{esc(V['principlesTitle'])}</h2>
   <div class="principles">{''.join(f'<div><span class="n">0{i + 1}</span><h3>{esc(p["name"])}</h3><p>{esc(p["text"])}</p></div>' for i, p in enumerate(V['principles']))}</div>
@@ -400,7 +450,7 @@ def not_found(c, P):
   <p class="kicker">404</p>
   <h1 class="page-title">{esc(V['title'])}</h1>
   <p class="lead">{esc(V['text'])}</p>
-  <a class="btn" href="{P or '/'}">{esc(V['home'])} <span aria-hidden="true">→</span></a>
+  <a class="btn" href="{P}/">{esc(V['home'])} <span aria-hidden="true">→</span></a>
 </main>"""
 
 
@@ -413,52 +463,114 @@ def write(rel, text):
     return rel
 
 
+def llms(c):
+    """llms.txt: the facts of the site in plain text, for assistants that ask for it."""
+    s, U = c["site"], c["site"]["url"]
+    V, W, A = c["services"], c["work"], c["ai"]
+    svc = " ".join(f"{i['name']}: {i['what']} {i['get']}" + (f" Typical length {i['time']}." if not i.get("soon") else "") for i in V["items"])
+    work_rows = "\n".join(f"  - [{p['name']}]({U}/work/{k}/): {p['line']} {p.get('about', '')}".rstrip() if p.get("page") is not None else f"  - {p['name']}: {p['line']} {p.get('about', '')}".rstrip()
+                          for k, p in ((k, W["projects"][k]) for k in W["order"]))
+    names = "\n".join(f"- {l['name']}: {U}/{'' if l['code'] == 'en' else l['code'] + '/'}" for l in c["languages"] if l["ready"])
+    return f"""# {s['name']}
+
+> {s['descriptor']}. {s['statement']} {s['support']}
+
+Note: "Oeuvre" is the studio's name (from the French word œuvre, "a body of work"). It is a design studio in New Zealand, not an art archive, and not related to other companies called Oeuvre. {s['legal']}
+
+## What we do
+
+- [Services]({U}/services/): {svc}
+- [{A['title']}]({U}/services/ai/): {A['lead']} {A['means']['p']} {A['example']['p']}
+- [Brand Workshop]({U}/services/brand-workshop/): for people who want their own skincare brand, from idea to shelf: range planning, formulation and samples, brand design, packaging, website and content, production and delivery.
+
+## Selected work
+
+- [Work]({U}/work/): {W['metaDescription']}
+{work_rows}
+
+## About and contact
+
+- [Studio]({U}/studio/): {' '.join(text(t) for t in c['studio']['body'])}
+- [Contact]({U}/contact/): {s['email']}. {c['contact']['reply']}
+- [Privacy]({U}/privacy/): what the site collects and why.
+
+## Languages
+
+{names}
+"""
+
+
+def dated(pages):
+    """The date each address last changed in what a reader sees. Kept in content/lastmod.json, so a build alone changes no date."""
+    f = CONTENT / "lastmod.json"
+    old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    new = {}
+    for url, rel in pages:
+        h = (ROOT / rel).read_text(encoding="utf-8")
+        seen = re.findall(r"<title>.*?</title>|<meta name=\"description\"[^>]*>|<body.*</body>", h, re.S)
+        mark = hashlib.sha1(text(" ".join(re.sub(r"<(script|style).*?</\1>", "", x, flags=re.S).replace("<meta", "").replace("content=", "") for x in seen)).encode()).hexdigest()[:12]
+        was = old.get(url, {})
+        new[url] = was if was.get("mark") == mark else {"mark": mark, "date": datetime.date.today().isoformat()}
+    f.write_text(json.dumps(new, indent=1) + "\n", encoding="utf-8")
+    return {u: v["date"] for u, v in new.items()}
+
+
 def build():
     en = json.loads((CONTENT / "en.json").read_text(encoding="utf-8"))
-    for p in en["work"]["projects"]:
-        fix_sizes(p["hero"])
-        for g in p["gallery"]:
-            fix_sizes(g)
+    U = en["site"]["url"]
     ready = [l["code"] for l in en["languages"] if l["ready"]]
-    written, urls = [], []
+    for k, p in en["work"]["projects"].items():
+        if p.get("page") is not None:
+            LANGS[f"/work/{k}/"] = tuple(ready)              # every language has the address (the row speaks it), see page.languages for the text
+    written, listed = [], []
     for code in ready:
         c = en if code == "en" else merge(en, json.loads((CONTENT / f"{code}.json").read_text(encoding="utf-8")))
         P = "" if code == "en" else f"/{code}"
         base = "" if code == "en" else f"{code}/"
+        here = lambda path: U + P + path
 
-        def alts(path):
-            return [(l, en["site"]["url"] + ("/" if l == "en" else f"/{l}/") + path.lstrip("/")) for l in ready] + \
-                   [("x-default", en["site"]["url"] + path)]
+        def put(path, pid, section, key, body, **more):
+            """key = the part of the content file with title, metaTitle and metaDescription."""
+            V = c[key] if key else c["site"]
+            desc = V.get("metaDescription") or shorten(V.get("lead") or V.get("intro") or V["description"])
+            rel = base + path.lstrip("/") + "index.html"
+            written.append(write(rel, page(c, path=path, page_id=pid, section=section, title=V.get("metaTitle", V.get("title", "")),
+                                           description=desc, body=body, **more)))
+            listed.append((here(path), rel))
 
-        pages = [
-            ("index.html", "/", "home", "", c["site"]["name"], c["site"].get("metaDescription", c["site"]["description"]), home(c, P)),
-            ("work/index.html", "/work/", "work", "work", c["work"].get("metaTitle", c["work"]["title"]), c["work"]["metaDescription"], work_index(c, P)),
-        ]
-        for i, p in enumerate(c["work"]["projects"] if c["work"].get("publishDetail", True) else []):
-            pages.append((f"work/{p['slug']}/index.html", f"/work/{p['slug']}/", "case", "work", p["name"], p["outcome"], case(c, P, i)))
-        pages += [
-            ("services/index.html", "/services/", "services", "services", c["services"].get("metaTitle", c["services"]["title"]), c["services"]["metaDescription"], services(c, P)),
-            ("studio/index.html", "/studio/", "studio", "studio", c["studio"].get("metaTitle", c["studio"]["title"]), c["studio"]["metaDescription"], studio(c, P)),
-            ("contact/index.html", "/contact/", "contact", "contact", c["contact"].get("metaTitle", c["contact"]["title"]), c["contact"]["metaDescription"], contact(c, P)),
-            ("privacy/index.html", "/privacy/", "privacy", "", c["privacy"].get("metaTitle", c["privacy"]["title"]), c["privacy"]["metaDescription"], privacy(c, P)),
-        ]
-        for rel, path, pid, section, title, desc, body in pages:
-            urls.append(en["site"]["url"] + P + path)
-            if base + rel == "work/index.html":        # kept by hand: the row of discs and the BeiCare page (assets/work/)
+        top = lambda key: (c[key]["title"], here(f"/{key}/"))
+        put("/", "home", "", None, home(c, P))
+        put("/work/", "show", "work", "work", work(c), crumbs=[top("work")], head=WORK_CSS)
+        for k in c["work"]["order"]:
+            if c["work"]["projects"][k].get("page") is None:
                 continue
-            written.append(write(base + rel, page(c, lang_prefix=P, path=path, page_id=pid, section=section, title=title,
-                                                  description=desc, body=body, alternates=alts(path))))
+            path, own = f"/work/{k}/", c["work"]["projects"][k]["page"].get("languages", ["en"])
+            title, desc, img = project_head(c, k)
+            url = U + (P if code in own else "") + path
+            rel = base + path.lstrip("/") + "index.html"
+            written.append(write(rel, page(c, path=path, page_id="show", section="work", title=title, description=desc, body=work(c, k), own=own, image=img, head=WORK_CSS,
+                                           crumbs=[top("work"), (c["work"]["projects"][k]["name"], url)], extra=[project_ld(c, k, url, desc, img)])))
+            if code in own:
+                listed.append((url, rel))
+        svc = [service(c, i["name"], i["what"] + " " + i["get"], here("/services/") + "#" + i["id"]) for i in c["services"]["items"] if not i.get("soon")]
+        put("/services/", "services", "services", "services", services(c, P), crumbs=[top("services")], extra=svc)
+        if code in LANGS["/services/ai/"]:
+            V = c["ai"]
+            put("/services/ai/", "ai", "services", "ai", ai(c, P), own=LANGS["/services/ai/"], crumbs=[top("services"), (V["title"], here("/services/ai/"))],
+                extra=[service(c, V["title"], V["metaDescription"], here("/services/ai/"), serviceType=V["service"])])
+        put("/studio/", "studio", "studio", "studio", studio(c, P), crumbs=[top("studio")])
+        put("/contact/", "contact", "contact", "contact", contact(c, P), crumbs=[top("contact")])
+        put("/privacy/", "privacy", "", "privacy", privacy(c, P), crumbs=[top("privacy")])
+        listed.append((here("/services/brand-workshop/"), base + "services/brand-workshop/index.html"))     # kept by hand
         # a 404 per language; the server shows /zh/404.html for missing pages under /zh/ (zh/.htaccess)
-        written.append(write(base + "404.html", page(c, lang_prefix=P, path=P + "/404.html", page_id="notfound", section="",
-                                                     title="404", description=c["notFound"]["text"], body=not_found(c, P))))
+        written.append(write(base + "404.html", page(c, path="/404.html", page_id="notfound", section="", title="404", description=c["notFound"]["text"], body=not_found(c, P))))
         if code != "en":
             written.append(write(base + ".htaccess", f"ErrorDocument 404 /{code}/404.html\n"))
-    urls.append(en["site"]["url"] + "/services/brand-workshop/")      # hand-kept pages
-    urls.append(en["site"]["url"] + "/zh/services/brand-workshop/")
-    urls.append(en["site"]["url"] + "/mi/services/brand-workshop/")
-    sitemap = "\n".join(f"  <url><loc>{esc(u)}</loc><lastmod>{__import__('datetime').date.today().isoformat()}</lastmod></url>" for u in urls)
-    written.append(write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sitemap}\n</urlset>\n'))
-    written.append(write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /proto/\nDisallow: /tools/\nSitemap: {en['site']['url']}/sitemap.xml\n"))
+    when = dated(listed)
+    rows = "\n".join(f"  <url><loc>{esc(u)}</loc><lastmod>{when[u]}</lastmod></url>" for u, _ in listed)
+    written.append(write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}\n</urlset>\n'))
+    written.append(write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {U}/sitemap.xml\n"))
+    written.append(write("llms.txt", llms(en)))
     print("\n".join(written))
 
 
