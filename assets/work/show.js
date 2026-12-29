@@ -1,0 +1,130 @@
+/* Oeuvre, Work: a row of discs. One of them opens onto its project. */
+(() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const TITLE = document.title, phone = () => innerWidth <= 760;
+
+  /* ---------- the projects ---------- */
+  /* only a project with a page opens; the others are covers for now */
+  const P = [
+    { id: "beicare", nm: "BeiCare", ln: "A custom AI-integrated app for a New Zealand skincare brand.", ground: "#000", ink: "#fff", body: () => BEICARE.body() },
+    { id: "folio", nm: "Folio", ln: "A quiet reading app with a daily edition." },
+    { id: "ace", nm: "ACE", ln: "A music player built around a reel of tape.", spin: 18 },
+    { id: "stillora", nm: "Stillora", ln: "A visual and digital identity for a handpan brand." },
+  ];
+  const N = P.length, mod = i => ((i % N) + N) % N;
+
+  /* ---------- the row: discs roll past like coins on a table ---------- */
+  const stage = $("#stage"), box = $("#discs"), cap = $("#caption");
+  box.innerHTML = P.map((p, i) => `<button class="disc${p.body ? " opens" : ""}" data-i="${i}" aria-label="${p.body ? "Open " : ""}${p.nm}"><img class="obj" src="/assets/work/m/disc-${p.id}.webp" alt="" draggable="false"></button>`).join("");
+  const D = $$(".disc", box);
+  let W, H, d, gap, cy;
+  const size = () => {
+    W = innerWidth; H = innerHeight;
+    d = phone() ? Math.min(W * .8, H * .5) : Math.min(H * .74, W * .6);
+    gap = phone() ? d * 1.05 : Math.max(W * .5, d * 1.04);
+    cy = phone() ? H * .42 : H * .455;
+    stage.style.setProperty("--d", d + "px"); dirty = true;
+  };
+  let pos = 0, aim = 0, dirty = true, drag = null, open = -1, busy = false, shown = -1, spin = 0, last = 0;
+
+  function rest(i) {                                                     // a disc has come to rest: name it
+    shown = i; stage.classList.toggle("can", !!P[i].body); cap.classList.remove("off"); $(".nm", cap).textContent = P[i].nm; $(".ln", cap).textContent = P[i].ln;
+    D.forEach((e, k) => { e.tabIndex = k === i ? 0 : -1; e.setAttribute("aria-disabled", String(k === i && !P[k].body)); });
+  }
+  function frame(t) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(50, t - last); last = t;
+    if (busy === "case") { stepCase(dt); return; }
+    if (!drag) pos += (aim - pos) * (1 - Math.pow(1 - .085, dt / 16.7));
+    const near = Math.round(pos), off = Math.abs(pos - near);
+    if (!drag && Math.abs(aim - pos) < .0005) pos = aim;
+    const settled = !drag && Math.abs(aim - pos) < .04;
+    if (off > .12 && shown >= 0 && !settled) { cap.classList.add("off"); shown = -1; }
+    if (settled && shown < 0) rest(mod(near));
+    if (!calm) spin += dt * .018;
+    D.forEach((e, i) => {
+      let o = i - pos; o -= Math.round(o / N) * N;                       // the row has no end
+      const x = W / 2 + o * gap - d / 2, vis = x > -d && x < W;
+      e.style.visibility = vis ? "" : "hidden"; if (!vis) return;
+      e.style.transform = `translate3d(${x.toFixed(1)}px, ${(cy - d / 2).toFixed(1)}px, 0)`;
+      const roll = o * gap / (Math.PI * d) * 360;                        // rolling without slipping
+      e.firstChild.style.transform = `rotate(${(roll + (P[i].spin ? spin * P[i].spin / 18 : 0)).toFixed(2)}deg)`;
+    });
+  }
+  const go = n => { aim = Math.round(aim) + n; };
+
+  let wheelSum = 0, wheelT = 0, lock = 0;
+  stage.addEventListener("wheel", e => {
+    e.preventDefault(); const now = performance.now(), v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (now - wheelT > 160) wheelSum = 0; wheelT = now;
+    if (now < lock) return; wheelSum += v;
+    if (Math.abs(wheelSum) > 40) { go(Math.sign(wheelSum)); wheelSum = 0; lock = now + 620; }
+  }, { passive: false });
+  let moved = 0;
+  stage.addEventListener("pointerdown", e => { if (e.button) return; drag = { x: e.clientX, p: pos, id: e.pointerId, vx: 0, lx: e.clientX, lt: e.timeStamp }; moved = 0; });
+  addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x; moved = Math.max(moved, Math.abs(dx)); if (moved > 6) stage.classList.add("drag");
+    pos = drag.p - dx / gap; const q = e.timeStamp - drag.lt; if (q > 8) { drag.vx = (e.clientX - drag.lx) / q; drag.lx = e.clientX; drag.lt = e.timeStamp; }
+  });
+  const up = () => { if (!drag) return; const fling = clamp(-drag.vx * 260 / gap, -.6, .6); const go1 = pos + fling - drag.p; aim = moved > 6 ? clamp(Math.round(drag.p) + (Math.abs(go1) > .16 ? Math.sign(go1) : 0), Math.round(drag.p) - 1, Math.round(drag.p) + 1) : aim; drag = null; stage.classList.remove("drag"); };
+  addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  D.forEach((e, i) => e.addEventListener("click", () => {
+    if (moved > 6) return; let o = i - Math.round(aim); o -= Math.round(o / N) * N;
+    if (o) go(o); else if (P[i].body) { came = true; location.hash = P[i].id; }
+  }));
+  addEventListener("keydown", e => {                                     // first in line: inside a project Escape closes it, it does not leave the page
+    if (open >= 0) { if (e.key === "Escape") { e.stopImmediatePropagation(); leave(); } return; }
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") go(1); if (e.key === "ArrowLeft" || e.key === "ArrowUp") go(-1);
+  }, true);
+
+  /* ---------- the circle opens onto the project ---------- */
+  const cs = $("#case"), sc = $("#scroll"); let st = {}, came = false;
+  const far = () => Math.hypot(W / 2, Math.max(cy, H - cy)) + 4;
+  const iris = (a, b, ms) => new Promise(done => {
+    if (calm) ms = 1; const t0 = performance.now();
+    const f = t => { const p = clamp((t - t0) / ms); cs.style.clipPath = `circle(${mix(a, b, ease(p)).toFixed(1)}px at 50% ${cy.toFixed(1)}px)`; p < 1 ? requestAnimationFrame(f) : done(); };
+    requestAnimationFrame(f);
+  });
+  function fill(i) {
+    const p = P[i];
+    cs.style.setProperty("--g", p.ground); cs.style.setProperty("--ink", p.ink);
+    sc.innerHTML = p.body(); sc.scrollTop = 0; sc.classList.add("wait"); st = { i };
+    BEICARE.mount(sc);
+    const io = new IntersectionObserver(es => es.forEach(e => { e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }), { root: sc, rootMargin: "20%" });
+    $$("[data-v]", sc).forEach(v => io.observe(v)); st.io = io;
+  }
+  async function enter(i) {
+    if (busy === true) return; const swap = open >= 0; busy = true;
+    if (swap) { await sc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" }).finished; }
+    document.body.classList.add("in-case"); $(".shut").hidden = false; pos = aim = i; shown = i; rest(i); open = i; fill(i); cs.hidden = false; stage.inert = true;
+    sc.getAnimations().forEach(a => a.cancel()); if (st.i === i) stepCase(0);
+    document.title = P[i].nm + " — Oeuvre";
+    if (!swap && !calm) {                                                 // the disc draws in and gives way to what is inside it
+      const g = D[i].cloneNode(true), r = D[i].getBoundingClientRect(); g.className = "disc ghost"; g.removeAttribute("data-i"); g.setAttribute("aria-hidden", "true"); g.tabIndex = -1; g.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:60;pointer-events:none;--d:${d}px`; document.body.append(g);
+      g.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.8)" }], { duration: 620, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" }).finished.finally(() => g.remove());
+    }
+    await iris(swap ? 0 : d / 2, far(), 1150);
+    cs.style.clipPath = "none"; sc.classList.remove("wait"); sc.focus({ preventScroll: true }); busy = "case"; route();                          // what was asked for meanwhile
+  }
+  function leave() { if (location.hash) { history[came ? "pushState" : "replaceState"](null, "", location.pathname + location.search); route(); } }
+  async function shut() {
+    if (open < 0 || busy === true) return; const i = open; busy = true; sc.classList.add("wait");
+    if (sc.scrollTop > 4) { sc.style.transition = "opacity .25s"; sc.style.opacity = 0; await new Promise(r => setTimeout(r, 250)); sc.scrollTop = 0; stepCase(0); }
+    await iris(far(), d / 2, 850); if (!calm) await cs.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: "ease-out" }).finished;
+    document.body.classList.remove("in-case", "bar-dark", "bar-diff", "bar-away"); $(".shut").hidden = true; BEICARE.off(); cs.hidden = true; sc.style.cssText = ""; st.io && st.io.disconnect(); sc.innerHTML = ""; open = -1; busy = false; stage.inert = false; shown = -1; document.title = TITLE; D[i].focus({ preventScroll: true }); route();
+  }
+  const route = () => { const i = P.findIndex(p => p.body && "#" + p.id === location.hash); if (i >= 0 && i !== open) { enter(i); } else if (i < 0) shut(); };
+  addEventListener("hashchange", route);
+  $(".shut").addEventListener("click", leave);
+  $(".mini a").addEventListener("click", e => { e.preventDefault(); if (open >= 0) { history.pushState(null, "", location.pathname + location.search); route(); } });
+
+  /* ---------- inside a project ---------- */
+  const stepCase = dt => BEICARE.step(sc.scrollTop, dt, W, H);
+
+  addEventListener("resize", size); size(); requestAnimationFrame(frame); route();
+})();

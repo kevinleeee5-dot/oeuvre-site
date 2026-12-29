@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Work — Brand, web and digital product projects | Oeuvre</title>
-<meta name="description" content="Selected brand, web and digital product work by Oeuvre, an Auckland studio: BeiCare, MUZI, Folio and ACE.">
+<meta name="description" content="Selected brand, app and web work by Oeuvre, an Auckland studio: BeiCare, a custom AI-integrated app, with Folio, ACE and Stillora.">
 <meta name="google-site-verification" content="HdM9d1ZrdcDQDWXiHn4fNgn0pB8N0wssrnslsydQ_Ps">
 
 <link rel="canonical" href="https://oeuvre.co.nz/work/">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Oeuvre">
 <meta property="og:title" content="Work — Brand, web and digital product projects | Oeuvre">
-<meta property="og:description" content="Selected brand, web and digital product work by Oeuvre, an Auckland studio: BeiCare, MUZI, Folio and ACE.">
+<meta property="og:description" content="Selected brand, app and web work by Oeuvre, an Auckland studio: BeiCare, a custom AI-integrated app, with Folio, ACE and Stillora.">
 <meta property="og:url" content="https://oeuvre.co.nz/work/">
 <meta property="og:locale" content="en_NZ">
 <meta property="og:image" content="https://oeuvre.co.nz/assets/og.png">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Oeuvre — Brand and digital studio, Auckland">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Work — Brand, web and digital product projects | Oeuvre">
-<meta name="twitter:description" content="Selected brand, web and digital product work by Oeuvre, an Auckland studio: BeiCare, MUZI, Folio and ACE.">
+<meta name="twitter:description" content="Selected brand, app and web work by Oeuvre, an Auckland studio: BeiCare, a custom AI-integrated app, with Folio, ACE and Stillora.">
 <meta name="twitter:image" content="https://oeuvre.co.nz/assets/og.png">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
@@ -41,40 +41,30 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&amp;family=Geist+Mono:wght@300;400&amp;display=swap"></noscript>
 <link rel="stylesheet" href="/assets/site.css?v=20261106c">
 <script>(function(d){d.className=d.className.replace('no-js','js');try{if(sessionStorage.getItem('oeuvre-iris')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.className+=' arriving'}catch(e){}})(document.documentElement)</script>
+<link rel="stylesheet" href="/assets/work/show.css?v=20261230a">
+<link rel="stylesheet" href="/assets/work/beicare.css?v=20261230a">
 <script src="/assets/site.js?v=20261106c" defer></script>
 </head>
-<body class="p-work " data-page="work" data-section="work">
+<body class="p-show" data-page="work" data-section="work">
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
   <a class="mark" href="/" aria-label="Oeuvre — Home">Oeuvre</a>
   <nav class="mini" aria-label="Sections"><ul><li><a href="/work/" aria-current="page">Work</a></li><li><a href="/services/">Services</a></li><li><a href="/studio/">Studio</a></li><li><a href="/contact/">Contact</a></li></ul></nav>
-  
+  <button class="shut" type="button" hidden>Close</button>
 </header>
-<main id="main" class="wrap">
-  <a class="back" href="/"><span aria-hidden="true">←</span> Back</a>
-  <h1 class="page-title" data-count="04">Work</h1>
-  <p class="lead">Selected projects. Each one taken from first idea to the thing people use.</p>
-  <ol class="work-list"><li><div class="row" data-src="/assets/img/beicare-site.jpg" data-fit="cover">
-  <span class="n">01</span><span class="nm">BeiCare</span>
-  <span class="meta">Web · App · Operations <span class="yr">— 2026</span></span>
-  <span class="oc">Natural skincare, freshly made in New Zealand — the shop people see, and the iPad app that runs the workshop behind it.</span></div></li><li><div class="row" data-src="/assets/img/muzi-site.jpg" data-fit="cover">
-  <span class="n">02</span><span class="nm">MUZI</span>
-  <span class="meta">Brand · Photography · E-commerce <span class="yr">— 2026</span></span>
-  <span class="oc">A New Zealand home and garden brand, from the soil bag to the online shop.</span></div></li><li><div class="row" data-src="/assets/img/folio-five-topics.jpg" data-fit="cover">
-  <span class="n">03</span><span class="nm">Folio</span>
-  <span class="meta">App · Editorial · Audio <span class="yr">— 2026</span></span>
-  <span class="oc">A quiet reading app with a daily edition you can read or listen to.</span></div></li><li><div class="row" data-src="/assets/img/ace-reel.png" data-fit="contain" data-graphic>
-  <span class="n">04</span><span class="nm">ACE</span>
-  <span class="meta">Interaction · Motion · App <span class="yr">— 2026</span></span>
-  <span class="oc">A music player built around a reel of tape.</span></div></li></ol>
-  <canvas id="preview" aria-hidden="true"></canvas>
+<main id="main" tabindex="-1">
+  <div id="stage">
+    <h1 class="sr-only">Work</h1>
+    <div id="discs"></div>
+    <div id="caption" aria-live="polite"><p class="nm"></p><p class="ln"></p></div>
+  </div>
+  <noscript><ul class="wrap"><li>BeiCare: a custom AI-integrated app for a New Zealand skincare brand.</li><li>Folio: a quiet reading app with a daily edition.</li><li>ACE: a music player built around a reel of tape.</li><li>Stillora: a visual and digital identity for a handpan brand.</li></ul></noscript>
 </main>
-<aside class="cta wrap"><p class="kicker">Have something in mind?</p><a class="cta-link" href="/contact/"><span>Start a conversation</span><span class="arr" aria-hidden="true">→</span></a></aside>
-<footer class="foot">
-  <p class="foot-legal">Oeuvre is a trading name of BNB Management Consulting Ltd. <a class="foot-link" href="/privacy/">Privacy</a></p>
-  <details class="langs"><summary aria-label="Language: EN">EN</summary><div class="lang-menu" role="group" aria-label="Language"><a href="/work/" lang="en" hreflang="en" aria-current="true" title="English">English</a><a href="/zh/work/" lang="zh" hreflang="zh" title="中文">中文</a><a href="/mi/work/" lang="mi" hreflang="mi" title="Te reo Māori">Te reo Māori</a></div></details>
-</footer>
+<div id="case" hidden><div id="scroll" tabindex="-1"></div></div>
 <canvas id="iris" aria-hidden="true"></canvas>
 <div id="live" class="sr-only" aria-live="polite"></div>
+<script src="/assets/work/beicare-first.js?v=20261230a"></script>
+<script src="/assets/work/beicare.js?v=20261230a"></script>
+<script src="/assets/work/show.js?v=20261230a"></script>
 </body>
 </html>
