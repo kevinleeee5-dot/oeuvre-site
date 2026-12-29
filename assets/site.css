@@ -17,6 +17,17 @@
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { margin: 0; background: var(--bg); color: var(--fg); }
+/* the scrollbar: one thin line, no track. It can still be dragged: the part that takes the mouse is 14px wide */
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar { width: 14px; height: 14px; background: transparent; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-button { display: none; }
+  ::-webkit-scrollbar-thumb { min-height: 64px; border: solid transparent; border-width: 6px 4px 6px 8px; background: color-mix(in srgb, currentColor 42%, transparent) padding-box; }
+  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { border-left-width: 6px; background-color: currentColor; }
+}
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 42%, transparent) transparent; }
+}
 body { font-family: var(--font); font-weight: 300; font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: hidden; }
 a { color: inherit; }
 img { max-width: 100%; display: block; }

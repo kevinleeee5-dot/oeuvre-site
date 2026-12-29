@@ -119,8 +119,13 @@
     .msg, #thread { font-size:13px; }
   }
   #panel { touch-action:pan-y; } #tab, #nextface { touch-action:manipulation; }
-  #panel > #thread { list-style:none; margin:0; padding:0 2px 0 0; display:flex; flex-direction:column; gap:12px; overflow-y:auto; min-height:0; flex:1 1 auto; scrollbar-width:thin; scrollbar-color:var(--line) transparent;
+  #panel > #thread { list-style:none; margin:0; padding:0 2px 0 0; display:flex; flex-direction:column; gap:12px; overflow-y:auto; min-height:0; flex:1 1 auto;
     mask-image:linear-gradient(to bottom, transparent 0, #000 28px); -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 28px); }
+  /* the scrollbar of the site (assets/site.css): one thin line, no track */
+  #thread::-webkit-scrollbar { width:14px; background:transparent; } #thread::-webkit-scrollbar-track { background:transparent; } #thread::-webkit-scrollbar-button { display:none; }
+  #thread::-webkit-scrollbar-thumb { min-height:40px; border:solid transparent; border-width:2px 4px 2px 8px; background:color-mix(in srgb, currentColor 42%, transparent) padding-box; }
+  #thread::-webkit-scrollbar-thumb:hover, #thread::-webkit-scrollbar-thumb:active { border-left-width:6px; background-color:currentColor; }
+  @supports not selector(::-webkit-scrollbar) { #thread { scrollbar-width:thin; scrollbar-color:var(--line) transparent; } }
   #thread > li:first-child { margin-top:auto; }   /* the thread sits on the input and grows upward */
   #thread:empty { display:none; }
   #thread li { animation:rise .5s var(--ease) both; }

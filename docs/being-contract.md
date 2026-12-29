@@ -70,7 +70,7 @@ two clips and the next identity's first are loaded at a time. The face box it po
 it). Runtime files: `being/index.html`, `being/assets/ids4/ids.json`, `being/assets/ids4/{e,f,g,h,i}.web.jpg` and
 `being/assets/video/web/{e,f,g,h,i}{1,2}.mp4` (H.264 High, 1664×1248, CRF 19–22, faststart, no audio; ≤ 2.5 MB each). No camera, no
 MediaPipe. Debug params: `?hold=SECONDS`, `?video=0` (stills only), `?id=e…i`, `?seed=N`, `?cycle=0`, `?perf=1`.
-Refresh it from the prototype folder with `tools/sync_being.sh <oeuvre-dream dir>`.
+Refresh it from the prototype folder with `tools/sync_being.sh <oeuvre-dream dir>`. That copies the prototype over `being/index.html`: put the thin scrollbar of `#thread` (added here on 2026-12-30) back afterwards.
 Embedded (same-origin parent), the figure hides its own HUD/status lines and the fine print (the Contact page carries the
 privacy note); the conversation panel, the touch hint and the ripple are its only chrome.
 
