@@ -37,7 +37,7 @@
 <script>(f=>{f();addEventListener("resize",f)})(()=>document.documentElement.style.setProperty("--h",innerHeight/100+"px"))</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/work/stillora/page.css?v=20261230i">
+<link rel="stylesheet" href="/assets/work/stillora/page.css?v=20261230j">
 <noscript><style>.run,.ch,.type{height:auto!important;margin:0!important}.pin{position:static!important;height:auto!important;display:block!important;visibility:visible!important;padding:0 24px!important}.pin *{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important}h1,h2,p{margin:24px 0!important}main{padding-top:90px}canvas,.lay,.pads,.caps,.end img{display:none!important}</style></noscript>
 </head>
 <body>
@@ -57,10 +57,10 @@
 /* the chapters below the dream, one after the other; a file that does not arrive is asked for again */
 /* a letter form that was lost on the way is asked for once more */
 addEventListener("load", () => { for (const f of [...document.fonts]) f.load().catch(async () => { const u = { "Stillora": "so-type", "Stillora Small": "so-type-small", "Hanken": "so-read" }[f.family.replace(/["']/g, "")]; for (let k = 1; u && k < 4; k++) { await new Promise(r => setTimeout(r, 300 * k)); const n = new FontFace(f.family, `url(/assets/work/stillora/m/${u}.woff2?${k})`); try { await n.load(); document.fonts.add(n); dispatchEvent(new Event("resize")); return; } catch { } } }); });
-(async () => { const add = (n, k) => new Promise(done => { const e = document.createElement("script"); e.src = `/assets/work/stillora/${n}.js?v=20261230i${k ? "-" + k : ""}`; e.onload = () => done(true); e.onerror = () => done(false); document.head.append(e); });
+(async () => { const add = (n, k) => new Promise(done => { const e = document.createElement("script"); e.src = `/assets/work/stillora/${n}.js?v=20261230j${k ? "-" + k : ""}`; e.onload = () => done(true); e.onerror = () => done(false); document.head.append(e); });
   if (document.readyState === "loading") await new Promise(r => addEventListener("DOMContentLoaded", r, { once: true }));
   for (const n of ["sound", "pan", "melt", "type", "fly", "shop", "rest", "music", "step"]) for (let k = 0; k < 4 && !await add(n, k); k++) await new Promise(r => setTimeout(r, 300 * (k + 1))); })();
-</script><script src="/assets/work/stillora/dream.js?v=20261230i"></script><script>typeof DREAM === "undefined" && document.write('<script src="/assets/work/stillora/dream.js?v=20261230i-1"><\/script>')</script><script>
+</script><script src="/assets/work/stillora/dream.js?v=20261230j"></script><script>typeof DREAM === "undefined" && document.write('<script src="/assets/work/stillora/dream.js?v=20261230j-1"><\/script>')</script><script>
 (() => { const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, A = DREAM(document.querySelector("canvas")), say = [...document.querySelectorAll(".say>:not(h1):not(.v)")], run = document.querySelector(".run"), pin = document.querySelector(".pin"), cl = v => Math.min(1, Math.max(0, v)), so = t => t * t * (3 - 2 * t); let p = null, v = 0, last = 0, clock = 4, t0 = 0, w0 = 0, k0 = 0;
   if (!A) { document.documentElement.classList.add("flat"); run.style.height = "100dvh"; pin.style.background = "#000 url(/assets/work/stillora/m/so-dream-3.webp) 62% 50%/cover"; document.querySelectorAll(".say>:not(.v)").forEach(e => e.style.opacity = 1); return; }
   /* The legs do not obey. The way through is drawn anew for every visit: here you walk, here you cannot get away however much you scroll, here one touch carries you through several dreams.
@@ -91,7 +91,14 @@ addEventListener("load", () => { for (const f of [...document.fonts]) f.load().c
 </script><script>
 /* the way out: back to the row, where Stillora is the one in the middle. The studio's name steps aside while the story goes forward, and returns on the way back to the beginning, where the top is free for it */
 (() => { let away = false; addEventListener("pageshow", () => { away = false; }); const shut = document.querySelector(".shut"), row = new URL(shut.href).pathname, from = (() => { try { const r = new URL(document.referrer); return r.origin === location.origin && r.pathname === row; } catch { return false; } })();
-  const leave = () => { try { sessionStorage.setItem("oeuvre-disc", "stillora"); } catch { } if (away) return; away = true; if (!from) { location.href = shut.href; return; } const t = setTimeout(() => { location.href = shut.href; }, 500); /* where back leads nowhere */ addEventListener("pagehide", () => clearTimeout(t), { once: true }); history.back(); };
+  /* it draws together into its disc, in the very place where the disc lies in the row (the same sums as in show.js), and only then does the row take over */
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, cover = new Image(); cover.alt = ""; addEventListener("load", () => setTimeout(() => { cover.src = "/assets/work/m/disc-stillora-silver-" + (Math.min(innerWidth, innerHeight) * devicePixelRatio > 1200 ? 1400 : 960) + ".webp"; }, 1500));
+  let ring = null; const drawIn = async () => { const W = innerWidth, H = innerHeight, ph = W <= 760, d = ph ? Math.min(W * .8, H * .5) : Math.min(H * .74, W * .6), cy = ph ? H * .42 : H * .455, big = Math.hypot(W / 2, Math.max(cy, H - cy)) / (d / 2) * 1.02, o = { duration: 960, easing: "cubic-bezier(.46, 0, .1, 1)", fill: "forwards" };
+    ring = document.createElement("div"); ring.className = "ring"; ring.style.cssText = `left:${W / 2 - d / 2}px;top:${cy - d / 2}px;width:${d}px;height:${d}px;box-shadow:0 0 0 ${Math.ceil(Math.hypot(W, H))}px #000`; const dark = document.createElement("i"); ring.append(dark, cover); document.body.append(ring); document.documentElement.classList.add("leaving"); document.body.classList.remove("bar-diff", "bar-away");
+    const fade = (e, a, b) => e.animate({ opacity: [0, 0, 1, 1], offset: [0, a, b, 1] }, { duration: 960, fill: "forwards" }); fade(dark, .1, .52); fade(cover, .16, .5); try { MUSIC.duck(true); } catch { }
+    await ring.animate({ transform: [`scale(${big})`, "scale(1)"] }, o).finished; };
+  addEventListener("pageshow", e => { if (e.persisted && ring) { ring.remove(); ring = null; document.documentElement.classList.remove("leaving"); try { MUSIC.duck(false); } catch { } } });
+  const leave = async () => { try { sessionStorage.setItem("oeuvre-disc", "stillora"); } catch { } if (away) return; away = true; if (!calm && cover.complete && cover.naturalWidth) { await drawIn(); try { sessionStorage.setItem("oeuvre-disc-drawn", "1"); } catch { } } if (!from) { location.href = shut.href; return; } const t = setTimeout(() => { location.href = shut.href; }, 500); /* where back leads nowhere */ addEventListener("pagehide", () => clearTimeout(t), { once: true }); history.back(); };
   shut.addEventListener("click", e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); leave(); });
   addEventListener("keydown", e => { if (e.key === "Escape" && !e.repeat && !e.defaultPrevented) leave(); });
   /* on the bright letters, and on the white shop, the bar turns to whatever can be read there */

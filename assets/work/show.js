@@ -29,7 +29,7 @@
     cy = phone() ? H * .42 : H * .455;
     stage.style.setProperty("--d", d + "px"); dirty = true;
   };
-  let pos = 0, aim = 0, dirty = true, drag = null, open = -1, busy = false, shown = -1, spin = 0, last = 0;
+  let pos = 0, aim = 0, dirty = true, drag = null, open = -1, busy = false, shown = -1, spin = 0, last = 0, wide = 0, came0 = 0, mute = false;
 
   function rest(i) {                                                     // a disc has come to rest: name it
     shown = i; stage.classList.toggle("can", opens(i)); if (P[i].away) fetchAhead(i); cap.classList.remove("off"); $(".nm", cap).textContent = P[i].nm; $(".ln", cap).textContent = P[i].ln;
@@ -40,16 +40,18 @@
     requestAnimationFrame(frame);
     const dt = Math.min(50, t - last); last = t;
     if (busy === "case") { stepCase(dt); return; }
+    if (closing) { stepCase(dt); document.body.classList.remove("bar-dark", "bar-diff", "bar-away"); }                                           // the project goes on living while it draws away
+    if (came0) { const p = clamp((t - came0) / 1500); wide = p < 0 ? AWAY : AWAY * Math.pow(1 - p, 4); if (p >= 1) { came0 = 0; wide = 0; } }
     if (!drag) pos += (aim - pos) * (1 - Math.pow(1 - .11, dt / 16.7));
     const near = Math.round(pos), off = Math.abs(pos - near);
     if (!drag && Math.abs(aim - pos) < .0005) pos = aim;
     const settled = !drag && Math.abs(aim - pos) < .04;
     if (off > .12 && shown >= 0 && !settled) { cap.classList.add("off"); shown = -1; }
-    if (settled && shown < 0) rest(mod(near));
+    if (settled && shown < 0 && !mute) rest(mod(near));
     if (!calm) spin += dt * .018;
     D.forEach((e, i) => {
       let o = i - pos; o -= Math.round(o / N) * N;                       // the row has no end
-      const x = W / 2 + o * gap - d / 2, vis = x > -d && x < W;
+      o *= 1 + wide; const x = W / 2 + o * gap - d / 2, vis = x > -d && x < W;
       e.style.visibility = vis ? "visible" : "hidden"; if (!vis) return;
       e.style.transform = `translate3d(${x.toFixed(1)}px, ${(cy - d / 2).toFixed(1)}px, 0)`;
       const roll = o * gap / (Math.PI * d) * 360;                        // rolling without slipping
@@ -102,8 +104,15 @@
     const io = new IntersectionObserver(es => es.forEach(e => { e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }), { root: sc, rootMargin: "20%" });
     $$("[data-v]", sc).forEach(v => io.observe(v)); st.io = io;
   }
+  /* the project's own script can be lost on a poor connection: ask for it once more before anything moves */
+  async function ready(id) {
+    const all = () => !!(window.BEICARE && window.BC_FIRST); if (id !== "beicare" || all()) return true;
+    for (const s of $$('script[src*="/work/beicare"]', document)) await new Promise(r => { const n = document.createElement("script"); n.src = s.src + "&again"; n.onload = n.onerror = r; document.head.append(n); });
+    return all();
+  }
   async function enter(i) {
     if (busy === true) return; const swap = open >= 0; busy = true;
+    if (!await ready(P[i].id)) { busy = false; location.assign(location.pathname === BASE ? BASE + P[i].id + "/" : BASE); return; }
     if (swap) { await sc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" }).finished; }
     document.body.classList.add("in-case"); $(".shut").hidden = false; pos = aim = i; shown = i; rest(i); open = i; fill(i); cs.hidden = false; stage.inert = true;
     sc.getAnimations().forEach(a => a.cancel()); if (st.i === i) stepCase(0);
@@ -124,15 +133,31 @@
     const way = going = iris(d / 2, far(), 900); await way; if (going === way) location.href = BASE + P[i].id + "/";
   }
   async function stay() { const way = going; if (!way) return; going = null; await way; window.stop(); await home(); }   // thought better of it
-  async function home() { try { sessionStorage.removeItem(KEPT); } catch { } await iris(far(), d / 2, 850); cs.hidden = true; stage.inert = false; busy = false; shown = -1; D[mod(Math.round(pos))].focus({ preventScroll: true }); }
+  /* the way back is one movement: what was on the screen draws together into its circle and becomes the cover on the way, and the neighbours roll in from both sides while it settles */
+  const AWAY = .62, CURVE = "cubic-bezier(.46, 0, .1, 1)", LONG = 1250; let closing = false;
+  function gather() { mute = true; shown = -1; cap.classList.add("off"); wide = AWAY; came0 = 0; }
+  function arrive(wait = 0) { if (calm) { wide = 0; mute = false; return; } came0 = performance.now() + wait; setTimeout(() => { mute = false; }, wait + 260); document.body.classList.add("returned"); setTimeout(() => document.body.classList.remove("returned"), wait + 1400); }
+  async function drawIn(i) {
+    const at = `${W / 2}px ${cy.toFixed(1)}px`; if (calm) { arrive(); return; }
+    gather(); const o = { duration: LONG, easing: CURVE, fill: "forwards" }, big = far() / (d / 2), g = D[i].cloneNode(true);
+    g.className = "disc ghost"; g.removeAttribute("data-i"); g.removeAttribute("href"); g.setAttribute("aria-hidden", "true"); g.tabIndex = -1;
+    g.style.cssText = `position:fixed;left:${W / 2 - d / 2}px;top:${cy - d / 2}px;width:${d}px;height:${d}px;z-index:55;pointer-events:none;visibility:visible;opacity:0;--d:${d}px`; document.body.append(g);
+    sc.style.transformOrigin = at; sc.style.willChange = "transform, opacity";
+    const all = [cs.animate({ clipPath: [`circle(${far()}px at ${at})`, `circle(${d / 2 - .5}px at ${at})`] }, o), g.animate({ transform: [`scale(${big})`, "scale(1)"] }, o), g.animate({ opacity: [0, 0, 1, 1], offset: [0, .16, .5, 1] }, { ...o, easing: "linear" }),
+      sc.animate({ transform: ["scale(1)", "scale(.9)"] }, o), sc.animate({ opacity: [1, 1, 0, 0], offset: [0, .1, .52, 1] }, { ...o, easing: "linear" })];
+    arrive(LONG * .36); await Promise.all(all.map(a => a.finished)); cs.hidden = true; all.forEach(a => a.cancel()); g.remove(); sc.style.transformOrigin = sc.style.willChange = "";
+  }
+  async function home() { try { sessionStorage.removeItem(KEPT); } catch { } await drawIn(mod(Math.round(pos))); cs.hidden = true; stage.inert = false; busy = false; D[mod(Math.round(pos))].focus({ preventScroll: true }); }
   $$(".bar a").forEach(a => a.addEventListener("click", () => { if (going && !a.closest(".mini li:first-child")) going = null; }, true));
-  addEventListener("pageshow", e => { if (e.persisted && open < 0 && !cs.hidden) { going = null; busy = true; home(); } });
+  /* that page has already drawn itself together into the disc, in the very place where it lies here: so here only the rest has to come. Made ready while leaving, so not even one picture of the old state is seen */
+  addEventListener("pagehide", () => { if (going) { cs.hidden = true; gather(); D.forEach((e, k) => { e.style.visibility = k === mod(Math.round(pos)) ? "visible" : "hidden"; }); $$(".ghost").forEach(g => g.remove()); } });
+  addEventListener("pageshow", e => { if (!e.persisted || open >= 0 || !going) return; let drawn = false; try { drawn = sessionStorage.getItem(KEPT + "-drawn"); sessionStorage.removeItem(KEPT + "-drawn"); } catch { } going = null; busy = true; if (drawn) { size(); landed(); } else { cs.hidden = false; home(); } });
+  function landed() { try { sessionStorage.removeItem(KEPT); } catch { } gather(); arrive(); cs.hidden = true; stage.inert = false; busy = false; D[mod(Math.round(pos))].focus({ preventScroll: true }); }
   function leave() { history[came ? "pushState" : "replaceState"](null, "", BASE + location.search); route(); }
   async function shut() {
-    if (open < 0 || busy === true) return; const i = open; busy = true; sc.classList.add("wait");
-    if (sc.scrollTop > 4) { sc.style.transition = "opacity .25s"; sc.style.opacity = 0; await new Promise(r => setTimeout(r, 250)); sc.scrollTop = 0; stepCase(0); }
-    await iris(far(), d / 2, 850); if (!calm) await cs.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: "ease-out" }).finished;
-    document.body.classList.remove("in-case", "bar-dark", "bar-diff", "bar-away"); $(".shut").hidden = true; P[i].on().off(); cs.hidden = true; sc.style.cssText = ""; st.io && st.io.disconnect(); sc.innerHTML = ""; open = -1; busy = false; stage.inert = false; shown = -1; document.title = FIRST < 0 ? TITLE : LIST + " — Oeuvre"; H1.textContent = LIST; D[i].focus({ preventScroll: true }); route();
+    if (open < 0 || busy === true) return; const i = open; busy = true; closing = !calm; $(".shut").hidden = true; document.body.classList.remove("in-case", "bar-dark", "bar-diff", "bar-away");
+    await drawIn(i); closing = false;
+    P[i].on().off(); cs.hidden = true; sc.style.cssText = ""; st.io && st.io.disconnect(); sc.innerHTML = ""; open = -1; busy = false; stage.inert = false; document.title = FIRST < 0 ? TITLE : LIST + " — Oeuvre"; H1.textContent = LIST; D[i].focus({ preventScroll: true }); route();
   }
   const route = () => { const i = asked(); if (i >= 0 && i !== open) { enter(i); } else if (i < 0) shut(); };
   addEventListener("hashchange", route); addEventListener("popstate", route);
@@ -142,6 +167,6 @@
   /* ---------- inside a project ---------- */
   const stepCase = dt => P[st.i].on().step(sc.scrollTop, dt, sc.clientWidth || W, H);      // the room beside the scrollbar, or every drawing is squeezed by its width
 
-  addEventListener("resize", size); size(); try { const k = P.findIndex(p => p.id === sessionStorage.getItem(KEPT)); sessionStorage.removeItem(KEPT); if (k >= 0) { pos = aim = k; D[k].tabIndex = 0; D[k].style.visibility = "visible"; D[k].focus({ preventScroll: true }); } } catch { } requestAnimationFrame(frame);
+  addEventListener("resize", size); size(); try { const k = P.findIndex(p => p.id === sessionStorage.getItem(KEPT)); const drawn = sessionStorage.getItem(KEPT + "-drawn"); sessionStorage.removeItem(KEPT); sessionStorage.removeItem(KEPT + "-drawn"); if (k >= 0) { pos = aim = k; if (drawn && !calm) { gather(); arrive(); } box.classList.remove("kept"); D[k].tabIndex = 0; D[k].style.visibility = "visible"; D[k].focus({ preventScroll: true }); } } catch { } requestAnimationFrame(frame);
   if (location.hash && asked() >= 0) history.replaceState(null, "", BASE + P[asked()].id + "/" + location.search); route();
 })();

@@ -58,3 +58,6 @@ html { overscroll-behavior: none; }
 .bar .shut { font-size: 15px; line-height: 44px; margin: -10px 0; padding: 0 2px; } .bar a:focus-visible { outline: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
 .bar-diff .bar { mix-blend-mode: difference; }
 .skip { position: fixed; left: 16px; top: -60px; z-index: 99; color: #fff; background: #000; padding: 8px 12px; } .skip:focus { top: 12px; }
+/* leaving: the page draws together into the disc it came out of; everything outside is black, and only the studio's name stays */
+.ring { position: fixed; z-index: 55; border-radius: 50%; will-change: transform; } .ring i, .ring img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; } .ring i { background: #000; }
+.leaving::-webkit-scrollbar-thumb { background-color: transparent; } .bar .shut, .bar .music { transition: opacity .3s; } .leaving .bar .shut, .leaving .bar .music { opacity: 0; } .leaving { cursor: default; }

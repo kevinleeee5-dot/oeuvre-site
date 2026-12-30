@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
-VERSION = "20261230i"  # bump to bust caches of css/js
+VERSION = "20261230j"  # bump to bust caches of css/js
 COVER = {"stillora": "stillora-silver"}   # pictures are kept 30 days by browsers: a changed cover gets a new name
 # the sound toggle: a speaker; off = a small cross, on = three bars as waves (css animates them)
 SOUND_ICON = ('<svg class="spk" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">'
@@ -309,7 +309,7 @@ def work(c, opened=None):
   <div id="stage">
     <div id="discs">
 {chr(10).join(out)}
-    </div>
+    </div><script>try{{const k=sessionStorage.getItem("oeuvre-disc"),e=k&&document.querySelector('#discs [data-id="'+k+'"]');if(e){{e.classList.add("here");e.parentNode.classList.add("kept");e.firstElementChild.decoding="sync"}}}}catch{{}}</script>
     <div id="caption" aria-live="polite"><p class="nm">{esc(one['name'])}</p><p class="ln">{esc(one['line'])}</p></div>
   </div>
 </main>
@@ -380,54 +380,67 @@ def ai(c, P):
 </main>"""
 
 
+ROOMS = f'<link rel="stylesheet" href="/assets/rooms.css?v={VERSION}">\n<script src="/assets/rooms.js?v={VERSION}" defer></script>\n'   # services and studio
+# what each discipline is shown with: the disc's face, and the work it comes from (no page of its own: only the name)
+FACES = {
+    "brand": ('<img src="/assets/work/m/disc-stillora-silver-1400.webp" alt="" fetchpriority="high">', "", ("Stillora", "/work/stillora/")),
+    "product": ('<img src="/assets/work/m/disc-beicare-1400.webp" alt="">', "", ("BeiCare", "/work/beicare/")),
+    "web": ('<img src="/assets/work/m/disc-flower-1400.webp" alt="">', "", ("stillora.co.nz", "https://stillora.co.nz/")),
+    "motion": ('<video muted loop playsinline preload="none" poster="/assets/work/stillora/m/so-sea.webp" data-src="/assets/work/stillora/m/so-sea.mp4" tabindex="-1"></video>', "", ("Stillora", "/work/stillora/")),
+    "photography": ("", "", None),
+}
+
+
+def phrases(s):
+    """Chinese has no spaces: a large line may only break after a comma or a full stop, where it fits."""
+    if " " in s:
+        return esc(s)
+    return "".join(f'<span class="ph">{esc(t)}</span>' for t in re.findall(r"[^，。、]+[，。、]?", s))
+
+
 def services(c, P):
+    """One disc that stays on the screen (assets/rooms.js rolls it) and the disciplines that scroll past it."""
     V, L = c["services"], c["services"]["labels"]
-    rows = []
-    for i, it in enumerate(V["items"]):
-        soon = f' <span class="tag">{esc(it["soon"])}</span>' if it.get("soon") else ""
-        cta = f' <a href="{P}/contact/">{esc(c["contact"]["write"])} →</a>' if it.get("soon") else ""
-        rows.append(f"""<li class="svc{' soon' if it.get('soon') else ''}" id="{it['id']}">
-  <details>
-    <summary><span class="n">0{i + 1}</span><h2 class="sn">{esc(it['name'])}{soon}</h2><span class="pm" aria-hidden="true"></span></summary>
-    <div class="svc-body">
-      <div><h3>{esc(L['what'])}</h3><p>{esc(it['what'])}</p></div>
-      <div><h3>{esc(L['get'])}</h3><p>{esc(it['get'])}{cta}</p></div>
-      <div><h3>{esc(L['time'])}</h3><p>{esc(it['time'])}</p></div>
-    </div>
-  </details>
-</li>""")
-    return f"""<main id="main" class="wrap">
-  {back(c, P + '/')}
-  <h1 class="page-title">{esc(V['title'])}</h1>
-  <p class="lead">{esc(V['intro'])}</p>
-  <ul class="svc-list">{''.join(rows)}</ul>
-  {''.join(more(c, w) for w in V["more"])}
-  <p class="closing">{esc(V['closing'])}</p>
+    rows, faces = [], []
+    for it in V["items"]:
+        face, attr, seen = FACES[it["id"]]
+        faces.append(f'<div class="f {it["id"] if face else "none"}"{attr}>{face}</div>')
+        if seen and seen[1]:
+            link = f'<a class="seen" href="{seen[1] if seen[1].startswith("http") else local(c, seen[1])}"><span>{seen[0]}</span><span class="arr" aria-hidden="true">→</span></a>'
+        elif seen:
+            link = f'<p class="seen">{seen[0]}</p>'
+        else:
+            link = f'<a class="seen" href="{P}/contact/"><span>{esc(c["contact"]["write"])}</span><span class="arr" aria-hidden="true">→</span></a>'
+        time = "" if it.get("soon") else f'<dt>{esc(L["time"])}</dt><dd>{esc(it["time"])}</dd>'
+        rows.append(f"""<li class="sv" id="{it['id']}"><div class="in"><h2 class="big1">{esc(it['name'])}</h2>
+    <p class="txt1">{esc(it['what'])}</p>
+    <dl><dt>{esc(it['soon'] if it.get('soon') else L['get'])}</dt><dd>{esc(it['get'])}</dd>{time}</dl>
+    {link}</div></li>""")
+    doors = "".join(f"""<a class="door" href="{esc(local(c, w['href']))}"><b>{esc(w['name'])}<span class="arr" aria-hidden="true">→</span></b><span class="t">{esc(w['text'])}</span></a>""" for w in V["more"])
+    return f"""<main id="main">
+  <h1 class="sr-only">{esc(V['title'])}</h1>
+  <div class="stay" aria-hidden="true"><div id="wheel">{''.join(faces)}</div></div>
+  <ul class="over">
+  <li class="scr open"><p class="say1">{phrases(V['intro'])}</p></li>
+  {chr(10).join(rows)}
+  </ul>
+  <section class="doors">{doors}<figure><img src="/assets/img/brand-workshop/tray.jpg" width="1400" height="1750" alt="" loading="lazy"></figure></section>
 </main>"""
 
 
-def more(c, w):
-    """A row that leads to a page of its own, under the list of services."""
-    return (f'<a class="workshop" href="{esc(local(c, w["href"]))}"><span class="k">{esc(w["kicker"])}</span>'
-            f'<span class="wn">{esc(w["name"])}</span><span class="wt">{esc(w["text"])}</span>'
-            f'<span class="arr" aria-hidden="true">→</span></a>')
-
-
 def studio(c, P):
+    """The words scroll over one crowd of grains that does what they say (assets/rooms.js)."""
     V = c["studio"]
-    st = V["statement"]
-    # word by word; Chinese has no spaces, so it lights up character by character
-    words = (" ".join(f"<span>{esc(w)}</span>" for w in st.split(" ")) if " " in st
-             else "".join(f"<span>{esc(ch)}</span>" for ch in st))
-    return f"""<main id="main" class="wrap">
-  {back(c, P + '/')}
-  <h1 class="page-title">{esc(V['title'])}</h1>
-  <p class="statement-big">{words}</p>
-  <div class="studio-body">{''.join(f'<p>{links(c, esc(t))}</p>' for t in V['body'])}</div>
+    prs = "".join(f'<section class="pr"><div class="in"><h2 class="big1">{phrases(p["name"])}</h2><p class="txt1">{esc(p["text"])}</p></div></section>' for p in V["principles"])
+    return f"""<main id="main">
+  <h1 class="sr-only">{esc(V['title'])}</h1>
+  <div class="stay" aria-hidden="true"><canvas id="grains"></canvas></div>
+  <div class="over">
+  <section class="scr open"><p class="say1">{phrases(V['statement'])}</p></section>
+  <section class="scr who"><div class="txt1">{''.join(f'<p>{links(c, esc(t))}</p>' for t in V['body'])}</div></section>
   {manifesto(V.get('manifesto'))}
-  <h2 class="label">{esc(V['principlesTitle'])}</h2>
-  <div class="principles">{''.join(f'<div><span class="n">0{i + 1}</span><h3>{esc(p["name"])}</h3><p>{esc(p["text"])}</p></div>' for i, p in enumerate(V['principles']))}</div>
-  <p class="legal">{esc(c['site']['legal'])}<br>{esc(c['site']['place'])}</p>
+  {prs}
+  </div>
 </main>"""
 
 
@@ -581,12 +594,12 @@ def build():
             if code in own:
                 listed.append((url, rel))
         svc = [service(c, i["name"], i["what"] + " " + i["get"], here("/services/") + "#" + i["id"]) for i in c["services"]["items"] if not i.get("soon")]
-        put("/services/", "services", "services", "services", services(c, P), crumbs=[top("services")], extra=svc)
+        put("/services/", "services", "services", "services", services(c, P), crumbs=[top("services")], extra=svc, head=ROOMS)
         if code in LANGS["/services/ai/"]:
             V = c["ai"]
             put("/services/ai/", "ai", "services", "ai", ai(c, P), own=LANGS["/services/ai/"], crumbs=[top("services"), (V["title"], here("/services/ai/"))],
                 extra=[service(c, V["title"], V["metaDescription"], here("/services/ai/"), serviceType=V["service"])])
-        put("/studio/", "studio", "studio", "studio", studio(c, P), crumbs=[top("studio")])
+        put("/studio/", "studio", "studio", "studio", studio(c, P), crumbs=[top("studio")], head=ROOMS)
         put("/contact/", "contact", "contact", "contact", contact(c, P), crumbs=[top("contact")])
         put("/privacy/", "privacy", "", "privacy", privacy(c, P), crumbs=[top("privacy")])
         listed.append((here("/services/brand-workshop/"), base + "services/brand-workshop/index.html"))     # kept by hand
