@@ -9,8 +9,10 @@
   measure(); addEventListener("resize", measure); addEventListener("load", measure); if (document.fonts) document.fonts.ready.then(measure);
   let seen = true; new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(stay);
 
+  window.ROOM = { calm, place, seen: () => seen, dims: () => { measure(); return [W, H]; } };   // for a page with a picture of its own (hands.js)
+
   /* words go out before they reach the menu; on a phone, before they reach the picture */
-  const lines = $$(".say1, .sv .in > *, .pr .in > *, .who p, .manifesto > *");
+  const lines = $$(".say1, .sv .in > *, .pr .in > *, .who p, .manifesto > *, .ai0 > *, .jobs > *");
   const dim = () => { const wide = W > 760, T = lines.map(e => e.getBoundingClientRect().top); lines.forEach((e, i) => { if (T[i] > -H * .3 && T[i] < H * 1.2) e.style.opacity = (wide ? cl((T[i] - 64) / 80) : cl((T[i] - H * .4) / (H * .11))).toFixed(3); }); };
   addEventListener("scroll", dim, { passive: true }); addEventListener("resize", dim); dim();
 

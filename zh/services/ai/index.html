@@ -40,9 +40,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;800;900&amp;family=Geist+Mono:wght@300;400&amp;family=Noto+Sans+SC:wght@300;900&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;800;900&amp;family=Geist+Mono:wght@300;400&amp;family=Noto+Sans+SC:wght@300;900&amp;display=swap"></noscript>
-<link rel="stylesheet" href="/assets/site.css?v=20261230j">
+<link rel="stylesheet" href="/assets/site.css?v=20261230k">
 <script>(function(d){d.className=d.className.replace('no-js','js');try{if(sessionStorage.getItem('oeuvre-iris')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.className+=' arriving'}catch(e){}})(document.documentElement)</script>
-<script src="/assets/site.js?v=20261230j" defer></script>
+<link rel="stylesheet" href="/assets/rooms.css?v=20261230k">
+<script src="/assets/rooms.js?v=20261230k" defer></script>
+<script src="/assets/hands.js?v=20261230k" defer></script>
+<script src="/assets/site.js?v=20261230k" defer></script>
 </head>
 <body class="p-ai" data-page="ai" data-section="services">
 <a class="skip" href="#main">跳到正文</a>
@@ -51,17 +54,17 @@
   <nav class="mini" aria-label="栏目"><ul><li><a href="/zh/work/">作品</a></li><li><a href="/zh/services/" aria-current="page">服务</a></li><li><a href="/zh/studio/">工作室</a></li><li><a href="/zh/contact/">联系</a></li></ul></nav>
   
 </header>
-<main id="main" class="wrap">
-  <a class="back" href="/zh/services/"><span aria-hidden="true">←</span> 返回</a>
-  <h1 class="page-title">小企业 AI 应用</h1>
-  <p class="lead">把 AI 放进小企业本来就在做的事情里。</p>
-  <section class="cols"><h2>这是什么</h2><div><p class="big">小企业的数字化转型，可以从每天的一件事开始：把它从纸上、表格里搬进一个专门为它做的工具，AI 帮得上忙的地方，就交给 AI。</p></div></section>
-  <section class="cols"><h2>我们怎么做</h2><ol class="steps"><li>先看现在是怎么做的，哪些步骤一直在重复。</li><li>选一件有头有尾的事，交给 AI。</li><li>围绕这件事，设计并开发工具。</li><li>想清楚哪一步由人来检查 AI 准备好的内容。</li><li>上线，然后继续照看它。</li></ol></section>
-  <section class="cols"><h2>一个例子</h2><div><p class="big">BeiCare 是为新西兰护肤品牌定制的 iPad 应用。拍一张供应商小票，AI 填好入库单；人检查一遍，再点入库。</p><a class="btn" href="/zh/work/beicare/">看看 BeiCare <span aria-hidden="true">→</span></a></div></section>
-  <section class="cols"><h2>什么时候值得定制</h2><div><p class="big">现成的工具够用，就用现成的。如果这件事只有你们这样做，或者信息散在几个互不相通的工具里，再考虑定制。</p></div></section>
-  <h2 class="label">你可能想问</h2>
-  <div class="principles"><div><h3>要做多久？</h3><p>一般 8–20 周，和我们的其他数字产品一样。</p></div><div><h3>多少钱？</h3><p>要看具体做什么。告诉我们现在怎么做、哪里不顺，我们会在两个工作日内回复。</p></div><div><h3>你们在哪里？</h3><p>奥克兰。新西兰和海外的项目都接，中文、英文和毛利语都能沟通。</p></div></div>
-  <p class="closing">AI 先准备，你决定。</p>
+<main id="main">
+  <div class="stay" aria-hidden="true"><canvas id="hands"></canvas></div>
+  <div class="over">
+  <section class="scr ai0"><h1 class="big1">小企业<br>AI 应用</h1><p class="txt1">把 AI 放进小企业本来就在做的事情里。</p></section>
+  <section class="pr"><div class="in"><h2 class="big1"><span class="ph">从一件事开始。</span></h2><p class="txt1">小企业的数字化转型，可以从每天的一件事开始：把它从纸上、表格里搬进一个专门为它做的工具，AI 帮得上忙的地方，就交给 AI。</p></div></section>
+  <section class="pr do"><div class="in"><h2 class="sr-only">我们怎么做</h2><ol class="jobs"><li>先看现在是怎么做的，哪些步骤一直在重复。</li><li>选一件有头有尾的事，交给 AI。</li><li>围绕这件事，设计并开发工具。</li><li>想清楚哪一步由人来检查 AI 准备好的内容。</li><li>上线，然后继续照看它。</li></ol></div></section>
+  <section class="pr"><div class="in"><p class="big1">AI 先准备，<br>你决定。</p></div></section>
+  <section class="pr ex"><div class="in"><h2 class="big1">BeiCare</h2><p class="txt1">BeiCare 是为新西兰护肤品牌定制的 iPad 应用。拍一张供应商小票，AI 填好入库单；人检查一遍，再点入库。</p>
+    <a class="seen" href="/zh/work/beicare/"><span>看看 BeiCare</span><span class="arr" aria-hidden="true">→</span></a></div></section>
+  </div>
+  <section class="ask"><h2 class="big1"><span class="ph">你可能想问</span></h2><div><div><h3>什么时候值得定制</h3><p>现成的工具够用，就用现成的。如果这件事只有你们这样做，或者信息散在几个互不相通的工具里，再考虑定制。</p></div><div><h3>要做多久？</h3><p>一般 8–20 周，和我们的其他数字产品一样。</p></div><div><h3>多少钱？</h3><p>要看具体做什么。告诉我们现在怎么做、哪里不顺，我们会在两个工作日内回复。</p></div><div><h3>你们在哪里？</h3><p>奥克兰。新西兰和海外的项目都接，中文、英文和毛利语都能沟通。</p></div></div></section>
 </main>
 <aside class="cta wrap"><p class="kicker">下一个好想法？</p><a class="cta-link" href="/zh/contact/"><span>你负责异想天开，我们负责想办法。</span><span class="arr" aria-hidden="true">→</span></a></aside>
 <footer class="foot">

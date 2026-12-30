@@ -369,7 +369,7 @@
     "service": "Custom AI tools and digital transformation for small business",
     "lead": "We build AI into the work a small business already does.",
     "means": {
-      "h": "What it means",
+      "h": "Start with one job.",
       "p": "For a small business, digital transformation can start with one daily job. The job moves off paper or a spreadsheet and into a tool made for it. AI takes part where it helps."
     },
     "do": {
@@ -383,7 +383,7 @@
       ]
     },
     "example": {
-      "h": "An example",
+      "h": "BeiCare",
       "p": "BeiCare is a custom iPad app for a New Zealand skincare brand. Photograph a supplier receipt, and AI fills in the stock entry. A person checks it, then taps Stock in.",
       "link": "See BeiCare",
       "href": "/work/beicare/"

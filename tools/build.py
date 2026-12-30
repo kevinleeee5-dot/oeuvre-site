@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
-VERSION = "20261230j"  # bump to bust caches of css/js
+VERSION = "20261230k"  # bump to bust caches of css/js
 COVER = {"stillora": "stillora-silver"}   # pictures are kept 30 days by browsers: a changed cover gets a new name
 # the sound toggle: a speaker; off = a small cross, on = three bars as waves (css animates them)
 SOUND_ICON = ('<svg class="spk" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">'
@@ -362,25 +362,27 @@ def project_ld(c, k, url, desc, img):
 
 
 def ai(c, P):
-    """AI for small business: what it means, how the work goes, one real example, when not to."""
+    """The BeiCare cover, taken apart (assets/hands.js): the hand of grains is the AI, the line is a person, the ball is a job. The words scroll over it."""
     V = c["ai"]
-    para = lambda k, more="": f'<section class="cols"><h2>{esc(V[k]["h"])}</h2><div><p class="big">{esc(V[k]["p"])}</p>{more}</div></section>'
-    ask = "".join(f'<div><h3>{esc(q["q"])}</h3><p>{esc(q["a"])}</p></div>' for q in V["ask"])
-    return f"""<main id="main" class="wrap">
-  {back(c, P + '/services/')}
-  <h1 class="page-title">{esc(V['title'])}</h1>
-  <p class="lead">{esc(V['lead'])}</p>
-  {para('means')}
-  <section class="cols"><h2>{esc(V['do']['h'])}</h2><ol class="steps">{''.join(f'<li>{esc(t)}</li>' for t in V['do']['steps'])}</ol></section>
-  {para('example', f'<a class="btn" href="{local(c, V["example"]["href"])}">{esc(V["example"]["link"])} <span aria-hidden="true">→</span></a>')}
-  {para('when')}
-  <h2 class="label">{esc(V['askTitle'])}</h2>
-  <div class="principles">{ask}</div>
-  <p class="closing">{esc(V['closing'])}</p>
+    D, E = V["do"], V["example"]
+    two = lambda t, *at: next((esc(t[:t.index(w)]) + "<br>" + esc(t[t.index(w):].strip()) for w in at if t.find(w) > 0), esc(t))   # a large line in two, where it makes sense
+    ask = "".join(f'<div><h3>{esc(q["q"])}</h3><p>{esc(q["a"])}</p></div>' for q in [{"q": V["when"]["h"], "a": V["when"]["p"]}, *V["ask"]])
+    return f"""<main id="main">
+  <div class="stay" aria-hidden="true"><canvas id="hands"></canvas></div>
+  <div class="over">
+  <section class="scr ai0"><h1 class="big1">{two(V['title'], " AI")}</h1><p class="txt1">{esc(V['lead'])}</p></section>
+  <section class="pr"><div class="in"><h2 class="big1">{phrases(V['means']['h'])}</h2><p class="txt1">{esc(V['means']['p'])}</p></div></section>
+  <section class="pr do"><div class="in"><h2 class="sr-only">{esc(D['h'])}</h2><ol class="jobs">{''.join(f'<li>{esc(t)}</li>' for t in D['steps'])}</ol></div></section>
+  <section class="pr"><div class="in"><p class="big1">{two(V['closing'], " You", "你")}</p></div></section>
+  <section class="pr ex"><div class="in"><h2 class="big1">{esc(E['h'])}</h2><p class="txt1">{esc(E['p'])}</p>
+    <a class="seen" href="{local(c, E['href'])}"><span>{esc(E['link'])}</span><span class="arr" aria-hidden="true">→</span></a></div></section>
+  </div>
+  <section class="ask"><h2 class="big1">{phrases(V['askTitle'])}</h2><div>{ask}</div></section>
 </main>"""
 
 
-ROOMS = f'<link rel="stylesheet" href="/assets/rooms.css?v={VERSION}">\n<script src="/assets/rooms.js?v={VERSION}" defer></script>\n'   # services and studio
+ROOMS = f'<link rel="stylesheet" href="/assets/rooms.css?v={VERSION}">\n<script src="/assets/rooms.js?v={VERSION}" defer></script>\n'   # services, studio and AI
+HANDS = f'<script src="/assets/hands.js?v={VERSION}" defer></script>\n'
 # what each discipline is shown with: the disc's face, and the work it comes from (no page of its own: only the name)
 FACES = {
     "brand": ('<img src="/assets/work/m/disc-stillora-silver-1400.webp" alt="" fetchpriority="high">', "", ("Stillora", "/work/stillora/")),
@@ -597,7 +599,7 @@ def build():
         put("/services/", "services", "services", "services", services(c, P), crumbs=[top("services")], extra=svc, head=ROOMS)
         if code in LANGS["/services/ai/"]:
             V = c["ai"]
-            put("/services/ai/", "ai", "services", "ai", ai(c, P), own=LANGS["/services/ai/"], crumbs=[top("services"), (V["title"], here("/services/ai/"))],
+            put("/services/ai/", "ai", "services", "ai", ai(c, P), own=LANGS["/services/ai/"], head=ROOMS + HANDS, crumbs=[top("services"), (V["title"], here("/services/ai/"))],
                 extra=[service(c, V["title"], V["metaDescription"], here("/services/ai/"), serviceType=V["service"])])
         put("/studio/", "studio", "studio", "studio", studio(c, P), crumbs=[top("studio")], head=ROOMS)
         put("/contact/", "contact", "contact", "contact", contact(c, P), crumbs=[top("contact")])
