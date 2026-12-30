@@ -125,7 +125,7 @@
   $(".mini a").addEventListener("click", e => { e.preventDefault(); if (open >= 0) { history.pushState(null, "", BASE + location.search); route(); } });
 
   /* ---------- inside a project ---------- */
-  const stepCase = dt => P[st.i].on().step(sc.scrollTop, dt, W, H);
+  const stepCase = dt => P[st.i].on().step(sc.scrollTop, dt, sc.clientWidth || W, H);      // the room beside the scrollbar, or every drawing is squeezed by its width
 
   addEventListener("resize", size); size(); requestAnimationFrame(frame);
   if (location.hash && asked() >= 0) history.replaceState(null, "", BASE + P[asked()].id + "/" + location.search); route();

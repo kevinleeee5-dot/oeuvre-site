@@ -39,28 +39,51 @@
       <div class="end"><p class="bt">We design and build digital systems around the way your business works, with AI taking part in everyday operations.</p><a class="cta-link" href="/contact/"><span>Let’s talk about your business</span><span class="arr" aria-hidden="true">→</span></a></div></div><canvas class="dust" aria-hidden="true"></canvas></div></section>
   </div>`;
 
-  /* ---------- grains: the marks of the site's own wordmark. They appear only where information changes hands ---------- */
+  /* ---------- the end: the ring lets its dust go, and as you go on it settles into the question. Drawn by the graphics card: every grain is as long as
+     the way it has just come, so it is a streak while it is fast and a point when it has slowed down. It comes to rest inside a letter and is cut
+     to its outline, so the edge is the letter's own; there it spreads until the letter is evenly white, and the real words take its place unseen ---------- */
   const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-  const sheet = (c, w, h) => { const d = Math.min(2, devicePixelRatio || 1, Math.max(1, Math.sqrt(5e6 / (w * h)))), W = Math.round(w * d), H = Math.round(h * d); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.lineWidth = 1.1; g.lineCap = "round"; return g; };
-  const ink = (g, list) => { for (const hi of [0, 1]) { g.strokeStyle = hi ? "#fff" : "rgba(255,255,255,.62)"; g.beginPath(); for (let i = 0; i < list.length; i++) { if ((i % 5 === 0) !== !!hi) continue; const m = list[i]; g.moveTo(m[0], m[1]); g.lineTo(m[2], m[3]); } g.stroke(); } };
-
-  /* the end: the ring lets its grains go, and as you scroll on they draw together into the question */
-  let T = null; const redo = () => { T = null; }; if (document.fonts) { document.fonts.ready.then(redo); document.fonts.addEventListener("loadingdone", redo); }
+  let T = null, GL = null; const redo = () => { T = null; }; if (document.fonts) { document.fonts.ready.then(redo); document.fonts.addEventListener("loadingdone", redo); }
+  /* when a grain bound for x (0 to 1 across the page) sets out, how long it travels, and when the word over it fills */
+  const LEAD = .24, SPREAD = .06, TRIP = .72, FILL = [.86, .93];
   function letters(W, H) {
-    const small = W <= 760, N = small ? 1500 : 3000, o = S.hole.getBoundingClientRect(), h = $("h2", S.hole), f = getComputedStyle(h), z = parseFloat(f.fontSize), c = document.createElement("canvas"); c.width = Math.ceil(W); c.height = Math.ceil(H); const g = c.getContext("2d", { willReadFrequently: true }), r = document.createRange(); g.font = `${f.fontWeight} ${z}px ${f.fontFamily}`; g.textBaseline = "alphabetic"; const mt = g.measureText("x"), up = mt.fontBoundingBoxAscent, dn = mt.fontBoundingBoxDescent;
-    const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const t = w.currentNode; for (let i = 0; i < t.length; i++) { if (!t.data[i].trim()) continue; r.setStart(t, i); r.setEnd(t, i + 1); const b = r.getBoundingClientRect(); g.fillText(t.data[i], b.left - o.left, b.top - o.top + (b.height - up - dn) / 2 + up); } }
-    const d = g.getImageData(0, 0, c.width, c.height).data, P = []; for (let y = 1; y < c.height; y += 2) for (let x = 1; x < c.width; x += 2) if (d[(y * c.width + x) * 4 + 3] > 140) P.push([x, y]);
-    T = { W, H, z, p: P.length ? Array.from({ length: N }, (_, i) => P[Math.floor(rnd(i + .37) * P.length)]) : [] };
+    const small = W <= 760, dp = Math.min(2, devicePixelRatio || 1), N = small ? 6500 : 20000, o = S.hole.getBoundingClientRect(), h = $("h2", S.hole), hb = h.getBoundingClientRect(), f = getComputedStyle(h), z = parseFloat(f.fontSize), pad = Math.ceil(z * .3), x0 = Math.floor(hb.left - o.left) - pad, y0 = Math.floor(hb.top - o.top) - pad, c = document.createElement("canvas"); const cw = Math.ceil(hb.width) + pad * 2, ch = Math.ceil(hb.height) + pad * 2; c.width = cw * dp; c.height = ch * dp; const g = c.getContext("2d", { willReadFrequently: true }), r = document.createRange(); g.scale(dp, dp); g.font = `${f.fontWeight} ${z}px ${f.fontFamily}`; g.textBaseline = "alphabetic"; const mt = g.measureText("x"), up = mt.fontBoundingBoxAscent, dn = mt.fontBoundingBoxDescent;
+    const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const t = w.currentNode; for (let i = 0; i < t.length; i++) { if (!t.data[i].trim()) continue; r.setStart(t, i); r.setEnd(t, i + 1); const b = r.getBoundingClientRect(); g.fillText(t.data[i], b.left - o.left - x0, b.top - o.top - y0 + (b.height - up - dn) / 2 + up); } }
+        const d = g.getImageData(0, 0, c.width, c.height).data, P = []; for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) if (d[(y * c.width + x) * 4 + 3] > 160) P.push(x / dp, y / dp);
+    const n = P.length ? N : 0, F = new Float32Array(n * 8); for (let i = 0; i < n; i++) { const k = Math.floor(rnd(i + .37) * P.length / 2) * 2; F.set([P[k] + x0 + rnd(i + .81) , P[k + 1] + y0 + rnd(i + .92), rnd(i), rnd(i + .55), rnd(i + .23), rnd(i + .61), rnd(i + .1), rnd(i + .7)], i * 8); }
+    T = { W, H, z, n, F, c, at: [x0, y0, c.width / dp, c.height / dp], up: false };
+  }
+  const VS = `#version 300 es
+  precision highp float; layout(location=0) in vec2 c; layout(location=1) in vec4 a; layout(location=2) in vec4 b;
+  uniform vec2 u; uniform vec4 k; uniform vec4 w; uniform vec3 m; out vec2 v; out vec2 ps; out float still; out float full; out float len; out float al; out float rad;
+  float seg(float x, float p, float q) { return clamp((x - p) / (q - p), 0., 1.); }
+  const float PI2 = 6.2831853;
+  /* k: q, z, inner edge of the ring, how thick a grain. w: lead, spread, trip, step of time. m: pixels, small side, how full */
+  vec3 at(float t) { float s = pow(b.z, 2.6), M = m.y, R = length(u) * .5, L = M * .2 * seg(k.x, .3, .6), r = max(0., min(k.z - s * L, R * (.1 + .86 * sqrt(a.w))));
+    float g = seg(t, a.x / u.x * w.x + b.x * w.y, a.x / u.x * w.x + b.x * w.y + w.z * (.84 + .16 * b.y)), n = 1. - g, e = 1. - n * n * n * n * (1. + 4. * g);
+    float h = a.z * PI2 + s * (k.x - .3) * 1.1 + t * (.35 + .5 * b.y); vec2 o = u * .5 + vec2(cos(h), sin(h)) * r, d = a.xy - o; float l = max(length(d), 1.);
+    vec2 p = mix(o, a.xy, e) + vec2(-d.y, d.x) / l * sin(e * 3.14159) * (b.y - .22) * M * .15;
+    if (k.x < .9) { vec2 f = p - u * .5; float q = length(f), z = k.z - 4.; if (q > z && z > 0.) p = u * .5 + f / q * z; } return vec3(p, g); }
+  void main() { vec3 A = at(k.y), B = at(k.y - w.w); vec2 d = A.xy - B.xy; float l = length(d); vec2 t = l > .001 ? d / l : vec2(1., 0.), n = vec2(-t.y, t.x);
+    rad = k.w * mix(.62, 1.18, b.y) * mix(1., .86, clamp(l / 30., 0., 1.)) * mix(1., 9., full = smoothstep(.5, .86, k.y - a.x / u.x * w.x) * smoothstep(.9, 1., A.z)) * .5; still = smoothstep(.8, .97, A.z); len = min(l, 34.) * .5; vec2 mid = A.xy - t * len; float px = 1. / m.x, e = rad + px;
+    v = vec2(c.x * (len + e), c.y * e); vec2 p = mid + t * v.x + n * v.y; ps = p; gl_Position = vec4(p.x / u.x * 2. - 1., 1. - p.y / u.y * 2., 0., 1.);
+    /* few are there from the start; the others come out of the dark once they are on their way */
+    float first = step(b.w, .055), seen = mix(seg(A.z, .02, .3), 1., first) * seg(k.x, .3 + b.w * first * 3., .46 + b.w * first * 3.), done = 1. - seg(k.y, a.x / u.x * w.x + m.z, a.x / u.x * w.x + m.z + .16);
+    al = seen * done * mix(mix(.5, 1., b.y), 1., smoothstep(.6, .86, k.y - a.x / u.x * w.x)) * mix(1., .42, clamp(l / 26., 0., 1.)); }`;
+  const FS = `#version 300 es
+  precision highp float; in vec2 v; in vec2 ps; in float still; in float full; uniform sampler2D glyph; uniform vec4 box; in float len; in float al; in float rad; uniform vec3 m; out vec4 o;
+  void main() { float d = length(vec2(max(abs(v.x) - len, 0.), v.y)), px = 1. / m.x, soft = min(full * 4., 1.), g = mix(1. - smoothstep(rad - px * .5, rad + px * .5, d), pow(max(0., 1. - d / rad), 1.4), soft), /* growing, it is a soft light and not a dot: the letter brightens evenly, without holes */ tail = len > 1. ? mix(.35, 1., (v.x + len) / (2. * len)) : 1.; float q = g * al * clamp(tail, 0., 1.) * mix(1., texture(glyph, (ps - box.xy) / box.zw).a, still); o = vec4(q); }`;
+  function card(c) {
+    if (GL && GL.c === c) return GL; GL = { c, g: null }; const g = c.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: "high-performance" }); if (!g) return GL;
+    const sh = (t, s) => { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); return x; }, P = g.createProgram(); g.attachShader(P, sh(g.VERTEX_SHADER, VS)); g.attachShader(P, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) return GL;
+    g.useProgram(P); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); for (const i of [1, 2]) { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, 4, g.FLOAT, false, 32, (i - 1) * 16); g.vertexAttribDivisor(i, 1); }
+    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.clearColor(0, 0, 0, 0); g.bindTexture(g.TEXTURE_2D, g.createTexture()); for (const [n, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, n, v); for (const n of ["u", "k", "w", "m", "box"]) GL[n] = g.getUniformLocation(P, n); c.addEventListener("webglcontextlost", () => { if (GL && GL.c === c) GL.g = null; }); GL.g = g; return GL;
   }
   function gather(q, z, o, w, W, H) {
-    const c = S.shed, f = seg(q, .3, .5); if (f <= 0 || z >= 1.18) { if (c.width && !S.bare) { c.getContext("2d").clearRect(0, 0, c.width, c.height); S.bare = true; } return; } S.bare = false; if (!T || T.W !== W || T.H !== H) letters(W, H);
-    const g = sheet(c, W, H), out = [], M = Math.min(W, H), L = M * .2 * seg(q, .3, .6), inr = o - w, cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2, l = clamp(T.z * .03, 1.6, 4.4); g.lineWidth = clamp(T.z * .011, 1, 2);
-    T.p.forEach((p, i) => { if (rnd(i + .7) > f * (i < 620 ? 1.15 : seg(q, .45, .8))) return; const s = Math.pow(rnd(i + .1), 2.6), a = rnd(i) * 6.283 + s * (q - .3) * 1.1, r0 = Math.min(inr - s * L, R * (.12 + .82 * Math.sqrt(rnd(i + .55)))); if (r0 < 2) return;
-      const d = p[0] / W * .5 + rnd(i + .23) * .22, at = v => { const e = soft(clamp((v - d * .55) / .56)), t = a + v * .9, k = Math.sin(e * 3.1416) * (rnd(i + .61) - .3) * M * .16, X = cx + Math.cos(t) * r0, Y = cy + Math.sin(t) * r0, dx = p[0] - X, dy = p[1] - Y, n = Math.hypot(dx, dy) || 1; return [mix(X, p[0], e) - dy / n * k, mix(Y, p[1], e) + dx / n * k, e]; };
-      const hold = P => { if (q >= .9) return P; const X = P[0] - cx, Y = P[1] - cy, n = Math.hypot(X, Y), m = inr - 4; return n > m && m > 0 ? [cx + X / n * m, cy + Y / n * m, P[2]] : P; }, A = hold(at(z)); /* a grain that has arrived draws in, while the letter under it fills */ if (A[2] >= 1) { const m = l * .6 * (1 - seg(z - d * .55 - .56, .02, .2)); if (m > .15) out.push([A[0] - m, A[1] + m, A[0] + m, A[1] - m]); return; }
-      if (z <= .02) { const m = 2 + rnd(i + .4) * 5, C = Math.cos(a), N = Math.sin(a); out.push([A[0], A[1], A[0] - C * m, A[1] - N * m]); return; }
-      const B = hold(at(z - .012)), dx = A[0] - B[0], dy = A[1] - B[1], n = Math.hypot(dx, dy) || 1, m = clamp(n, 2, l * 3), h = soft(seg(A[2], .7, 1)), sg = dx - dy < 0 ? -1 : 1, X = mix(dx / n * m / 2, sg * l * .6, h), Y = mix(dy / n * m / 2, -sg * l * .6, h); out.push([A[0] - X, A[1] - Y, A[0] + X, A[1] + Y]); });
-    ink(g, out);
+    const G = card(S.shed), g = G.g; if (!g) return; if (q <= .3 || z >= FILL[1] + LEAD + .17) { if (!S.bare) { g.clear(g.COLOR_BUFFER_BIT); S.bare = true; } return; } S.bare = false; if (!T || T.W !== W || T.H !== H) letters(W, H);
+    if (!T.up) { g.bufferData(g.ARRAY_BUFFER, T.F, g.STATIC_DRAW); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, T.c); g.uniform4f(G.box, ...T.at); T.up = true; } const c = S.shed, d = Math.min(2, devicePixelRatio || 1), cw = Math.round(W * d), ch = Math.round(H * d); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } g.viewport(0, 0, cw, ch); g.clear(g.COLOR_BUFFER_BIT);
+    g.uniform2f(G.u, W, H); g.uniform4f(G.k, q, z, o - w, clamp(T.z * .0145, 1, 1.65)); g.uniform4f(G.w, LEAD, SPREAD, TRIP, .011); g.uniform3f(G.m, d, Math.min(W, H), FILL[1]); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, T.n);
   }
 
   let S = null;
@@ -75,7 +98,7 @@
     S.c2a = [$("h2 b", S.c2), $("h2 > span + span", S.c2)]; S.c2p = $(".sw p", S.c2); S.words = $$(".w", S.c2); S.n = { x: 0, v: 0 }; S.net.style.height = (LAST + 1) * 100 + "vh";
     /* each piece is painted once and then only moved */
     { const im = S.whole, cs = S.cuts; (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => cs.forEach((c, i) => { const b = CUT[i].b, r = im.naturalWidth / SW, w = Math.round(b[2] * r), h = Math.round(b[3] * r), g = c.getContext("2d"); c.width = w; c.height = h; g.beginPath(); g.roundRect ? g.roundRect(0, 0, w, h, 14 * r) : g.rect(0, 0, w, h); g.clip(); g.drawImage(im, -b[0] * r, -b[1] * r); })); }
-    pointer(true); T = null; say(false);
+    pointer(true); T = null; GL = null; say(false);
     S.ring.addEventListener("click", () => { if (!S.yes) say(true); }); for (const k of ["pointerenter", "pointerleave"]) S.ring.addEventListener(k, e => { S.hot = k === "pointerenter" && e.pointerType === "mouse"; });
     /* scrolling to a part starts it, once: its lines rise, its rows are drawn, and the recording opens on its first step */
     const v = q(".show video"), see = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && e.boundingClientRect.top > 0) return; see.unobserve(e.target); if (e.target.classList.contains("cam")) v.currentTime = 0; e.target.classList.add("seen"); }), { root: sc, rootMargin: "0px 0px -22% 0px" });
@@ -101,8 +124,8 @@
     const lime = false, open = y < end + 4 || y > yo.offsetTop - 4; if (Math.abs(y - S.py) > 3) { S.away = y > S.py; S.py = y; } document.body.classList.toggle("bar-diff", !lime); document.body.classList.toggle("bar-dark", lime); document.body.classList.toggle("bar-away", !open && S.away);
 
     /* the end: it starts when the ring is in view, and runs to the question */
-    { const near = y > yo.offsetTop - H * 1.1, go = y > yo.offsetTop - H * .3; S.e = calm ? +go : clamp(S.e + (go ? dt / 3400 : -dt / 2400)); if (near) { const k = -.6 + 2.2 * S.e, q = seg(k, -.6, .75), R = Math.hypot(W, H) / 2 + 6, r0 = small ? 26 : clamp(H * .042, 24, 64), o = mix(r0, R, Math.pow(seg(q, 0, .9), 2.2)), w = mix(o, 2, 1 - Math.pow(1 - seg(q, .02, .36), 3)), c = r => `circle(${Math.max(0, r).toFixed(1)}px at 50% 50%)`; S.burst.style.clipPath = c(o); S.hole.style.clipPath = q >= .9 ? "none" : c(o - w); op(S.burst, q >= .9 ? 0 : 1); const z = calm ? 2 : (k - .08) / .88; if (!calm) gather(q, z, o, w, W, H);
-      { const a = (z - .7) / .275, b = (z - .56) / .275, x0 = S.ask.offsetLeft, m = b <= 0 ? "h" : a >= 1 ? "" : `linear-gradient(90deg,#000 ${(a * W - x0).toFixed(0)}px,transparent ${(b * W - x0).toFixed(0)}px)`; if (S.mask !== m) { S.mask = m; S.ask.style.visibility = m === "h" ? "hidden" : ""; S.ask.style.opacity = 1; S.ask.style.webkitMaskImage = S.ask.style.maskImage = m === "h" ? "" : m; } } const s1 = ease(seg(k, .84, 1.12)); S.end.style.setProperty("--a", s1); S.end.style.setProperty("--b", ease(seg(k, .92, 1.3))); S.end.style.setProperty("--c", ease(seg(k, 1, 1.42))); S.end.style.visibility = s1 > 0 ? "" : "hidden"; } }
+    { const near = y > yo.offsetTop - H * 1.1, go = y > yo.offsetTop - H * .3; S.e = calm ? +go : clamp(S.e + (go ? dt / 4300 : -dt / 2400)); if (near) { const k = -.6 + 2.2 * S.e, q = seg(k, -.6, .75), R = Math.hypot(W, H) / 2 + 6, r0 = small ? 26 : clamp(H * .042, 24, 64), o = mix(r0, R, Math.pow(seg(q, 0, .9), 2.2)), w = mix(o, 2, 1 - Math.pow(1 - seg(q, .02, .36), 3)), c = r => `circle(${Math.max(0, r).toFixed(1)}px at 50% 50%)`; S.burst.style.clipPath = c(o); S.hole.style.clipPath = q >= .9 ? "none" : c(o - w); op(S.burst, q >= .9 ? 0 : 1); const z = calm ? 2 : (k - .08) / .88; if (!calm) gather(q, z, o, w, W, H);
+      { /* the words fill from left to right, over most of the page at once, each place when the dust has filled it */ const a = (z - FILL[1]) / LEAD, b = (z - FILL[0]) / LEAD, x0 = S.ask.offsetLeft, m = b <= 0 ? "h" : a >= 1 ? "" : `linear-gradient(90deg,#000 ${(a * W - x0).toFixed(1)}px,transparent ${(b * W - x0).toFixed(1)}px)`; if (S.mask !== m) { S.mask = m; S.ask.style.visibility = m === "h" ? "hidden" : ""; S.ask.style.opacity = 1; S.ask.style.webkitMaskImage = S.ask.style.maskImage = m === "h" ? "" : m; } } const s1 = ease(seg(k, .94, 1.24)); S.end.style.setProperty("--a", s1); S.end.style.setProperty("--b", ease(seg(k, 1.02, 1.42))); S.end.style.setProperty("--c", ease(seg(k, 1.12, 1.56))); S.end.style.visibility = s1 > 0 ? "" : "hidden"; } }
     /* the film comes up to its place */
     { const st = S.stage.offsetTop + S.stage.offsetParent.offsetTop * (S.stage.offsetParent !== S.sc), k = calm || small ? 1 : glide(S.f, y > st - H * .72 ? 1 : 0, dt, 3.4); S.film.style.transform = k < 1 ? `translateY(${((1 - k) * H * .06).toFixed(1)}px) scale(${mix(.86, 1, k).toFixed(4)})` : ""; }
     /* the places of the letters are worked out ahead, in a quiet moment */
@@ -169,5 +192,5 @@
     document.documentElement.addEventListener("pointerleave", () => { d.classList.remove("on"); dot.classList.remove("on"); }, { signal: ac.signal });
     cur = { stop() { ac.abort(); cancelAnimationFrame(raf); d.remove(); dot.remove(); document.documentElement.classList.remove("has-o"); } };
   }
-  window.BEICARE = { body, mount, step, off() { S = null; BC_FIRST.off(); pointer(false); } };
+  window.BEICARE = { body, mount, step, off() { S = null; if (GL && GL.g) { const x = GL.g.getExtension("WEBGL_lose_context"); GL.g = null; if (x) x.loseContext(); } GL = null; if (T) T.up = false; BC_FIRST.off(); pointer(false); } };
 })();

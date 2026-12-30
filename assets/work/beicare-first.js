@@ -82,10 +82,10 @@
   const TAU = PI * 2, PHI = (1 + Math.sqrt(5)) / 2, RAD = PI / 180, LIM = "212,254,117", sc = u => soft(clamp(u));
   const ENT = [["Rosehip", "1,000 ml"], ["Olibanum", "50 ml"], ["Amber Pump", "100"]];
   /* a line is as full as what it carries. a: seconds from the paper to the AI, b: from the AI to its draft, w: how wide, n: how many grains, k: how heavy the stroke, L: how long a grain */
-  const WAY = [{ a: 1.5, b: 2.2, w: 10.5, n: 1.25, k: 1.16, L: [5, 9] }, { a: 1.15, b: 1.6, w: 5.6, n: .85, k: .9, L: [6.5, 12] }, { a: 1.8, b: 2.5, w: 7.8, n: 1.05, k: 1, L: [4.5, 9.5] }];
+  const WAY = [{ a: 1.5, b: 2.2, w: 12.5, n: 1.5, k: 1.16, L: [5, 9] }, { a: 1.15, b: 1.6, w: 4.4, n: .6, k: .9, L: [6.5, 12] }, { a: 1.8, b: 2.5, w: 8.2, n: .95, k: 1, L: [4.5, 9.5] }];
   const T0 = [.5, 1.8, 3.1], FILL = 2.2, GO = WAY.map((w, i) => T0[i] + w.a + .2), F0 = WAY.map((w, i) => GO[i] + w.b * .85), F1 = F0.map(f => f + FILL), READY = Math.max(...F1), DONE = READY + .7;
-  /* brightness steps: on the way, at rest where a line has passed, at rest in the stock */
-  const MS = [.38, .58, .8, 1], RS = [.22, .36, .56, .82], BS = [.2, .34, .54, .82];
+  /* brightness steps: on the way, at rest in the stock */
+  const MS = [.38, .58, .8, 1], BS = [.2, .34, .54, .82];
   const cub = (P, u) => { const k = 1 - u, a = k * k * k, b = 3 * k * k * u, d = 3 * k * u * u, e = u * u * u; return [P[0][0] * a + P[1][0] * b + P[2][0] * d + P[3][0] * e, P[0][1] * a + P[1][1] * b + P[2][1] * d + P[3][1] * e]; };
   const cubD = (P, u) => { const k = 1 - u, a = k * k, b = 2 * k * u, d = u * u; return [(P[1][0] - P[0][0]) * a + (P[2][0] - P[1][0]) * b + (P[3][0] - P[2][0]) * d, (P[1][1] - P[0][1]) * a + (P[2][1] - P[1][1]) * b + (P[3][1] - P[2][1]) * d]; };
   /* the sizes of the study, for a wide window and for an upright one. Everything is one of these times one scale; words never go under 11.5 px */
@@ -134,25 +134,8 @@
     if (small) { const w = n.labW, inside = R * .8 - w > pw * .2 + 22 * k, y = Math.max(cy - R * .4, P.b + n.z + n.o + 9 + fs.sub); n.aiLab = inside && y + fs.sub * 1.3 < cy - rd - 8 ? [cx - R * .8, y, "left"] : [Math.max(g + w, cx - R - 9 * k), cy - fs.sub * .3, "right"]; }
     build(n, U, pol); return n;
   }
-  const wA = (i, u, g) => mix(WAY[i].w, 2.8, Math.pow(u, .8)) * g, wB = (i, u, g) => mix(2.8, WAY[i].w, Math.pow(u, .8)) * g;
   function build(n, U, pol) {
-    const { k, gr: g, cx, ky, small, kn, half, deep } = n, arm = [], inn = [];
-    for (let i = 0; i < 3; i++) for (let u = 0; u <= 1.001; u += .02) { const p = cub(n.B[i], u), d = cubD(n.B[i], u), l = Math.hypot(d[0], d[1]) || 1; arm.push([p[0], p[1], d[0] / l, d[1] / l, wB(i, u, g), i, u]); inn.push(cub(n.A[i], u)); }
-    /* what the AI has written, at rest: only where a line has passed, and only once it has */
-    const rest = n.rest = [], r0 = n.rd + U.r0 * k, rMax = n.ri - 7 * g, minD = 5.6 * g, sig = 6 * g;
-    for (let j = 0, N = small ? 2800 : 6000; j < N; j++) {
-      const r = Math.sqrt(mix(r0 * r0, rMax * rMax, rnd(j * 1.37 + 2))), a = rnd(j * 2.11 + 9) * TAU, p = pol(r, a); let best = 1e9, bi = 0; for (let q = 0; q < arm.length; q++) { const d = Math.hypot(arm[q][0] - p[0], arm[q][1] - p[1]) - arm[q][4] * .55; if (d < best) { best = d; bi = q; } }
-      const near = Math.exp(-Math.pow(Math.max(0, best) / sig, 2)), thin = mix(1, .42, (r - r0) / (rMax - r0)); if (rnd(j * 3.7 + 4) > .9 * near * thin) continue;
-      if (inn.some(l => Math.hypot(l[0] - p[0], l[1] - p[1]) < 13 * g) || rest.some(o => Math.hypot(o.x - p[0], o.y - p[1]) < minD)) continue;      /* the way in stays clear */
-      /* along the line when close to one; elsewhere away from the AI and a little downwards */
-      let dx = arm[bi][2], dy = arm[bi][3]; if (near < .35) { dx = Math.sin(a); dy = -Math.cos(a) + .7; } const tw = (rnd(j * 5.3 + 1) - .5) * (near < .35 ? 1.1 : .75), l = Math.hypot(dx, dy) || 1, L = mix(4, 7, rnd(j * 7.1 + 3)) * g / 2; dx /= l; dy /= l; const ex = (dx * Math.cos(tw) - dy * Math.sin(tw)) * L, ey = (dx * Math.sin(tw) + dy * Math.cos(tw)) * L, i = arm[bi][5];
-      rest.push({ x: p[0], y: p[1], s: [p[0] - ex, p[1] - ey, p[0] + ex, p[1] + ey], al: RS[Math.min(3, Math.floor(near * 1.7 + rnd(j * 4.3 + 8) * 2.5))], t0: GO[i] + arm[bi][6] * WAY[i].b + .15 });
-    }
-    /* the lines on their way: loose strands, and stray grains between them */
-    const move = n.move = [];
-    for (let i = 0; i < 3; i++) for (const lg of [0, 1]) { const w = WAY[i], N = Math.round((lg ? 150 : 90) * w.n * (small ? .7 : clamp(k / .85, .6, 1))), S = w.w > 7 ? 5 : 3;
-      for (let j = 0; j < N; j++) { const id = i * 911 + lg * 401 + j * 1.7, strand = Math.floor(rnd(id) * S), loose = rnd(id + 2) < .42, tw = (rnd(id + 11) - .5) * .5;
-        move.push({ i, lg, o: loose ? (rnd(id + 3) + rnd(id + 4) + rnd(id + 5)) / 1.5 - 1 : (strand - (S - 1) / 2) / ((S - 1) / 2) * .84 + (rnd(id + 6) - .5) * .2, ph: rnd(id + 7), L: mix(w.L[0], w.L[1], rnd(id + 8)) / 2, wc: i * 2 + (rnd(id + 9) < .5 ? 0 : 1), al: MS[Math.floor(rnd(id + 10) * 4)], c: Math.cos(tw), s: Math.sin(tw), sp: mix(.86, 1.14, rnd(id + 12)) }); } }
+    const { k, gr: g, cx, ky, small, kn, half, deep } = n;
     /* stock at rest under the line: thrown loosely, most of it straight under the key, thinning out sideways and downwards */
     const base = n.grains = [], m8 = U.m8 * k, kr = kn + m8, free = (bx, by, len) => !base.some(o => Math.abs(o.x - bx) < (o.len + len) / 2 + 3 * g && Math.abs(o.y - by) < 5.5 * g);
     for (let j = 0, N = small ? 4600 : 9000; j < N; j++) {
@@ -168,6 +151,46 @@
     for (let j = 0; j < 400 && set.length < 13; j++) { const dx = (rnd(j * 1.3 + 211) * 2 - 1) * kn * 1.9, dy = m8 + rnd(j * 2.9 + 223) * (deep * .8 - m8), len = mix(8, 13, rnd(j * 4.7 + 227)) * (small ? .8 : 1) * k, bx = cx + dx, by = ky + dy;
       if (Math.hypot(Math.abs(dx) - Math.min(Math.abs(dx), len / 2), dy) < kr + 2 * k || !free(bx, by, len) || set.some(o => Math.abs(o.x - bx) < (o.len + len) / 2 + 3 * g && Math.abs(o.y - by) < 5.5 * g)) continue;
       const a = clamp(Math.atan2(dx, dy), -1.25, 1.25); set.push({ x: bx, y: by, len, tilt: (rnd(j * 5.1 + 229) - .5) * .6, fx: cx + Math.sin(a) * kn * .8, fy: ky + Math.cos(a) * kn * .8, d: .18 + .5 * set.length / 13 }); }
+  }
+
+  /* ---------- the grains have weight. Each one is let go under the paper, falls at a pace of its own, runs into the slower ones before it, is knocked aside and
+     finds its way back. It strikes the AI and is taken in at once; a few of the fast ones spring off first; under the AI the same again, down to the wall of its own entry. Nothing is on rails:
+     the way of a line only pulls at it. Steps of 1/120 s ---------- */
+  const DT = 1 / 120, PULL = 340, READ = 1.6;
+  function flow(n, pt, ft, halt, still) {
+    const g = n.gr, now = performance.now(); let F = n.flow;
+    if (!F) { F = n.flow = { a: [], last: now, rest: 0, due: [0, 0, 0, 0, 0, 0], id: 0, show: 0, was: pt, kick: [0, 0, 0], kv: [0, 0, 0], way: [0, 1].map(lg => WAY.map((w, i) => { const P = (lg ? n.B : n.A)[i]; let L = 0, q = P[0]; for (let j = 1; j <= 16; j++) { const e = cub(P, j / 16); L += Math.hypot(e[0] - q[0], e[1] - q[1]); q = e; } return { P, L, v: L / ((lg ? w.b : w.a) / READ) }; })) };
+      /* it was already running (the window was resized), or nothing is to move at all: it starts in full flow */
+      if (still || pt > READY) { F.show = 1; for (let j = 0; j < 420; j++) tick(n, F, 99, false); } }
+    if (!still) { const dt = Math.min(.05, (now - F.last) / 1000); F.last = now; const back = pt < F.was - 1e-4; F.was = pt; F.show = clamp(F.show + (back || halt ? -dt * (halt ? 1.5 : 5) : dt * 6)); if (pt <= T0[0] && (back || F.show < .02 || pt <= 0)) { F.a.length = 0; F.due.fill(0); }
+      F.rest += dt; for (let q = 0; F.rest >= DT && q < 7; q++) { F.rest -= DT; tick(n, F, back ? -1 : ft, halt); } if (F.rest > DT) F.rest = 0; }
+    for (const m of F.a) { const sp = Math.hypot(m.x1, m.y1), h = m.L * mix(m.hit ? .7 : .42, 2.1, clamp((sp / n.flow.way[m.lg][m.i].v - .35) / 2.1)) * .5 * g * m.in, q = Math.round(m.al * m.in * 8); if (q < 1) continue; const dx = Math.cos(m.t) * h, dy = Math.sin(m.t) * h; BK[m.wc * 8 + q - 1].push(m.x - dx, m.y - dy, m.x + dx, m.y + dy); }
+    return F.show;
+  }
+  function tick(n, F, ft, halt) {
+    const { cx, cy, rd, ri, gr: g, small } = n, a = F.a;
+    /* let go: unevenly, a handful and then a gap */
+    if (!halt) for (let lg = 0; lg < 2; lg++) for (let i = 0; i < 3; i++) { if (ft < (lg ? GO : T0)[i]) continue; const w = WAY[i], y = F.way[lg][i], c = lg * 3 + i; F.clock = (F.clock || 0) + DT / 6; F.due[c] += DT * w.n * (lg ? 185 : 150) * (small ? .72 : 1) * (1 + .5 * Math.sin(F.clock * (2.1 + i * .7) + c * 1.9) * Math.sin(F.clock * (3.7 - i * .6) + c));
+      while (F.due[c] >= 1) { F.due[c]--; const e = ++F.id * 1.7 + c * 311, P = y.P, D = cubD(P, 0), l = Math.hypot(D[0], D[1]) || 1, tx = D[0] / l, ty = D[1] / l, big = Math.pow(rnd(e + .2), 1.5), o = (rnd(e + .1) + rnd(e + .15) - 1) * w.w * g * (lg ? .55 : 1), L = mix(w.L[0] * .62, w.L[1], big) * .86, r = Math.max(1.15, L * .18) * g, x = P[0][0] - ty * o, yy = P[0][1] + tx * o; if (a.some(m => (m.x - x) * (m.x - x) + (m.y - yy) * (m.y - yy) < (m.r + r) * (m.r + r) * .7)) continue;
+        /* the pace: most near the middle, a few much slower, a few much faster. Big ones are heavy and keep their way */
+        const f = rnd(e + .3), v = y.v * (f < .24 ? mix(.42, .66, f / .24) : f > .8 ? mix(1.6, 2.4, (f - .8) / .2) : mix(.8, 1.25, (f - .2) / .62)), th = Math.atan2(ty, tx);
+        a.push({ x, y: yy, x1: tx * v * .45, y1: ty * v * .45, t: th + (rnd(e + .4) - .5) * .9, w: (rnd(e + .5) - .5) * 5, r, m: r * r, L, v, lg, i, u: 0, hit: 0, age: 0, in: 0, bed: (rnd(e + .6) - .5) * 1.1, room: rnd(e + .7) < .16 ? 2.1 : 1, al: MS[Math.min(3, Math.floor(rnd(e + .8) * 2.4 + (f > .82 ? 1.5 : f < .2 ? 0 : .7)))], wc: i * 2 + (big > .55 ? 1 : 0), hop: rnd(e + .9) }); } }
+    for (let j = 0; j < a.length; j++) { const m = a[j], w = WAY[m.i], y = F.way[m.lg][m.i], P = y.P; m.age += DT; m.in = Math.min(1, m.age / .14); let ax = 0, ay = 0;
+      if (!m.hit) { const q = cub(P, m.u), D = cubD(P, m.u), dl = Math.hypot(D[0], D[1]) || 1, tx = D[0] / dl, ty = D[1] / dl; m.u = clamp(m.u + ((m.x - q[0]) * tx + (m.y - q[1]) * ty) / (dl * 3)); const e = -(m.x - q[0]) * ty + (m.y - q[1]) * tx, half = Math.max(m.lg ? mix(4.4, w.w * 1.25, soft(m.u)) : mix(w.w * 1.1, 6, soft(m.u)), 3.6) * g * m.room, off = e - m.bed * half * .8, out = Math.abs(e) > half ? 3 : 1;
+        /* it gathers way as it falls */ const v = m.v * (m.lg ? mix(.62, 1.3, soft(seg(m.u, 0, .75))) : mix(.55, 1.45, m.u)), k = 5.2; ax = (tx * v - m.x1) * k + ty * off * 34 * out; ay = (ty * v - m.y1) * k - tx * off * 34 * out;
+        const da = Math.atan2(Math.sin(Math.atan2(m.y1, m.x1) - m.t), Math.cos(Math.atan2(m.y1, m.x1) - m.t)), dh = da > PI / 2 ? da - PI : da < -PI / 2 ? da + PI : da; m.w += (dh * 190 - m.w * 15) * DT; }
+      else if (m.hit === 9) { /* taken in: it goes on with the speed it came with */ const dx = (cx - m.x) * (m.lg ? -1 : 1), dy = (cy - m.y) * (m.lg ? -1 : 1), l = Math.hypot(dx, dy) || 1, v = Math.max(Math.hypot(m.x1, m.y1), m.v * 1.5); m.x1 = dx / l * v; m.y1 = dy / l * v; }
+      else { const dx = cx - m.x, dy = cy - m.y, l = Math.hypot(dx, dy) || 1, s = (m.lg ? -1 : 1) * PULL * g; ax = dx / l * s - m.x1 * 1.2; ay = dy / l * s - m.y1 * 1.2; if (!m.lg && dy < rd * .55) m.hit = 9; /* it is taken in on top, and does not run round the AI */ if (m.lg) { /* what springs off stays before its own entry */ const c = -Math.sin(n.ang[m.i]), d = Math.cos(n.ang[m.i]), side = dx * d - dy * c, lim = ri * Math.sin(n.span) * .8, o = side - clamp(side, -lim, lim); ax += d * o * 260; ay -= c * o * 260; } m.w *= 1 - DT * 2; }
+      m.x1 += ax * DT; m.y1 += ay * DT; m.x += m.x1 * DT; m.y += m.y1 * DT; m.t += m.w * DT; }
+    /* they meet: two that touch push each other off, the heavier less, and the one that is struck off its middle turns */
+    a.sort((p, q) => p.y - q.y); for (let i = 0; i < a.length; i++) { const p = a[i]; if (p.hit === 9) continue; for (let j = i + 1; j < a.length; j++) { const q = a[j]; if (q.hit === 9) continue; const dy = q.y - p.y; if (dy > 9 * g) break; const dx = q.x - p.x, R = p.r + q.r, d2 = dx * dx + dy * dy; if (d2 >= R * R || d2 < 1e-6) continue; const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, ip = 1 / p.m, iq = 1 / q.m, s = ip + iq, lap = (R - d) * .45 / s; p.x -= nx * lap * ip; p.y -= ny * lap * ip; q.x += nx * lap * iq; q.y += ny * lap * iq;
+      const rx = q.x1 - p.x1, ry = q.y1 - p.y1, vn = rx * nx + ry * ny; if (vn >= 0) continue; const J = -1.55 * vn / s, vt = -rx * ny + ry * nx; p.x1 -= nx * J * ip; p.y1 -= ny * J * ip; q.x1 += nx * J * iq; q.y1 += ny * J * iq; const spin = clamp(vt / (R * 2.4), -7, 7); p.w += spin * iq / s; q.w += spin * ip / s; } }
+    /* the two walls: the round of the AI, and the inner side of the entry */
+    let k = 0; for (let j = 0; j < a.length; j++) { const m = a[j], dx = m.x - cx, dy = m.y - cy, l = Math.hypot(dx, dy) || 1, nx = dx / l, ny = dy / l, vr = m.x1 * nx + m.y1 * ny; let gone = m.age > 9;
+      if (!m.lg ? l < rd + m.r && vr < 0 : l > ri - m.r && vr > 0) { const hard = Math.min(Math.abs(vr), 105 * g); if (m.lg && !m.hit) F.kv[m.i] += hard * m.m / (g * g) * .012;
+        if (m.hit < 1 && m.hop < (m.lg ? .34 : .2) && hard > 60 * g) { m.hit++; const e = mix(.42, .74, rnd(m.hop * 97 + m.hit)), s = (rnd(m.hop * 53 + m.hit) - .5) * hard * (m.lg ? 1.05 : .5); const back = vr < 0 ? 1 : -1; m.x1 += (-vr + back * e * hard) * nx - ny * s; m.y1 += (-vr + back * e * hard) * ny + nx * s; m.w += s / m.r * .5; } else m.hit = 9; }
+      if (m.hit === 9 && (!m.lg ? l < rd - m.L * .5 * g : l > ri + m.L * .55 * g)) gone = true; if (!gone) a[k++] = m; } a.length = k;
+    for (let i = 0; i < 3; i++) { F.kv[i] += (-F.kick[i] * 520 - F.kv[i] * 26) * DT; F.kick[i] = clamp(F.kick[i] + F.kv[i] * DT, -.6, 2.4); }
   }
 
   const TW = { F: new Float32Array(1300 * 7), nF: 0 }, BK = Array.from({ length: 48 }, () => []);
@@ -190,8 +213,6 @@
       const f0 = it.t ? mix(it.t[0], it.f[0], e) : it.f[0], f1 = it.t ? mix(it.t[1], it.f[1], e) : it.f[1], q = at(f0, f1), u = at(f0 + .1, f1), w = at(f0, f1 + .1), ku = 10 / mix(PW * tw.unit, hw, e), kw = 10 / mix(PH * tw.unit, hh, e);
       x.save(); x.transform((u[0] - q[0]) * ku, (u[1] - q[1]) * ku, (w[0] - q[0]) * kw, (w[1] - q[1]) * kw, q[0], q[1]); x.font = `${it.w || (it.t ? Math.round(mix(500, 400, e) / 10) * 10 : 400)} ${z.toFixed(2)}px ${n.font}`; x.fillText(it.s, 0, .36 * z); x.restore(); }
     if (own > 0) { x.strokeStyle = W1(.3 * own); x.lineWidth = HAIR; x.beginPath(); for (const y of n.rules) { const a = at(n.rx[0], y), b = at(n.rx[1], y); if (!tw) a[1] = b[1] = Math.round(a[1]) + .5; x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); } x.stroke(); }
-    /* where each line leaves the paper */
-    if (late > 0) n.A.forEach((L, i) => { const s = n.sq; x.fillStyle = W1(mix(.5, 1, clamp((pt - T0[i]) / .4)) * late); x.fillRect(Math.round(L[0][0] - s), Math.round(L[0][1] - s), Math.round(s * 2), Math.round(s * 2)); });
   }
 
   /* M: how far the first picture has become this one (tw: where its own AI, ring, paper and stock are just now). v.d: on, through the ring, up to the AI */
@@ -221,15 +242,8 @@
         for (let d = 52; d <= 308; d += 2) { const a = d * RAD, h = wide * mix(d >= 90 && d <= 270 ? 1 : 0, sc(1 - (Math.abs(d - 180) - 72) / 56), e) / 2, s = Math.sin(a), c = Math.cos(a); out.push(g[0] + s * (g[2] + h), g[1] - c * (g[3] + h)); inn.push(g[0] + s * (g[2] - h), g[1] - c * (g[3] - h)); }
         x.fillStyle = hot ? `rgb(${Math.round(mix(255, 212, hot))},${Math.round(mix(255, 254, hot))},${Math.round(mix(255, 117, hot))})` : "#fff"; x.beginPath(); for (let i = 0; i < out.length; i += 2) i ? x.lineTo(out[i], out[i + 1]) : x.moveTo(out[i], out[i + 1]); for (let i = inn.length - 2; i >= 0; i -= 2) x.lineTo(inn[i], inn[i + 1]); x.closePath(); x.fill(); }
 
-      /* what the AI has written lies where its lines have passed */
-      x.globalAlpha = A * late; if (pt > GO[0]) { x.lineWidth = gr; for (const r of n.rest) { const q = Math.round(r.al * sc((pt - r.t0) / .8) * 8); if (q > 0) BK[q - 1].push(r.s[0], r.s[1], r.s[2], r.s[3]); } ink8(x, BK, 8, W1); }
-      /* the lines travel: each on its own way, at its own pace. They go on for as long as the entry is a draft (v.run: seconds since it was read), and stop when the person has said yes */
-      const wet = 1 - lime, ft = pt + (v.run || 0);
-      if (pt > T0[0] && wet > .01) { for (const m of n.move) { const w = WAY[m.i], start = m.lg ? GO[m.i] : T0[m.i], per = (m.lg ? w.b : w.a) / m.sp, c = (ft - start) / per - m.ph; if (c < 0) continue; const fl = Math.floor(c);
-          const u = c - fl, a = m.al * wet * sc(u / .05) * sc((1 - u) / .04) * (m.lg ? mix(.8, 1, u) : 1), q = Math.round(a * 8); if (q < 1) continue; const P = (m.lg ? n.B : n.A)[m.i], P0 = P[0], P1 = P[1], P2 = P[2], P3 = P[3], i1 = 1 - u, c0 = i1 * i1 * i1, c1 = 3 * i1 * i1 * u, c2 = 3 * i1 * u * u, c3 = u * u * u, e0 = i1 * i1, e1 = 2 * i1 * u, e2 = u * u;
-          const d0 = (P1[0] - P0[0]) * e0 + (P2[0] - P1[0]) * e1 + (P3[0] - P2[0]) * e2, d1 = (P1[1] - P0[1]) * e0 + (P2[1] - P1[1]) * e1 + (P3[1] - P2[1]) * e2, l = Math.sqrt(d0 * d0 + d1 * d1) || 1, tx0 = d0 / l, ty0 = d1 / l, off = m.o * (m.lg ? wB(m.i, u, gr) : wA(m.i, u, gr)), px = P0[0] * c0 + P1[0] * c1 + P2[0] * c2 + P3[0] * c3 - ty0 * off, py = P0[1] * c0 + P1[1] * c1 + P2[1] * c2 + P3[1] * c3 + tx0 * off, h = m.L * (m.lg ? mix(.7, 1.15, u) : mix(.95, .7, u)) * gr, dx = (tx0 * m.c - ty0 * m.s) * h, dy = (tx0 * m.s + ty0 * m.c) * h;
-          BK[m.wc * 8 + q - 1].push(px - dx, py - dy, px + dx, py + dy); }
-        ink8(x, BK, 48, W1, c => WAY[c >> 1].k * (c & 1 ? 1.16 : .9) * Math.max(1, gr)); }
+      /* the lines travel, for as long as the entry is a draft, and stop when the person has said yes */
+      x.globalAlpha = A * late; { const a = flow(n, pt, pt + (v.run || 0), tap > 0, v.still); if (a > .01) { x.globalAlpha = A * late * a; x.lineCap = "round"; ink8(x, BK, 48, W1, c => WAY[c >> 1].k * (c & 1 ? 1.2 : .86) * Math.max(1, gr)); x.lineCap = "butt"; } }
     }
 
     /* the AI: the one solid thing */
@@ -242,12 +256,12 @@
       /* on the way in they come with the ring, wherever it is */
       if (tw) { x.save(); x.translate(g[0], g[1]); x.scale(g[2] / R, g[3] / R); x.translate(-cx, -cy); }
       if (grow > 0) for (let i = 0; i < 3; i++) {
-        const f = fill[i], a = n.ang[i], on = clamp(f * 3), ri = n.ro - n.th * grow, sector = () => { const a0 = a - n.span - PI / 2, a1 = a0 + n.span * 2; x.beginPath(); x.arc(cx, cy, n.ro, a0, a1); x.arc(cx, cy, ri, a1, a0, true); x.closePath(); };
-        sector(); x.fillStyle = "#000"; x.fill(); if (lime > 0) { x.fillStyle = LI(lime); x.fill(); }
+        const f = fill[i], a = n.ang[i], on = clamp(f * 3), ri = n.ro - n.th * grow, give = n.flow && lime < 1 ? n.flow.kick[i] * k * (1 - lime) : 0, sector = () => { const a0 = a - n.span - PI / 2, a1 = a0 + n.span * 2; x.beginPath(); x.arc(cx, cy, n.ro, a0, a1); x.arc(cx, cy, ri, a1, a0, true); x.closePath(); };
+        x.save(); x.translate(Math.sin(a) * give, -Math.cos(a) * give); sector(); x.fillStyle = "#000"; x.fill(); if (lime > 0) { x.fillStyle = LI(lime); x.fill(); }
         if (f > 0 && lime < 1) { /* strokes of the hatch: every one leans the same way against its own radius */
           const pitch = Math.max(3.6, (small ? 4.2 : 5) * k) / n.rb, nn = Math.floor(n.span * 2 / pitch), lean = n.th * .9 / n.rb; x.save(); x.clip(); x.strokeStyle = W1(.92 * (1 - lime)); x.lineWidth = LINE; x.beginPath();
           for (let j = -4; j < (nn + 1) * f; j++) { const b = a - n.span + j * pitch; x.moveTo(cx + Math.sin(b) * ri, cy - Math.cos(b) * ri); x.lineTo(cx + Math.sin(b + lean) * n.ro, cy - Math.cos(b + lean) * n.ro); } x.stroke(); x.restore(); }
-        sector(); x.strokeStyle = lime > 0 ? LI(Math.max(lime, .3)) : W1(mix(.34, .85, on) * grow); x.lineWidth = HAIR; if (!on) x.setLineDash([2, 3]); x.stroke(); x.setLineDash([]);
+        sector(); x.strokeStyle = lime > 0 ? LI(Math.max(lime, .3)) : W1(mix(.34, .85, on) * grow); x.lineWidth = HAIR; if (!on) x.setLineDash([2, 3]); x.stroke(); x.setLineDash([]); x.restore();
         const ta = sc((f - .12) * 4) * late, col = lime > .5 ? LIM : null; if (ta <= 0) continue;
         if (i === 1) { tx(ENT[1][1], n.mid[0], n.mid[1], fs.amt, ta, "right", 500, col); tx(ENT[1][0], n.mid[0], n.mid[1] + n.lh, fs.name, .72 * ta, "right"); }
         else { const p = n.lab[i >> 1], al = i ? "left" : "right"; tx(ENT[i][1], p[0], p[1], fs.amt, ta, al, 500, col); tx(ENT[i][0], p[0], p[1] + n.lh, fs.name, .72 * ta, al); } }
@@ -382,7 +396,7 @@
     const c = root.firstChild, dp = Math.min(2, devicePixelRatio || 1), cw = Math.round(W * dp), ch = Math.round(H * dp); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
     const x = c.getContext("2d"); x.setTransform(dp, 0, 0, dp, 0, 0); x.clearRect(0, 0, W, H);
     let first = null; if (M < 1) first = tower(x, t, small, still, gone, M, TW); else if (G.words) { G.words = 0; G.li.forEach(e => { e.style.opacity = "0"; }); }
-    return M > 0 ? scene(x, v, M, M < 1 ? TW : null) : first;
+    v.still = still; return M > 0 ? scene(x, v, M, M < 1 ? TW : null) : first;
   }
   window.BC_FIRST = { html, draw, links, DONE, off() { if (V) V.off(); V = G = N = root0 = WV = null; } };
 })();
