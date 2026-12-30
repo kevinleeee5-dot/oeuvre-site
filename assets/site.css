@@ -44,9 +44,13 @@ html.arriving body::after { content: ""; position: fixed; inset: 0; background: 
 html.busy, html.busy * { cursor: progress !important; }
 
 /* ---------- top bar ---------- */
+html { scroll-padding-top: 90px; }
 .bar { position: fixed; inset: 0 0 auto 0; z-index: 60; display: flex; align-items: center; gap: 24px;
        padding: max(18px, env(safe-area-inset-top)) var(--gutter) 18px; mix-blend-mode: difference; pointer-events: none; }
 .bar > * { pointer-events: auto; }
+/* pages that scroll: what goes up disappears under a black edge, so the four words can always be read */
+body:not(.p-home):not(.p-show) .bar { mix-blend-mode: normal; }
+body:not(.p-home):not(.p-show) .bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#000 calc(100% - 16px), transparent); }
 .mark { font-weight: 600; font-size: clamp(26px, 2.4vw, 34px); letter-spacing: -.03em; text-decoration: none; margin-right: auto; }
 .mini ul { display: flex; gap: clamp(14px, 2.4vw, 32px); list-style: none; margin: 0; padding: 0; font-size: 14px; }
 .mini a { text-decoration: none; opacity: .62; transition: opacity .2s; position: relative; }
@@ -77,6 +81,16 @@ html.busy, html.busy * { cursor: progress !important; }
   .chip { min-height: 40px; min-width: 40px; display: inline-flex; align-items: center; justify-content: center; }
   .snd-btn { width: 32px; height: 32px; }
 }
+
+/* phones have the same four words as every other screen: no menu to open */
+@media (max-width: 560px) {
+  .mini ul { gap: 14px; font-size: 14px; white-space: nowrap; }
+  .mini a::after { content: ""; position: absolute; inset: -14px -7px; }
+  .mini a[aria-current]::before { left: -8px; width: 3px; height: 3px; margin-top: -1px; }
+  :lang(mi) .mini ul { gap: 10px; font-size: 12.5px; }
+  :lang(mi) .mini a[aria-current]::before { display: none; }
+}
+@media (max-width: 359px) { .mini ul { gap: 11px; font-size: 13px; } }
 
 /* ---------- footer ---------- */
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px 32px; flex-wrap: wrap;
@@ -126,7 +140,9 @@ html.busy, html.busy * { cursor: progress !important; }
              display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; pointer-events: none; }
 .home-foot > * { pointer-events: auto; }
 .home-statement { margin: 0; font-size: clamp(26px, 3.7vw, 60px); line-height: 1.06; white-space: nowrap; letter-spacing: -.02em; }
-.home-support { margin: 14px 0 0; font-family: "Geist Mono", ui-monospace, Menlo, monospace; text-transform: uppercase; font-size: clamp(9.5px, .78vw, 11.5px); letter-spacing: .06em; line-height: 1.6; max-width: 34ch; line-height: 1.45; color: rgba(255, 255, 255, .62); }
+.home-support { margin: 14px 0 0; font-size: clamp(15px, 1.25vw, 21px); line-height: 1.4; max-width: 25em; text-wrap: pretty; color: rgba(255, 255, 255, .92); }
+/* the shoulder falls into shade under the words */
+.being::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 50% 62% at 0 100%, rgba(0, 0, 0, .86), rgba(0, 0, 0, .66) 45%, rgba(0, 0, 0, .25) 75%, transparent); }
 .home-support:empty { display: none; }
 .p-home .foot { position: absolute; right: 0; bottom: 0; z-index: 7; padding: 0 var(--gutter) max(22px, env(safe-area-inset-bottom)); color: var(--fg); }
 /* the bust runs to the bottom edge: plain white with a soft dark halo reads over skin and black alike (no blend) */
@@ -228,7 +244,6 @@ html.arriving .page-title .ch, .page-title.late .ch { --d: 520ms; }
   .gallery .ht.half { aspect-ratio: 4 / 5; }
   .gallery .ht.full.fit-contain { aspect-ratio: 4 / 5; }
   .ht.hero { aspect-ratio: 4 / 3; }
-  .mini { display: none; }
 }
 
 /* ---------- services ---------- */
@@ -343,12 +358,13 @@ html.arriving .page-title .ch, .page-title.late .ch { --d: 520ms; }
 }
 
 .p-home .home-copy { max-width: min(46vw, 640px); }
+@media (max-width: 700px) { .p-home .home-copy { max-width: 66vw; } }
 
 /* phone intro: streak particles on black, then a hard wipe from the top */
 #intro { display: none; }
 .intro #intro { display: block; position: fixed; inset: 0; z-index: 200; background: #000; color: #fff; clip-path: inset(0 0 0 0); }
 /* the black slides down like a heavy blind: it gathers speed, then eases out slowly, damped */
-.intro.intro-out #intro { clip-path: inset(100% 0 0 0); transition: clip-path 2.1s cubic-bezier(.72, 0, .1, 1); pointer-events: none; }
+.intro.intro-out #intro { clip-path: inset(100% 0 0 0); transition: clip-path 1.2s cubic-bezier(.72, 0, .1, 1); pointer-events: none; }
 #intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; }
 #intro .i-name, #intro .i-line { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; font-weight: 600; font-size: 1px; }
 @media (prefers-reduced-motion: reduce) {

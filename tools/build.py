@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
-VERSION = "20261230f"  # bump to bust caches of css/js
+VERSION = "20261230g"  # bump to bust caches of css/js
 # the sound toggle: a speaker; off = a small cross, on = three bars as waves (css animates them)
 SOUND_ICON = ('<svg class="spk" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">'
               '<path d="M3.5 7.6h2.8L10 4.4v11.2l-3.7-3.2H3.5z" fill="currentColor"/>'
@@ -202,7 +202,7 @@ def page(c, *, path, page_id, section, title, description, body, crumbs=(), extr
 <link rel="preload" as="style" href="{FONTS_ZH if c['lang'] == 'zh' else FONTS}" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="{FONTS_ZH if c['lang'] == 'zh' else FONTS}"></noscript>
 <link rel="stylesheet" href="/assets/site.css?v={VERSION}">
-<script>(function(d){{d.className=d.className.replace('no-js','js');try{{if(sessionStorage.getItem('oeuvre-iris')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.className+=' arriving'}}catch(e){{}}{"try{if(!sessionStorage.getItem('oeuvre-intro')||/[?&]intro(&|$)/.test(location.search))d.className+=' intro'}catch(e){}" if page_id == 'home' else ''}}})(document.documentElement)</script>
+<script>(function(d){{d.className=d.className.replace('no-js','js');try{{if(sessionStorage.getItem('oeuvre-iris')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.className+=' arriving'}}catch(e){{}}{"try{if(!localStorage.getItem('oeuvre-intro')||/[?&]intro(&|$)/.test(location.search))d.className+=' intro'}catch(e){}" if page_id == 'home' else ''}}})(document.documentElement)</script>
 {head}<script src="/assets/site.js?v={VERSION}" defer></script>
 </head>
 <body class="p-{page_id}" data-page="{'work' if page_id == 'show' else page_id}" data-section="{esc(section)}">

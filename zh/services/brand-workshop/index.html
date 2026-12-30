@@ -76,11 +76,24 @@ section { margin-top: 88px; }
 .bar { position: fixed; inset: 0 0 auto 0; z-index: 60; display: flex; align-items: center; gap: 24px; color: #fff;
        padding: max(18px, env(safe-area-inset-top, 0px)) var(--gutter) 18px; mix-blend-mode: difference; pointer-events: none; }
 .bar > * { pointer-events: auto; }
+/* pages that scroll: what goes up disappears under a black edge, so the four words can always be read */
+.bar { mix-blend-mode: normal; }
+.bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#000 calc(100% - 16px), transparent); }
 .mark { font-weight: 600; font-size: clamp(26px, 2.4vw, 34px); letter-spacing: -.03em; margin-right: auto; }
 .mini ul { display: flex; gap: clamp(14px, 2.4vw, 32px); list-style: none; margin: 0; padding: 0; font-size: 14px; }
 .mini a { opacity: .62; transition: opacity .2s; position: relative; }
 .mini a:hover, .mini a[aria-current] { opacity: 1; }
 .mini a[aria-current]::before { content: ""; position: absolute; left: -10px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: currentColor; }
+/* phones have the same four words as every other screen: no menu to open */
+@media (max-width: 560px) {
+  .mini ul { gap: 14px; font-size: 14px; white-space: nowrap; }
+  .mini a::after { content: ""; position: absolute; inset: -14px -7px; }
+  .mini a[aria-current]::before { left: -8px; width: 3px; height: 3px; margin-top: -1px; }
+  :lang(mi) .mini ul { gap: 10px; font-size: 12.5px; }
+  :lang(mi) .mini a[aria-current]::before { display: none; }
+  .bar { gap: 14px; }
+}
+@media (max-width: 359px) { .mini ul { gap: 11px; font-size: 13px; } }
 main { padding-top: 76px; }
 
 /* hero: one rounded picture with small type laid over it */

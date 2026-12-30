@@ -724,11 +724,11 @@
         const next = () => { if (!queue.length) queue = shuf(list.slice()); return queue.pop(); };
         const area = () => { const phone = W < 700; return { l: Math.max(20, W * 0.03), r: W - Math.max(20, W * 0.03), t: Math.max(84, H * 0.1), b: H - (phone ? 150 : 120) }; };   // the whole screen
         const spot = (text, fsz) => {
-          const A = area(), ww = text.length * fsz * 0.66 + 8, hh = fsz * 1.6, bnd = band(), f = isStatic ? fallback() : face;
+          const A = area(), ww = text.length * fsz * 0.66 + 8, hh = fsz * 1.6, bnd = band(), f = isStatic ? fallback() : face, c = $(".home-copy").getBoundingClientRect(), own = { x: c.left - 40, y: c.top - 36, w: c.width + 80, h: c.height + 72 };   // never over the studio's own words
           for (let n = 0; n < 40; n++) {
             const x = A.l + R() * Math.max(0, A.r - A.l - ww), y = A.t + R() * Math.max(0, A.b - A.t - hh);
             const r = { x: x - 10, y: y - 6, w: ww + 20, h: hh + 12 };
-            if (overlaps(r, bnd) || (hintR && overlaps(r, hintR))) continue;
+            if (overlaps(r, bnd) || overlaps(r, own) || (hintR && overlaps(r, hintR))) continue;
             if (pl && overlaps(r, { x: pl.x - 40, y: pl.y - 40, w: pl.w + 80, h: pl.h + 80 })) continue;
             if ((n < 24 || W < 700) && faceShare(r, { x: f.x - f.w * 0.1, y: f.y, w: f.w * 1.2, h: f.h * 1.1 }) > 0.02) continue;   // mostly clear of the face itself (eyes, mouth), but not always: they appear anywhere
             if (live.some(o => overlaps(r, o.r))) continue;
@@ -1009,20 +1009,20 @@
   /* ================= intro (phones and desktop): the name and the line gather as streaks (the menu's flow), then a hard wipe ================= */
   // The page opens on black. "Oeuvre" and the line gather out of a flow field as streaks, exactly like the menu words. Only when the
   // whole picture has formed (and the figure is ready) a hard-edged mask sweeps down from the top and the home is there. Once per
-  // session; at most 14 s; reduced motion shows the plain words for a moment instead.
+  // browser; under 3 s when the figure is ready, at most 6 s; reduced motion shows the plain words for a moment instead.
   if (root.classList.contains("intro")) {
     const box = $("#intro"), cv = $("#introC"); let ready = false, formed = false, gone = false, raf = 0;
     const leave = () => {
-      if (gone) return; gone = true; try { sessionStorage.setItem("oeuvre-intro", "1"); } catch (_) { }
-      root.classList.add("intro-out"); setTimeout(() => { cancelAnimationFrame(raf); root.classList.remove("intro", "intro-out"); box && box.remove(); }, 2300);
+      if (gone) return; gone = true; try { localStorage.setItem("oeuvre-intro", "1"); } catch (_) { }
+      root.classList.add("intro-out"); setTimeout(() => { cancelAnimationFrame(raf); root.classList.remove("intro", "intro-out"); box && box.remove(); }, 1400);
     };
-    const check = () => { if (ready && formed) setTimeout(leave, 700); };
+    const check = () => { if (ready && formed) setTimeout(leave, 150); };
     addEventListener("message", e => {
       const fr = $("#being"); let ok = false; try { ok = !!fr && e.source === fr.contentWindow; } catch (_) { }
       if (e.origin === location.origin && ok && e.data && e.data.type === "oeuvre-ready") { ready = true; check(); }
     });
-    setTimeout(leave, 14000);
-    if (reduced || !cv) { setTimeout(() => { formed = true; check(); }, 2200); }
+    setTimeout(leave, 6000);
+    if (reduced || !cv) { setTimeout(() => { formed = true; check(); }, 1200); }
     else {
       const run = () => {
         // a tab opened in the background has no size yet: wait until it has one
@@ -1052,7 +1052,7 @@
         const X = new Float32Array(N), Y = new Float32Array(N), VX = new Float32Array(N), VY = new Float32Array(N),
           TX = new Float32Array(N), TY = new Float32Array(N), HI = new Int32Array(N), SD = new Float32Array(N), FL = new Float32Array(N), BORN = new Float32Array(N);
         // a few at first, then more and more: each particle enters at its own moment (later ones far more common) and gathers on its own clock
-        const SPAWN = 2800, GATHER = 1100, HOLD_MIN = 1000;
+        const SPAWN = 1050, GATHER = 750, HOLD_MIN = 200;
         for (let i = 0; i < N; i++) {
           const src = i < nName ? nameIdx : lineIdx, j = src[Math.random() * src.length | 0];
           TX[i] = pts[j]; TY[i] = pts[j + 1]; HI[i] = j; const ang = Math.random() * 6.283, rr = 70 + 240 * Math.random(); X[i] = TX[i] + Math.cos(ang) * rr; Y[i] = TY[i] + Math.sin(ang) * rr * 1.3;   // each comes in from somewhere around its place
