@@ -48,7 +48,7 @@ const PanSound=(()=>{
    else me.stop(Math.min(4.5,1.8+held*1.5));};}                                          // held: it goes on ringing after the finger leaves
  // the page is closed: what still rings fades, then the sound engine sleeps
  function hush(){if(!ac)return;for(const x of live)x.stop(.08);live=[];clearTimeout(zz);zz=setTimeout(()=>{if(typeof MUSIC==='undefined'||!MUSIC.on)ac.suspend();},900);}
- return{aloud,prepare,hush,press,render,SR,context:()=>open()?ac:null,wake(){clearTimeout(zz);if(ac&&ac.state!=='running'&&!document.hidden)ac.resume();}};
+ return{aloud,know(l){notes=l;},prepare,hush,press,render,SR,context:()=>open()?ac:null,wake(){clearTimeout(zz);if(ac&&ac.state!=='running'&&!document.hidden)ac.resume();}};
 })();
 if(typeof module!=='undefined')module.exports=PanSound;
 if(typeof document==='undefined'&&typeof importScripts==='function')onmessage=m=>m.data.forEach((f,i)=>{const r=PanSound.render(f,i);postMessage({i,r},[r.body.buffer,r.air.buffer,r.tick.buffer]);});

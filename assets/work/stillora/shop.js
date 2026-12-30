@@ -16,8 +16,8 @@ const SHOP = root => { "use strict";
   const pick = (a, b = 0, c = 0, quick = false) => { if (a !== m) { m = a; fins.innerHTML = M[m].sets.map(([g, l], i) => `<div class="set" role="group" aria-label="${g}"><p>${g} <span></span></p><div class="sw">${l.map((f, j) => `<button type="button" data-s="${i}" data-k="${j}" aria-label="${f[0]}" style="background-image:url(/assets/work/stillora/m/so-p-t-${f[1]}.webp)"></button>`).join("")}</div></div>`).join(""); } s = b; k = c; back = false; show(quick); };
   root.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !on) return; own = true; clearTimeout(timer); if (b === flip) { back = !back; show(); } else if (b.dataset.m) { if (b.dataset.m !== m) pick(b.dataset.m); } else pick(m, +b.dataset.s, +b.dataset.k); if (e.detail) b.blur(); });
   const next = () => { if (!on || own || calm) return; pick(...ROUND[at++ % ROUND.length]); timer = setTimeout(next, 1700); };
-  pick("nine", 0, 0, true);
-  return { warm() { if (warm) return; warm = true; for (const x of Object.values(M)) for (const [, l] of x.sets) for (const f of l) { new Image().src = src(f[1]); new Image().src = `/assets/work/stillora/m/so-p-t-${f[1]}.webp`; } },
+  pick("nine", 0, 0, true); root.inert = true;
+  return { stage, get gold() { return m === "nine" && !k && !back; }, warm() { if (warm) return; warm = true; for (const x of Object.values(M)) for (const [, l] of x.sets) for (const f of l) { new Image().src = src(f[1]); new Image().src = `/assets/work/stillora/m/so-p-t-${f[1]}.webp`; } },
     /* it can be used only while it stands still in front of the visitor */
     live(v) { if (v === on) return; on = v; root.inert = !v; clearTimeout(timer); if (v) timer = setTimeout(next, 1500); },
     reset() { clearTimeout(timer); own = false; at = 0; if (m !== "nine" || s || k || back) pick("nine", 0, 0, true); } }; };

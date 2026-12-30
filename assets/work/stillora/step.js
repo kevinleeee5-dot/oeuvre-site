@@ -10,7 +10,7 @@ const STEP = (() => { "use strict";
     { n: "time", y: at(".time", 4.85), s: 4.8 }, { n: "why", y: at(".why", 1.75), s: 2 },
     { n: "tree", y: at(".worlds", .9), s: 1.7 }, { n: "lupins", y: at(".worlds", 1.9), s: 1.7 }, { n: "stage", y: at(".worlds", 2.9), s: 1.7 },
     { n: "round", y: at(".type", 1.75), s: 3.6 }, { n: "name", y: at(".type", 4.91), s: 5.8 },
-    { n: "coat", y: at(".site", 1.3), s: 2.6 }, { n: "film", y: at(".site", 2.5), s: 1.7 }, { n: "play", y: at(".site", 4), s: 3.6 }, { n: "shop", y: at(".site", 5.3), s: 1.8 },
+    { n: "coat", y: at(".site", 1.3), s: 2.6 }, { n: "film", y: at(".site", 2.5), s: 1.7 }, { n: "play", y: at(".site", 4), s: 2 }, { n: "shop", y: at(".site", 5.3), s: 1.8 },
     { n: "chair", y: at(".end", 1.3), s: 2 }, { n: "last", y: at(".end", 2.8), s: 2.2 }];
   let i = 0, run = null, set = -1, sinceGo = -1e9, moved = 0, raf = 0;
   const near = y => { let b = 0; stops.forEach((s, k) => { if (Math.abs(s.y() - y) < Math.abs(stops[b].y() - y)) b = k; }); return b; };
@@ -31,12 +31,12 @@ const STEP = (() => { "use strict";
     if (sum >= 0) { sum += a; if (sum >= 5) { sum = -1; push(s); } } }, { passive: false });
   /* a finger */
   let y0 = null, x0 = 0, done = false; addEventListener("touchstart", e => { y0 = e.touches.length === 1 ? e.touches[0].clientY : null; x0 = e.touches[0].clientX; done = false; }, { passive: true });
-  addEventListener("touchmove", e => { if (y0 === null || e.touches.length > 1 || (window.visualViewport?.scale || 1) > 1.02) return; const dy = y0 - e.touches[0].clientY, dx = x0 - e.touches[0].clientX; if (e.cancelable) e.preventDefault(); if (!done && Math.abs(dy) > 22 && Math.abs(dy) > Math.abs(dx)) { done = true; push(Math.sign(dy)); } }, { passive: false });
+  addEventListener("touchmove", e => { if (y0 === null || e.touches.length > 1 || (window.visualViewport?.scale || 1) > 1.02) return; const dy = y0 - e.touches[0].clientY, dx = x0 - e.touches[0].clientX; if (e.cancelable) e.preventDefault(); if (STILLPAN.held) done = true; /* a finger that holds a note is playing, not leaving */ if (!done && Math.abs(dy) > 22 && Math.abs(dy) > Math.abs(dx)) { done = true; push(Math.sign(dy)); } }, { passive: false });
   /* the keys */
   addEventListener("keydown", e => { if (e.metaKey || e.ctrlKey || e.altKey) return; const b = e.target.closest?.("button,a"), k = e.key, d = k === "ArrowDown" || k === "PageDown" || k === " " && !b && !e.shiftKey ? 1 : k === "ArrowUp" || k === "PageUp" || k === " " && !b && e.shiftKey ? -1 : 0; if (d) { e.preventDefault(); if (!e.repeat) push(d); } else if (k === "Home" || k === "End") { e.preventDefault(); run = null; i = k === "Home" ? 0 : stops.length - 1; put(stops[i].y()); } });
   /* the bar, a reload, a link to a place: let it go where it goes, then come to rest at the nearest */
   let idle = 0; addEventListener("scroll", () => { if (run || Math.abs(scrollY - set) < 2) return; clearTimeout(idle); idle = setTimeout(() => { if (run) return; const k = near(scrollY); i = k; go(k, true); }, 200); }, { passive: true });
   /* another window, another phone in the hand: the same piece of the story */
-  addEventListener("resize", () => { run = null; requestAnimationFrame(() => put(stops[i].y())); });
+  addEventListener("resize", () => { run = null; put(stops[i].y()); requestAnimationFrame(() => put(stops[i].y())); });
   i = near(scrollY); put(stops[i].y()); return { stops, go, push, get i() { return i; }, get busy() { return !!run; } };
 })();
