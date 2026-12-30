@@ -90,7 +90,11 @@
         "line": "一款以磁带卷盘为设计核心的音乐播放器。"
       },
       "stillora": {
-        "line": "为手碟品牌打造的视觉形象与数字设计。"
+        "line": "为手碟品牌打造的视觉形象与数字设计。",
+        "page": {
+          "metaTitle": "Stillora — 手碟品牌的形象与网站设计 | Oeuvre",
+          "metaDescription": "Oeuvre 为奥克兰手碟品牌 Stillora 做的形象与网站：梦境般的画面、专属字体，以及一个先弹奏、再挑选的网站。"
+        }
       }
     }
   },

@@ -10,12 +10,13 @@
   /* ---------- the projects ---------- */
   /* names and lines are in the page (tools/build.py writes them from content/*.json), so they can be read without this script */
   const box = $("#discs"), D = $$(".disc", box);
-  const CASES = { beicare: { ground: "#000", ink: "#fff", on: () => BEICARE, body: () => BEICARE.body() } }, SPIN = { ace: 18 };
-  /* only a project with a page opens; the others are covers for now */
+  const CASES = { beicare: { ground: "#000", ink: "#fff", on: () => BEICARE, body: () => BEICARE.body() }, stillora: { ground: "#000", away: true } }, SPIN = { ace: 18 };
+  /* only a project with a page opens; the others are covers for now. away: it is a page of its own, the circle opens onto black and that page begins there */
   const P = D.map((e, i) => { const id = e.dataset.id; e.dataset.i = i; return { id, nm: $("b", e).textContent, ln: $("b + span", e).textContent, spin: SPIN[id], ...(e.matches("a") ? CASES[id] : {}) }; });
   /* a project has an address of its own, under the list: /work/beicare/. The older /work/#beicare still opens it */
   const BASE = location.pathname.replace(/(\/work)\b.*$/, "$1/"), HOME = BASE.replace("work/", ""), H1 = $("h1"), WAS = H1.textContent, LIST = $(".mini a").textContent;
   const asked = () => { const a = location.pathname.slice(BASE.length).replace(/\/.*$/, "") || location.hash.slice(1); return P.findIndex(p => p.body && p.id === a); };
+  const opens = i => !!(P[i].body || P[i].away), KEPT = "oeuvre-disc", fetched = {}, fetchAhead = i => { if (fetched[i]) return; fetched[i] = true; const l = document.createElement("link"); l.rel = "prefetch"; l.href = BASE + P[i].id + "/"; document.head.append(l); };
   const N = P.length, mod = i => ((i % N) + N) % N;
 
   /* ---------- the row: discs roll past like coins on a table ---------- */
@@ -31,8 +32,9 @@
   let pos = 0, aim = 0, dirty = true, drag = null, open = -1, busy = false, shown = -1, spin = 0, last = 0;
 
   function rest(i) {                                                     // a disc has come to rest: name it
-    shown = i; stage.classList.toggle("can", !!P[i].body); cap.classList.remove("off"); $(".nm", cap).textContent = P[i].nm; $(".ln", cap).textContent = P[i].ln;
-    D.forEach((e, k) => { e.tabIndex = k === i ? 0 : -1; e.setAttribute("aria-disabled", String(k === i && !P[k].body)); });
+    shown = i; stage.classList.toggle("can", opens(i)); if (P[i].away) fetchAhead(i); cap.classList.remove("off"); $(".nm", cap).textContent = P[i].nm; $(".ln", cap).textContent = P[i].ln;
+    D.forEach((e, k) => { e.tabIndex = k === i ? 0 : -1; e.setAttribute("aria-disabled", String(k === i && !opens(k))); });
+    if (box.contains(document.activeElement) && document.activeElement !== D[i]) D[i].focus({ preventScroll: true });          // the keyboard goes along with the row
   }
   function frame(t) {
     requestAnimationFrame(frame);
@@ -75,10 +77,11 @@
   const up = () => { if (!drag) return; const fling = clamp(-drag.vx * 260 / gap, -.6, .6); const go1 = pos + fling - drag.p; aim = moved > 6 ? clamp(Math.round(drag.p) + (Math.abs(go1) > .16 ? Math.sign(go1) : 0), Math.round(drag.p) - 1, Math.round(drag.p) + 1) : aim; drag = null; stage.classList.remove("drag"); };
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
   D.forEach((e, i) => e.addEventListener("click", ev => {
-    if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); if (moved > 6) return; let o = i - Math.round(aim); o -= Math.round(o / N) * N;
-    if (o) go(o); else if (P[i].body) { came = true; history.pushState(null, "", BASE + P[i].id + "/" + location.search); route(); }
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); if (moved > 6 && ev.detail) return; let o = i - Math.round(aim); o -= Math.round(o / N) * N;
+    if (o) go(o); else if (P[i].away) depart(i); else if (P[i].body) { came = true; history.pushState(null, "", BASE + P[i].id + "/" + location.search); route(); }
   }));
   addEventListener("keydown", e => {                                     // first in line: inside a project Escape closes it, it does not leave the page
+    if (going) { if (e.key === "Escape") { e.stopImmediatePropagation(); stay(); } return; }
     if (open >= 0) { if (e.key === "Escape") { e.stopImmediatePropagation(); leave(); } return; }
     if (e.key === "ArrowRight" || e.key === "ArrowDown") go(1); if (e.key === "ArrowLeft" || e.key === "ArrowUp") go(-1);
   }, true);
@@ -105,13 +108,25 @@
     document.body.classList.add("in-case"); $(".shut").hidden = false; pos = aim = i; shown = i; rest(i); open = i; fill(i); cs.hidden = false; stage.inert = true;
     sc.getAnimations().forEach(a => a.cancel()); if (st.i === i) stepCase(0);
     document.title = i === FIRST ? TITLE : P[i].nm + " — Oeuvre"; H1.textContent = i === FIRST ? WAS : P[i].nm + ": " + P[i].ln;
-    if (!swap && !calm) {                                                 // the disc draws in and gives way to what is inside it
-      const g = D[i].cloneNode(true), r = D[i].getBoundingClientRect(); g.className = "disc ghost"; g.removeAttribute("data-i"); g.setAttribute("aria-hidden", "true"); g.tabIndex = -1; g.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:60;pointer-events:none;--d:${d}px`; document.body.append(g);
-      g.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.8)" }], { duration: 620, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" }).finished.finally(() => g.remove());
-    }
+    if (!swap) ghost(i);
     await iris(swap ? 0 : d / 2, far(), 1150);
     cs.style.clipPath = "none"; sc.classList.remove("wait"); sc.focus({ preventScroll: true }); busy = "case"; route();                          // what was asked for meanwhile
   }
+  function ghost(i) {                                                     // the disc draws in and gives way to what is inside it
+    if (calm) return; const g = D[i].cloneNode(true), r = D[i].getBoundingClientRect(); g.className = "disc ghost"; g.removeAttribute("data-i"); g.setAttribute("aria-hidden", "true"); g.tabIndex = -1; g.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:60;pointer-events:none;--d:${d}px`; document.body.append(g);
+      g.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.8)" }], { duration: 620, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" }).finished.finally(() => g.remove());
+  }
+  /* to a page of its own, and back from it: the browser may have kept this one as it was left */
+  let going = null;
+  async function depart(i) {
+    if (busy === true) return; busy = true; try { sessionStorage.setItem(KEPT, P[i].id); } catch { }
+    cs.style.setProperty("--g", P[i].ground); sc.innerHTML = ""; cs.hidden = false; stage.inert = true; ghost(i);
+    const way = going = iris(d / 2, far(), 900); await way; if (going === way) location.href = BASE + P[i].id + "/";
+  }
+  async function stay() { const way = going; if (!way) return; going = null; await way; window.stop(); await home(); }   // thought better of it
+  async function home() { try { sessionStorage.removeItem(KEPT); } catch { } await iris(far(), d / 2, 850); cs.hidden = true; stage.inert = false; busy = false; shown = -1; D[mod(Math.round(pos))].focus({ preventScroll: true }); }
+  $$(".bar a").forEach(a => a.addEventListener("click", () => { if (going && !a.closest(".mini li:first-child")) going = null; }, true));
+  addEventListener("pageshow", e => { if (e.persisted && open < 0 && !cs.hidden) { going = null; busy = true; home(); } });
   function leave() { history[came ? "pushState" : "replaceState"](null, "", BASE + location.search); route(); }
   async function shut() {
     if (open < 0 || busy === true) return; const i = open; busy = true; sc.classList.add("wait");
@@ -122,11 +137,11 @@
   const route = () => { const i = asked(); if (i >= 0 && i !== open) { enter(i); } else if (i < 0) shut(); };
   addEventListener("hashchange", route); addEventListener("popstate", route);
   $(".shut").addEventListener("click", leave);
-  $(".mini a").addEventListener("click", e => { e.preventDefault(); if (open >= 0) { history.pushState(null, "", BASE + location.search); route(); } });
+  $(".mini a").addEventListener("click", e => { e.preventDefault(); if (going) stay(); else if (open >= 0) { history.pushState(null, "", BASE + location.search); route(); } });
 
   /* ---------- inside a project ---------- */
   const stepCase = dt => P[st.i].on().step(sc.scrollTop, dt, sc.clientWidth || W, H);      // the room beside the scrollbar, or every drawing is squeezed by its width
 
-  addEventListener("resize", size); size(); requestAnimationFrame(frame);
+  addEventListener("resize", size); size(); try { const k = P.findIndex(p => p.id === sessionStorage.getItem(KEPT)); sessionStorage.removeItem(KEPT); if (k >= 0) { pos = aim = k; D[k].tabIndex = 0; D[k].style.visibility = "visible"; D[k].focus({ preventScroll: true }); } } catch { } requestAnimationFrame(frame);
   if (location.hash && asked() >= 0) history.replaceState(null, "", BASE + P[asked()].id + "/" + location.search); route();
 })();

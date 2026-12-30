@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
-VERSION = "20261230g"  # bump to bust caches of css/js
+VERSION = "20261230h"  # bump to bust caches of css/js
 COVER = {"stillora": "stillora-silver"}   # pictures are kept 30 days by browsers: a changed cover gets a new name
 # the sound toggle: a speaker; off = a small cross, on = three bars as waves (css animates them)
 SOUND_ICON = ('<svg class="spk" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">'
@@ -316,6 +316,31 @@ def work(c, opened=None):
 <div id="case" lang="en" hidden><div id="scroll" tabindex="-1">{body}</div></div>"""
 
 
+def alone(c, k, html_page):
+    """A project that is a page of its own, outside the row (content/pages/<id>.html, assets/work/<id>/): the head with the search data
+    is the same as everywhere, the rest is its own. The row leads to it (show.js) and its Close leads back to the row."""
+    head, found, _ = html_page.partition('<link rel="preconnect" href="https://fonts.googleapis.com">')
+    assert found
+    s, P = c["site"], "" if c["lang"] == "en" else f"/{c['lang']}"
+    own = (CONTENT / "pages" / f"{k}.html").read_text(encoding="utf-8").replace("{{V}}", VERSION)
+    music = '<button class="music" type="button" hidden>Play music</button>'
+    return f"""{head}<script>(f=>{{f();addEventListener("resize",f)}})(()=>document.documentElement.style.setProperty("--h",innerHeight/100+"px"))</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="/assets/work/{k}/page.css?v={VERSION}">
+<noscript><style>.run,.ch,.type{{height:auto!important;margin:0!important}}.pin{{position:static!important;height:auto!important;display:block!important;visibility:visible!important;padding:0 24px!important}}.pin *{{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important}}h1,h2,p{{margin:24px 0!important}}main{{padding-top:90px}}canvas,.lay,.pads,.caps,.end img{{display:none!important}}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">{esc(s['skip'])}</a>
+<header class="bar"><a class="mark" href="{P}/" aria-label="{esc(s['name'])} — {esc(s['home'])}">{esc(s['name'])}</a>{music}<a class="shut" href="{P}/work/">{esc(c['work']['close'])}</a></header>
+<div lang="en">
+{own.strip()}
+</div>
+</body>
+</html>
+"""
+
+
 def project_head(c, k):
     """Search data of a project page. Everything has a default made from the name and the line; "page" in the content file overrides it."""
     s, p = c["site"], c["work"]["projects"][k]
@@ -549,8 +574,10 @@ def build():
             title, desc, img = project_head(c, k)
             url = U + (P if code in own else "") + path
             rel = base + path.lstrip("/") + "index.html"
-            written.append(write(rel, page(c, path=path, page_id="show", section="work", title=title, description=desc, body=work(c, k), own=own, image=img, head=WORK_CSS,
-                                           crumbs=[top("work"), (c["work"]["projects"][k]["name"], url)], extra=[project_ld(c, k, url, desc, img)])))
+            by_itself = (CONTENT / "pages" / f"{k}.html").exists()
+            whole = page(c, path=path, page_id="show", section="work", title=title, description=desc, body="" if by_itself else work(c, k), own=own, image=img, head=WORK_CSS,
+                         crumbs=[top("work"), (c["work"]["projects"][k]["name"], url)], extra=[project_ld(c, k, url, desc, img)])
+            written.append(write(rel, alone(c, k, whole) if by_itself else whole))
             if code in own:
                 listed.append((url, rel))
         svc = [service(c, i["name"], i["what"] + " " + i["get"], here("/services/") + "#" + i["id"]) for i in c["services"]["items"] if not i.get("soon")]

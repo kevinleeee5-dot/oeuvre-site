@@ -143,7 +143,17 @@
       },
       "stillora": {
         "name": "Stillora",
-        "line": "A visual and digital identity for a handpan brand."
+        "line": "A visual and digital identity for a handpan brand.",
+        "page": {
+          "metaTitle": "Stillora — Brand identity and website for a handpan brand | Oeuvre",
+          "metaDescription": "How Oeuvre shaped Stillora, a handpan brand in Auckland: dreamlike scenes, its own typeface, and a website where you play the instrument before you choose it.",
+          "image": "/assets/work/stillora/m/og-stillora.jpg",
+          "imageAlt": "An AI-made scene for Stillora: a woman in an orange dress walks along a black beach at dusk with a handpan on her back",
+          "languages": [
+            "en"
+          ]
+        },
+        "about": "A website where visitors play a drawn handpan before they choose one. Homepage visuals, interaction, front-end and launch."
       }
     }
   },

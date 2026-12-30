@@ -16,7 +16,7 @@ Note: "Oeuvre" is the studio's name (from the French word œuvre, "a body of wor
   - [BeiCare](https://oeuvre.co.nz/work/beicare/): A custom AI-integrated app for a New Zealand skincare brand. AI reads a supplier receipt and fills in the stock entry; a person checks and confirms it. Product design, software development, AI integration, business systems.
   - Folio: A quiet reading app with a daily edition. In private testing.
   - ACE: A music player built around a reel of tape. A private tool, not released.
-  - Stillora: A visual and digital identity for a handpan brand.
+  - [Stillora](https://oeuvre.co.nz/work/stillora/): A visual and digital identity for a handpan brand. A website where visitors play a drawn handpan before they choose one. Homepage visuals, interaction, front-end and launch.
 
 ## About and contact
 
