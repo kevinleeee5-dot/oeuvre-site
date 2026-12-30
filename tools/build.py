@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 VERSION = "20261230g"  # bump to bust caches of css/js
+COVER = {"stillora": "stillora-silver"}   # pictures are kept 30 days by browsers: a changed cover gets a new name
 # the sound toggle: a speaker; off = a small cross, on = three bars as waves (css animates them)
 SOUND_ICON = ('<svg class="spk" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">'
               '<path d="M3.5 7.6h2.8L10 4.4v11.2l-3.7-3.2H3.5z" fill="currentColor"/>'
@@ -297,7 +298,7 @@ def work(c, opened=None):
         p = W["projects"][k]
         first = i == 0 and not opened
         tag, attr = ("a", f' class="disc opens" href="{local(c, "/work/")}{k}/"') if p.get("page") is not None else ("button", ' class="disc" type="button"')
-        out.append(f"""<{tag}{attr} data-id="{k}" draggable="false"><img class="obj" src="/assets/work/m/disc-{k}-960.webp" srcset="{srcset(f'/assets/work/m/disc-{k}.webp')}" sizes="(max-width: 760px) min(80vw, 50vh), min(74vh, 60vw)" alt="" fetchpriority="{'high' if first else 'low'}" draggable="false"><span class="txt"><b>{esc(p['name'])}</b> <span>{esc(p['line'])}</span></span></{tag}>""")
+        out.append(f"""<{tag}{attr} data-id="{k}" draggable="false"><img class="obj" src="/assets/work/m/disc-{COVER.get(k, k)}-960.webp" srcset="{srcset(f'/assets/work/m/disc-{COVER.get(k, k)}.webp')}" sizes="(max-width: 760px) min(80vw, 50vh), min(74vh, 60vw)" alt="" fetchpriority="{'high' if first else 'low'}" draggable="false"><span class="txt"><b>{esc(p['name'])}</b> <span>{esc(p['line'])}</span></span></{tag}>""")
     one = W["projects"][W["order"][0]]
     body = ""
     if opened:
