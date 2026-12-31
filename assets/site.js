@@ -944,6 +944,13 @@
     if (window.__oeuvreSound && window.__oeuvreSound.key) window.__oeuvreSound.key(String(e.data.kind || "key"), !!e.data.up);
   });
 
+  /* ================= words that can be pressed ================= */
+  // a line is drawn under the word from where the hand comes in, and taken back to where it goes out
+  const NOT_WORDS = ".skip,.disc,.word-hit,.snd-btn,.lang-menu a,.word", wordOf = el => { const a = el && el.closest && el.closest("a,button,summary"); return a && !a.matches(NOT_WORDS) && !a.querySelector("img,video,canvas") && a.textContent.trim() ? a : null; };
+  const lineFrom = (a, x) => { for (const e of a.matches(".mini a") ? [a] : a.querySelectorAll("span:first-child")) { const r = e.getBoundingClientRect(); if (r.width) e.style.setProperty("--from", Math.max(0, Math.min(100, (x - r.left) / r.width * 100)).toFixed(1) + "%"); } };
+  document.addEventListener("pointerover", e => { const a = e.pointerType !== "touch" && wordOf(e.target); if (a && !a.contains(e.relatedTarget)) lineFrom(a, e.clientX); });
+  document.addEventListener("pointerout", e => { const a = e.pointerType !== "touch" && wordOf(e.target); if (a && !a.contains(e.relatedTarget)) lineFrom(a, e.clientX); });
+
   /* ================= the O cursor ================= */
   // a thin white ring replaces the pointer on mouse devices (touch is unchanged). Over the figure's iframe the page gets no
   // pointer events, so the figure posts {type:'oeuvre-cursor', x, y, inside, hover, down} and the ring follows from there
@@ -962,7 +969,7 @@
       d.classList.add("on"); dot.classList.add("on"); kick();
     };
     const hit = el => el && el.closest && el.closest("a,button,summary,#wordHit,[role=button]");
-    const setHover = el => { hoverEl = hit(el) || null; d.classList.toggle("big", !!hoverEl); dot.classList.toggle("big", !!hoverEl); };
+    const setHover = el => { hoverEl = hit(el) || null; d.classList.toggle("big", !!hoverEl); dot.classList.toggle("big", !!hoverEl); const w = !!wordOf(el); d.classList.toggle("in", w); dot.classList.toggle("in", w); };
     const ripple = (x, y) => {
       const r = document.createElement("div"); r.className = "cursor-ripple"; r.setAttribute("aria-hidden", "true");
       r.style.left = x + "px"; r.style.top = y + "px"; body.appendChild(r);
@@ -971,7 +978,7 @@
     addEventListener("pointermove", e => { aim(e.clientX, e.clientY); setHover(e.target); if (window.__oeuvreSound) window.__oeuvreSound.move(e.clientX, e.clientY); }, { passive: true });
     document.addEventListener("pointerleave", () => { d.classList.remove("on"); dot.classList.remove("on"); });
     document.addEventListener("pointerover", e => setHover(e.target));
-    addEventListener("pointerdown", e => { d.classList.add("down"); ripple(e.clientX, e.clientY); kick(); if (window.__oeuvreSound) window.__oeuvreSound.click(e.clientX, e.clientY); });
+    addEventListener("pointerdown", e => { d.classList.add("down"); if (!wordOf(e.target)) ripple(e.clientX, e.clientY); kick(); if (window.__oeuvreSound) window.__oeuvreSound.click(e.clientX, e.clientY); });
     addEventListener("pointerup", () => { d.classList.remove("down"); kick(); });
     addEventListener("message", e => {
       const fr = $("#being"); let ok = false; try { ok = !!fr && e.source === fr.contentWindow; } catch (_) { }
@@ -980,7 +987,7 @@
       if (m.inside === false) { d.classList.remove("on"); dot.classList.remove("on"); return; }
       if (Number.isFinite(m.x) && Number.isFinite(m.y)) { aim(m.x, m.y); if (window.__oeuvreSound) window.__oeuvreSound.move(m.x, m.y); }
       if (m.down && !d.classList.contains("down")) { ripple(m.x, m.y); if (window.__oeuvreSound) window.__oeuvreSound.click(m.x, m.y); }
-      hoverEl = null; d.classList.toggle("big", !!m.hover); dot.classList.toggle("big", !!m.hover); d.classList.toggle("down", !!m.down);
+      hoverEl = null; d.classList.remove("in"); dot.classList.remove("in"); d.classList.toggle("big", !!m.hover); dot.classList.toggle("big", !!m.hover); d.classList.toggle("down", !!m.down);
     });
     let sx = 1, sy = 1, ang = 0;
     function step(t) {
