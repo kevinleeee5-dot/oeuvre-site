@@ -372,6 +372,7 @@ void main() {
   tides: { back: [0, 0, 0], tint: [44 / 255, 93 / 255, 114 / 255, 1], soft: 6, rep: 2.39, red: .99, blue: -.64, dist: .44, cont: .79, angle: 0, shape: 1, scale: 3.24, speed: .5, slide: .5, colour: 0, many: 1, top: 1 },
   both: { back: [0, 0, 0], tint: [44 / 255, 93 / 255, 114 / 255, 1], soft: 6, rep: 2.39, red: .99, blue: -.64, dist: .44, cont: .79, angle: 0, shape: 1, scale: 3.24, speed: .5, slide: .5, colour: 0, both: 1, top: 1 },
   heat: { back: [0, 0, 0], tint: [44 / 255, 93 / 255, 114 / 255, 1], soft: 6, rep: 2.39, red: .99, blue: -.64, dist: .44, cont: .79, angle: 0, shape: 1, scale: 3.24, speed: .5, slide: .5, colour: 0, both: .5, top: 1 },
+  turns: { back: [0, 0, 0], tint: [44 / 255, 93 / 255, 114 / 255, 1], soft: 6, rep: 2.39, red: .99, blue: -.64, dist: .44, cont: .79, angle: 0, shape: 1, scale: 3.24, speed: .5, slide: .5, colour: 0, both: .5, turns: 1, top: 1 },
   silver: { back: [.667, .667, .675], tint: [1, 1, 1, 1], soft: .05, rep: 1.5, red: .3, blue: .3, dist: .1, cont: .4, angle: 90, colour: 0, top: .92 },
   noir: { back: [0, 0, 0], tint: [.38, .38, .38, 1], soft: 1, rep: .75, red: 0, blue: 0, dist: 0, cont: 0, angle: 90, colour: 0, top: .84 },
   paper: { back: [0, 0, 0], tint: [.38, .38, .38, 1], soft: .45, rep: .75, red: 0, blue: 0, dist: 0, cont: 0, angle: 90, colour: 0, top: .84 },
