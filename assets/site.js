@@ -945,11 +945,7 @@
   });
 
   /* ================= words that can be pressed ================= */
-  // a line is drawn under the word from where the hand comes in, and taken back to where it goes out
   const NOT_WORDS = ".skip,.disc,.word-hit,.snd-btn,.lang-menu a,.word", wordOf = el => { const a = el && el.closest && el.closest("a,button,summary"); return a && !a.matches(NOT_WORDS) && !a.querySelector("img,video,canvas") && a.textContent.trim() ? a : null; };
-  const lineFrom = (a, x) => { for (const e of a.matches(".mini a") ? [a] : a.querySelectorAll("span:first-child")) { const r = e.getBoundingClientRect(); if (r.width) e.style.setProperty("--from", Math.max(0, Math.min(100, (x - r.left) / r.width * 100)).toFixed(1) + "%"); } };
-  document.addEventListener("pointerover", e => { const a = e.pointerType !== "touch" && wordOf(e.target); if (a && !a.contains(e.relatedTarget)) lineFrom(a, e.clientX); });
-  document.addEventListener("pointerout", e => { const a = e.pointerType !== "touch" && wordOf(e.target); if (a && !a.contains(e.relatedTarget)) lineFrom(a, e.clientX); });
 
   /* ================= the O cursor ================= */
   // a thin white ring replaces the pointer on mouse devices (touch is unchanged). Over the figure's iframe the page gets no
