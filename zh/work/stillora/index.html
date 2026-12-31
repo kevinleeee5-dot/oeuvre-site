@@ -37,7 +37,7 @@
 <script>(f=>{f();addEventListener("resize",f)})(()=>document.documentElement.style.setProperty("--h",innerHeight/100+"px"))</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/work/stillora/page.css?v=20261231x9">
+<link rel="stylesheet" href="/assets/work/stillora/page.css?v=20261231y7">
 <noscript><style>.run,.ch,.type{height:auto!important;margin:0!important}.pin{position:static!important;height:auto!important;display:block!important;visibility:visible!important;padding:0 24px!important}.pin *{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important}h1,h2,p{margin:24px 0!important}main{padding-top:90px}canvas,.lay,.pads,.caps,.end img{display:none!important}</style></noscript>
 </head>
 <body>
@@ -57,10 +57,10 @@
 /* the chapters below the dream, one after the other; a file that does not arrive is asked for again */
 /* a letter form that was lost on the way is asked for once more */
 addEventListener("load", () => { for (const f of [...document.fonts]) f.load().catch(async () => { const u = { "Stillora": "so-type", "Stillora Small": "so-type-small", "Hanken": "so-read" }[f.family.replace(/["']/g, "")]; for (let k = 1; u && k < 4; k++) { await new Promise(r => setTimeout(r, 300 * k)); const n = new FontFace(f.family, `url(/assets/work/stillora/m/${u}.woff2?${k})`); try { await n.load(); document.fonts.add(n); dispatchEvent(new Event("resize")); return; } catch { } } }); });
-(async () => { const add = (n, k) => new Promise(done => { const e = document.createElement("script"); e.src = `/assets/work/stillora/${n}.js?v=20261231x9${k ? "-" + k : ""}`; e.onload = () => done(true); e.onerror = () => done(false); document.head.append(e); });
+(async () => { const add = (n, k) => new Promise(done => { const e = document.createElement("script"); e.src = `/assets/work/stillora/${n}.js?v=20261231y7${k ? "-" + k : ""}`; e.onload = () => done(true); e.onerror = () => done(false); document.head.append(e); });
   if (document.readyState === "loading") await new Promise(r => addEventListener("DOMContentLoaded", r, { once: true }));
   for (const n of ["sound", "pan", "melt", "type", "fly", "shop", "rest", "music", "step"]) for (let k = 0; k < 4 && !await add(n, k); k++) await new Promise(r => setTimeout(r, 300 * (k + 1))); })();
-</script><script src="/assets/work/stillora/dream.js?v=20261231x9"></script><script>typeof DREAM === "undefined" && document.write('<script src="/assets/work/stillora/dream.js?v=20261231x9-1"><\/script>')</script><script>
+</script><script src="/assets/work/stillora/dream.js?v=20261231y7"></script><script>typeof DREAM === "undefined" && document.write('<script src="/assets/work/stillora/dream.js?v=20261231y7-1"><\/script>')</script><script>
 (() => { const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, A = DREAM(document.querySelector("canvas")), say = [...document.querySelectorAll(".say>:not(h1):not(.v)")], run = document.querySelector(".run"), pin = document.querySelector(".pin"), cl = v => Math.min(1, Math.max(0, v)), so = t => t * t * (3 - 2 * t); let p = null, v = 0, last = 0, clock = 4, t0 = 0, w0 = 0, k0 = 0;
   if (!A) { document.documentElement.classList.add("flat"); run.style.height = "100dvh"; pin.style.background = "#000 url(/assets/work/stillora/m/so-dream-3.webp) 62% 50%/cover"; document.querySelectorAll(".say>:not(.v)").forEach(e => e.style.opacity = 1); return; }
   /* The legs do not obey. The way through is drawn anew for every visit: here you walk, here you cannot get away however much you scroll, here one touch carries you through several dreams.

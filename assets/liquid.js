@@ -17,7 +17,8 @@ uniform float u_contour;
 uniform float u_angle;
 
 uniform float u_shape, u_scale, slide, many, both, press;
-uniform sampler2D u_image; uniform float warm, lamp, colour, top; uniform vec3 hand, tone[5]; /* hand: where it is, and how strongly it presses */
+uniform sampler2D u_image, field, slope; uniform float pull, inner, lit; vec4 FC; /* where we look: the place itself, or, while the light is drawn into the words and forms, a place further out */
+uniform float warm, lamp, colour, top; uniform vec3 hand, tone[5]; /* hand: where it is, and how strongly it presses */
 #define u_isImage false
 #define v_responsiveBoxGivenSize u_resolution
 #define v_responsiveUV at
@@ -191,11 +192,18 @@ float heat(vec2 imgUV, float time) {
   return clamp(pow(max(inner, 0.), 1.2) + outer, 0., 1.); }
 const vec3 HOT[8] = vec3[8](vec3(17, 32, 105) / 255., vec3(31, 60, 163) / 255., vec3(50, 101, 231) / 255., vec3(107, 216, 255) / 255., vec3(255, 231, 122) / 255., vec3(255, 154, 31) / 255., vec3(255, 77, 0) / 255., vec3(153, 51, 204) / 255.);
 vec3 glow(float h) { float m = h * 8.; vec3 c = HOT[0]; for (int i = 1; i < 8; i++) c = mix(c, HOT[i], clamp(m - float(i), 0., 1.)); return c * clamp(m, 0., 1.); }
+/* the two pictures of where words and forms are. field: x for all of them, soft; y for words, small ones more; z for a full round. slope: which way they lie. Read with a cubic, so that no grid is seen */
+vec4 soft4(sampler2D t, vec2 uv) { vec2 n = vec2(64, 40), p = vec2(uv.x, 1. - uv.y) * n - .5, i = floor(p), f = p - i, g = 1. - f, a = g * g * g / 6., b = (4. - 6. * f * f + 3. * f * f * f) / 6., d = f * f * f / 6., c = 1. - a - b - d, s0 = a + b, s1 = c + d, o0 = (i - .5 + b / s0) / n, o1 = (i + 1.5 + d / s1) / n;
+  return (texture(t, vec2(o0.x, o0.y)) * s0.x + texture(t, vec2(o1.x, o0.y)) * s1.x) * s0.y + (texture(t, vec2(o0.x, o1.y)) * s0.x + texture(t, vec2(o1.x, o1.y)) * s1.x) * s1.y; }
 void main() {
-  vec2 at = gl_FragCoord.xy / u_resolution - .5, ratio2 = vec2(u_resolution.x / u_resolution.y, 1.), away = (at - hand.xy) * ratio2;
+  FC = gl_FragCoord; vec4 fd = vec4(0); float go = clamp(pull, 0., 1.);
+  if (pull > 0.) { if (inner < .5 && go > .995) { fragColor = vec4(0, 0, 0, 1); return; }
+    vec2 uv = gl_FragCoord.xy / u_resolution, g = soft4(slope, uv).xy; fd = soft4(field, uv); g /= .45 + length(g);
+    float an = .55 * sin(u_time * .6 + uv.x * 3.); g = mat2(cos(an), sin(an), -sin(an), cos(an)) * g; FC.xy -= g * pull * .36 * min(u_resolution.x, u_resolution.y); FC.xy = (FC.xy - .5 * u_resolution) * (1. + .35 * pull) + .5 * u_resolution; /* it is drawn together as well */ }
+  vec2 at = FC.xy / u_resolution - .5, ratio2 = vec2(u_resolution.x / u_resolution.y, 1.), away = (at - hand.xy) * ratio2;
   at -= away / ratio2 * exp(-dot(away, away) * 9.) * .55 * hand.z; /* the metal gives way under the hand */
 
-  if (u_shape > .5) at = (gl_FragCoord.xy / u_resolution - .5) * u_resolution / min(u_resolution.x, u_resolution.y) / u_scale; /* the round form, so near that its rim is never seen */
+  if (u_shape > .5) at = (FC.xy / u_resolution - .5) * u_resolution / min(u_resolution.x, u_resolution.y) / u_scale; /* the round form, so near that its rim is never seen */
 
   const float firstFrameOffset = 2.8;
   float t = .3 * (u_time + firstFrameOffset);
@@ -261,7 +269,7 @@ void main() {
   float opacity = 0.;
   if (u_contour <= 0.) edge = 0.; /* no frame round the window */
   if (u_shape > .5) { opacity = 1. - smoothstep(.9 - 2. * fwidth(edge), .9, edge); edge = 1.2 * edge; }
-  else opacity = 1. - smoothstep(u_contour > 0. ? -.09 : -.24, 0., gl_FragCoord.x / u_resolution.x - 1.) * (1. - colour);
+  else opacity = 1. - smoothstep(u_contour > 0. ? -.09 : -.24, 0., FC.x / u_resolution.x - 1.) * (1. - colour);
 
   float diagBLtoTR = rotatedUV.x - rotatedUV.y;
   float diagTLtoBR = rotatedUV.x + rotatedUV.y;
@@ -346,25 +354,30 @@ void main() {
   opacity = opacity + u_colorBack.a * (1. - opacity);
 
   
-  color += 1. / 256. * (fract(sin(dot(.014 * gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453123) - .5);
+  color += 1. / 256. * (fract(sin(dot(.014 * FC.xy, vec2(12.9898, 78.233))) * 43758.5453123) - .5);
 
   if (u_contour <= 0.) color = mix(color, vec3(dot(color, vec3(.3, .55, .15))), .85); /* plain silver, no violet in the dark */
   if (colour > 0.) { /* the ground of flowing colour, seen in metal: light where the metal is light, deep where it is dark */
     float g = dot(color, vec3(.3, .55, .15)); vec2 q = at * ratio2;
     float u = lamp * 4. + sin(q.x * 1.5 + 1.1 * sin(q.y * 1.7 + t * .8) - t) * .62 + sin(q.y * 2.1 - .9 * sin(q.x * 1.3 - t * .6)) * .48;
-    vec3 c = paint(mix(1., .34, g), u); c.x *= mix(.72, 1., smoothstep(0., .75, g)); c = mix(c, paint(.62, lamp * 4.), smoothstep(-.12, 0., gl_FragCoord.x / u_resolution.x - 1.));
-    color = ofLab(c) + (color - g) * .4 * smoothstep(0., -.12, gl_FragCoord.x / u_resolution.x - 1.); }
+    vec3 c = paint(mix(1., .34, g), u); c.x *= mix(.72, 1., smoothstep(0., .75, g)); c = mix(c, paint(.62, lamp * 4.), smoothstep(-.12, 0., FC.x / u_resolution.x - 1.));
+    color = ofLab(c) + (color - g) * .4 * smoothstep(0., -.12, FC.x / u_resolution.x - 1.); }
   if (many > 0.) { /* where the hand is says which colour, and a slow swell of its own carries it on in one place and back in another */
-    vec2 q = (gl_FragCoord.xy / u_resolution - .5) * u_resolution / min(u_resolution.x, u_resolution.y); float p = lamp * 2., g = floor(p) + smoothstep(.22, .72, fract(p)) + .3 * sin(q.x * 1.5 + 1.1 * sin(q.y * 1.7 + t * .5) - t * .7) + .12 * sin(q.y * 2.3 - t * .4);
+    vec2 q = (FC.xy / u_resolution - .5) * u_resolution / min(u_resolution.x, u_resolution.y); float p = lamp * 2., g = floor(p) + smoothstep(.22, .72, fract(p)) + .3 * sin(q.x * 1.5 + 1.1 * sin(q.y * 1.7 + t * .5) - t * .7) + .12 * sin(q.y * 2.3 - t * .4);
     float a = smoothstep(.36, .64, g), b = smoothstep(1.15, 1.85, g); vec3 c = toLab(color), d = mix(mix(c, turned(c, 1.08, -.26, 1.3), a), turned(c, .16, .3, 1.45), b); d *= smoothstep(.0, .2, abs(g - .5)); /* blue and orange never touch, half of each is grey: the one sinks into the black before the other rises. Orange and pink run into each other */ color = ofLab(d); }
   if (both > 0.) { /* one stuff in two states: liquid, and where the hand is, hot. The light of the liquid carries the heat, and the hand warms what it passes */
-    vec2 q = (gl_FragCoord.xy / u_resolution - .5) * u_resolution / min(u_resolution.x, u_resolution.y), k = hand.xy * u_resolution / min(u_resolution.x, u_resolution.y); vec3 c = toLab(color); float m = smoothstep(.0, .72, c.x);
+    vec2 q = (FC.xy / u_resolution - .5) * u_resolution / min(u_resolution.x, u_resolution.y), k = hand.xy * u_resolution / min(u_resolution.x, u_resolution.y); vec3 c = toLab(color); float m = smoothstep(.0, .72, c.x);
     vec2 iuv = vec2(q.x, -q.y) / 4. * .5714285714 + .5; iuv += both < 1. ? vec2(0) : .022 * vec2(m - .4, .4 - m);
     float h = heat(iuv, u_time * .88); if (both < 1.) color = glow(h); else {
       float far = length((q - k) * vec2(.85, 1.)) + .13 * sin(q.x * 2.1 + 1.3 * sin(q.y * 2.3 + t * .8) - t), w = smoothstep(.86, .08, far) * smoothstep(0., .55, press);
       float hot = h * mix(.14, .8, m) + m * (.3 + .6 * press * exp(-max(far, 0.) * max(far, 0.) * 4.)); hot = min(hot, .6) + .34 * (1. - exp(-max(hot - .6, 0.) / .34)); /* the hottest comes slowly, so that it stays a core and never a flat patch */
       hot = mix(m * .4, hot, w); /* it cools through its own colours, back to blue */ color = ofLab(mix(c, toLab(glow(hot)), smoothstep(0., .5, w))); } }
   color = pow(max(color * top, 0.), vec3(mix(3.4, 1., warm))) * smoothstep(0., .35, warm); /* it goes out from the dark side, the lights last */
+  if (pull > 0.) { float sway = .09 * sin(FC.x / u_resolution.x * 5. + u_time * .9) * sin(FC.y / u_resolution.y * 4. - u_time * .7) * go;
+    if (inner < .5) { /* the ground: what is far from words and forms goes first, what is close is drawn together, glows once more and is gone */
+      float k = 1. - smoothstep(fd.x * .6 + sway, fd.x * .6 + sway + .42, go * 1.75); color = pow(max(color, 0.), vec3(mix(2.6, 1., k))) * k * (1. + 1.4 * go * (1. - go) * fd.x); }
+    else { /* the same light within them. Where it is dark, forms fall back to a dim grey and words stay nearly white, so that they can always be read; with no light about, all is white */
+      float l = max(color.r, max(color.g, color.b)), m = smoothstep(.46, .97, go + sway * .6) /* only once the ground has let go of the form: the inverse colour and the colour itself, one over the other, would turn to mud */; vec3 base = mix(mix(vec3(.64, .68, .78), mix(vec3(.03, .045, .16), vec3(.09, .2, .62), pow(.5 + .5 * sin(FC.x / u_resolution.y * 3.1 - u_time * .8 + 1.4 * sin(FC.y / u_resolution.y * 3.6 + u_time * .55)), 1.6)), smoothstep(.1, .5, fd.z)), vec3(.84, .86, .92), smoothstep(.0, .9, fd.y)); base = mix(base, vec3(1), (1. - lit) * (1. - smoothstep(.1, .5, fd.z))); vec3 c = color * 1.15 + base * (1. - clamp(l, 0., 1.)); c = mix(c, vec3(1), .3 * fd.y * fd.y * lit); color = pow(clamp(c, .004, 1.), vec3(m)); /* from white through its own colour, never through grey */ } }
   fragColor = vec4(color, 1.);
 }
 `, sets: {
@@ -373,6 +386,7 @@ void main() {
   both: { back: [0, 0, 0], tint: [44 / 255, 93 / 255, 114 / 255, 1], soft: 6, rep: 2.39, red: .99, blue: -.64, dist: .44, cont: .79, angle: 0, shape: 1, scale: 3.24, speed: .5, slide: .5, colour: 0, both: 1, top: 1 },
   heat: { back: [0, 0, 0], tint: [44 / 255, 93 / 255, 114 / 255, 1], soft: 6, rep: 2.39, red: .99, blue: -.64, dist: .44, cont: .79, angle: 0, shape: 1, scale: 3.24, speed: .5, slide: .5, colour: 0, both: .5, top: 1 },
   turns: { back: [0, 0, 0], tint: [44 / 255, 93 / 255, 114 / 255, 1], soft: 6, rep: 2.39, red: .99, blue: -.64, dist: .44, cont: .79, angle: 0, shape: 1, scale: 3.24, speed: .5, slide: .5, colour: 0, both: .5, turns: 1, top: 1 },
+  drawn: { back: [0, 0, 0], tint: [44 / 255, 93 / 255, 114 / 255, 1], soft: 6, rep: 2.39, red: .99, blue: -.64, dist: .44, cont: .79, angle: 0, shape: 1, scale: 3.24, speed: .5, slide: .5, colour: 0, both: .5, turns: 1, pull: 1, top: 1 },
   silver: { back: [.667, .667, .675], tint: [1, 1, 1, 1], soft: .05, rep: 1.5, red: .3, blue: .3, dist: .1, cont: .4, angle: 90, colour: 0, top: .92 },
   noir: { back: [0, 0, 0], tint: [.38, .38, .38, 1], soft: 1, rep: .75, red: 0, blue: 0, dist: 0, cont: 0, angle: 90, colour: 0, top: .84 },
   paper: { back: [0, 0, 0], tint: [.38, .38, .38, 1], soft: .45, rep: .75, red: 0, blue: 0, dist: 0, cont: 0, angle: 90, colour: 0, top: .84 },
