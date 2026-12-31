@@ -1,4 +1,4 @@
-/* Liquid metal: the fragment shader of Paper Shaders (https://github.com/paper-design/shaders), Copyright Paper Design, Apache License 2.0. Changed for this page: only the form that fills the canvas and the round one are kept, the hand presses and slides it, it can take on the colours of the page, and it goes out when the hand is still. */
+/* Liquid metal, and the heat that runs through it: the fragment shaders "liquid metal" and "heatmap" of Paper Shaders (https://github.com/paper-design/shaders), Copyright Paper Design, Apache License 2.0. Changed for this page: only the form that fills the canvas and the round one are kept, the hand presses and slides it, it can take on the colours of the page, and it goes out when the hand is still. */
 window.LIQUID = { src: `#version 300 es
 precision highp float;
 
@@ -16,7 +16,8 @@ uniform float u_distortion;
 uniform float u_contour;
 uniform float u_angle;
 
-uniform float u_shape, u_scale, slide, many, warm, lamp, colour, top; uniform vec3 hand, tone[5]; /* hand: where it is, and how strongly it presses */
+uniform float u_shape, u_scale, slide, many, both, press;
+uniform sampler2D u_image; uniform float warm, lamp, colour, top; uniform vec3 hand, tone[5]; /* hand: where it is, and how strongly it presses */
 #define u_isImage false
 #define v_responsiveBoxGivenSize u_resolution
 #define v_responsiveUV at
@@ -88,6 +89,108 @@ vec3 paint(float v, float u){ u = clamp(u, 0., 3.999); int n = int(u); vec3 t = 
 vec3 toLab(vec3 c){ c = clamp(c, 0., 1.); c = mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); vec3 q = pow(vec3(dot(c, vec3(.4122214708, .5363325363, .0514459929)), dot(c, vec3(.2119034982, .6806995451, .1073969566)), dot(c, vec3(.0883024619, .2817188376, .6299787005))), vec3(1. / 3.)); return vec3(dot(q, vec3(.2104542553, .793617785, -.0040720468)), dot(q, vec3(1.9779984951, -2.428592205, .4505937099)), dot(q, vec3(.0259040371, .7827717662, -.808675766))); }
 /* the same light in another colour: its body goes to the angle "to", and what lies beside it in the blue (the rim) goes "k" times as far to the side */
 vec3 turned(vec3 c, float to, float k, float strong){ float d = mod(atan(c.z, c.y) - 3.58 + PI, TWO_PI) - PI, h = to + k * d; return vec3(c.x, length(c.yz) * strong * (1. - .5 * smoothstep(.2, 1., abs(d))) * vec2(cos(h), sin(h))); }
+float circle(vec2 uv, vec2 c, vec2 r) {
+  return 1. - smoothstep(r[0], r[1], length(uv - c));
+}
+
+float lst(float edge0, float edge1, float x) {
+  return clamp((x - edge0) / (edge1 - edge0), 0.0, 1.0);
+}
+
+float sst(float edge0, float edge1, float x) {
+  return smoothstep(edge0, edge1, x);
+}
+
+float shadowShape(vec2 uv, float t, float contour) {
+  vec2 scaledUV = uv;
+
+  // base shape tranjectory
+  float posY = mix(-1., 2., t);
+
+  // scaleX when it's moving down
+  scaledUV.y -= .5;
+  float mainCircleScale = sst(0., .8, posY) * lst(1.4, .9, posY);
+  scaledUV *= vec2(1., 1. + 1.5 * mainCircleScale);
+  scaledUV.y += .5;
+
+  // base shape
+  float innerR = .4;
+  float outerR = 1. - .3 * (sst(.1, .2, t) * (1. - sst(.2, .5, t)));
+  float s = circle(scaledUV, vec2(.5, posY - .2), vec2(innerR, outerR));
+  float shapeSizing = sst(.2, .3, t) * sst(.6, .3, t);
+  s = pow(s, 1.4);
+  s *= 1.2;
+
+  // flat gradient to take over the shadow shape
+  float topFlattener = 0.;
+  {
+    float pos = posY - uv.y;
+    float edge = 1.2;
+    topFlattener = lst(-.4, 0., pos) * (1. - sst(.0, edge, pos));
+    topFlattener = pow(topFlattener, 3.);
+    float topFlattenerMixer = (1. - sst(.0, .3, pos));
+    s = mix(topFlattener, s, topFlattenerMixer);
+  }
+
+  // apple right circle
+  {
+    float visibility = sst(.6, .7, t) * (1. - sst(.8, .9, t));
+    float angle = -2. -t * TWO_PI;
+    float rightCircle = circle(uv, vec2(.95 - .2 * cos(angle), .4 - .1 * sin(angle)), vec2(.15, .3));
+    rightCircle *= visibility;
+    s = mix(s, 0., rightCircle);
+  }
+
+  // apple top circle
+  {
+    float topCircle = circle(uv, vec2(.5, .19), vec2(.05, .25));
+    topCircle += 2. * contour * circle(uv, vec2(.5, .19), vec2(.2, .5));
+    float visibility = .55 * sst(.2, .3, t) * (1. - sst(.3, .45, t));
+    topCircle *= visibility;
+    s = mix(s, 0., topCircle);
+  }
+
+  float leafMask = circle(uv, vec2(.53, .13), vec2(.08, .19));
+  leafMask = mix(leafMask, 0., 1. - sst(.4, .54, uv.x));
+  leafMask = mix(0., leafMask, sst(.0, .2, uv.y));
+  leafMask *= (sst(.5, 1.1, posY) * sst(1.5, 1.3, posY));
+  s += leafMask;
+
+  // apple bottom circle
+  {
+    float visibility = sst(.0, .4, t) * (1. - sst(.6, .8, t));
+    s = mix(s, 0., visibility * circle(uv, vec2(.52, .92), vec2(.09, .25)));
+  }
+
+  // random balls that are invisible if apple logo is selected
+  {
+    float pos = sst(.0, .6, t) * (1. - sst(.6, 1., t));
+    s = mix(s, .5, circle(uv, vec2(.0, 1.2 - .5 * pos), vec2(.1, .3)));
+    s = mix(s, .0, circle(uv, vec2(1., .5 + .5 * pos), vec2(.1, .3)));
+
+    s = mix(s, 1., circle(uv, vec2(.95, .2 + .2 * sst(.3, .4, t) * sst(.7, .5, t)), vec2(.07, .22)));
+    s = mix(s, 1., circle(uv, vec2(.95, .2 + .2 * sst(.3, .4, t) * (1. - sst(.5, .7, t))), vec2(.07, .22)));
+    s /= max(1e-4, sst(1., .85, uv.y));
+  }
+
+  s = min(1., s);
+  return s;
+}
+
+/* the heat at a place, 0..1: the "heatmap" with angle 294, no noise, both glows and the outline at a half */
+float heat(vec2 imgUV, float time) {
+  vec3 img = texture(u_image, (imgUV - .5) / .56 + .5).rgb;
+  float t = .1 * time - .3, tCopy = mod(t + 1. / 3., 1.), tCopy2 = mod(t + 2. / 3., 1.); t = mod(t, 1.);
+  vec2 animationUV = imgUV - .5; float angle = -294. * PI / 180., cosA = cos(angle), sinA = sin(angle);
+  animationUV = vec2(animationUV.x * cosA - animationUV.y * sinA, animationUV.x * sinA + animationUV.y * cosA) + .5;
+  float shape = img[0], outerBlur = 1. - mix(1., img[1], shape), innerBlur = mix(img[1], 0., shape), contour = mix(img[2], 0., shape);
+  float inner = .8 + .8 * innerBlur;
+  inner = mix(inner, 0., shadowShape(animationUV, t, innerBlur)); inner = mix(inner, 0., shadowShape(animationUV, tCopy, innerBlur)); inner = mix(inner, 0., shadowShape(animationUV, tCopy2, innerBlur));
+  inner = min(1., inner + contour) * (1. - shape);
+  t = mod(t * 3. - .1, 1.); float y = mod(animationUV.y - t, 1.), outer = .9 * pow(outerBlur, .8) * (.5 + sst(.3, .65, y) * (1. - sst(.65, 1., y))) * 1.25;
+  return clamp(pow(max(inner, 0.), 1.2) + outer, 0., 1.); }
+const vec3 HOT[8] = vec3[8](vec3(17, 32, 105) / 255., vec3(31, 60, 163) / 255., vec3(50, 101, 231) / 255., vec3(107, 216, 255) / 255., vec3(255, 231, 122) / 255., vec3(255, 154, 31) / 255., vec3(255, 77, 0) / 255., vec3(153, 51, 204) / 255.);
+vec3 glow(float h) { float m = h * 8.; vec3 c = HOT[0]; for (int i = 1; i < 8; i++) c = mix(c, HOT[i], clamp(m - float(i), 0., 1.)); return c * clamp(m, 0., 1.); }
 void main() {
   vec2 at = gl_FragCoord.xy / u_resolution - .5, ratio2 = vec2(u_resolution.x / u_resolution.y, 1.), away = (at - hand.xy) * ratio2;
   at -= away / ratio2 * exp(-dot(away, away) * 9.) * .55 * hand.z; /* the metal gives way under the hand */
@@ -254,13 +357,27 @@ void main() {
   if (many > 0.) { /* where the hand is says which colour, and a slow swell of its own carries it on in one place and back in another */
     vec2 q = (gl_FragCoord.xy / u_resolution - .5) * u_resolution / min(u_resolution.x, u_resolution.y); float p = lamp * 2., g = floor(p) + smoothstep(.22, .72, fract(p)) + .3 * sin(q.x * 1.5 + 1.1 * sin(q.y * 1.7 + t * .5) - t * .7) + .12 * sin(q.y * 2.3 - t * .4);
     float a = smoothstep(.36, .64, g), b = smoothstep(1.15, 1.85, g); vec3 c = toLab(color), d = mix(mix(c, turned(c, 1.08, -.26, 1.3), a), turned(c, .16, .3, 1.45), b); d *= smoothstep(.0, .2, abs(g - .5)); /* blue and orange never touch, half of each is grey: the one sinks into the black before the other rises. Orange and pink run into each other */ color = ofLab(d); }
+  if (both > 0.) { /* one stuff in two states: liquid, and where the hand is, hot. The light of the liquid carries the heat, and the hand warms what it passes */
+    vec2 q = (gl_FragCoord.xy / u_resolution - .5) * u_resolution / min(u_resolution.x, u_resolution.y), k = hand.xy * u_resolution / min(u_resolution.x, u_resolution.y); vec3 c = toLab(color); float m = smoothstep(.0, .72, c.x);
+    vec2 iuv = vec2(q.x, -q.y) / 4. * .5714285714 + .5; iuv += both < 1. ? vec2(0) : .022 * vec2(m - .4, .4 - m);
+    float h = heat(iuv, u_time * .88); if (both < 1.) color = glow(h); else {
+      float far = length((q - k) * vec2(.85, 1.)) + .13 * sin(q.x * 2.1 + 1.3 * sin(q.y * 2.3 + t * .8) - t), w = smoothstep(.86, .08, far) * smoothstep(0., .55, press);
+      float hot = h * mix(.14, .8, m) + m * (.3 + .6 * press * exp(-max(far, 0.) * max(far, 0.) * 4.)); hot = min(hot, .6) + .34 * (1. - exp(-max(hot - .6, 0.) / .34)); /* the hottest comes slowly, so that it stays a core and never a flat patch */
+      hot = mix(m * .4, hot, w); /* it cools through its own colours, back to blue */ color = ofLab(mix(c, toLab(glow(hot)), smoothstep(0., .5, w))); } }
   color = pow(max(color * top, 0.), vec3(mix(3.4, 1., warm))) * smoothstep(0., .35, warm); /* it goes out from the dark side, the lights last */
   fragColor = vec4(color, 1.);
 }
 `, sets: {
   tide: { back: [0, 0, 0], tint: [44 / 255, 93 / 255, 114 / 255, 1], soft: 6, rep: 2.39, red: .99, blue: -.64, dist: .44, cont: .79, angle: 0, shape: 1, scale: 3.24, speed: .5, slide: .5, colour: 0, top: 1 },
   tides: { back: [0, 0, 0], tint: [44 / 255, 93 / 255, 114 / 255, 1], soft: 6, rep: 2.39, red: .99, blue: -.64, dist: .44, cont: .79, angle: 0, shape: 1, scale: 3.24, speed: .5, slide: .5, colour: 0, many: 1, top: 1 },
+  both: { back: [0, 0, 0], tint: [44 / 255, 93 / 255, 114 / 255, 1], soft: 6, rep: 2.39, red: .99, blue: -.64, dist: .44, cont: .79, angle: 0, shape: 1, scale: 3.24, speed: .5, slide: .5, colour: 0, both: 1, top: 1 },
+  heat: { back: [0, 0, 0], tint: [44 / 255, 93 / 255, 114 / 255, 1], soft: 6, rep: 2.39, red: .99, blue: -.64, dist: .44, cont: .79, angle: 0, shape: 1, scale: 3.24, speed: .5, slide: .5, colour: 0, both: .5, top: 1 },
   silver: { back: [.667, .667, .675], tint: [1, 1, 1, 1], soft: .05, rep: 1.5, red: .3, blue: .3, dist: .1, cont: .4, angle: 90, colour: 0, top: .92 },
   noir: { back: [0, 0, 0], tint: [.38, .38, .38, 1], soft: 1, rep: .75, red: 0, blue: 0, dist: 0, cont: 0, angle: 90, colour: 0, top: .84 },
   paper: { back: [0, 0, 0], tint: [.38, .38, .38, 1], soft: .45, rep: .75, red: 0, blue: 0, dist: 0, cont: 0, angle: 90, colour: 0, top: .84 },
-  colour: { back: [.667, .667, .675], tint: [1, 1, 1, 1], soft: .12, rep: 1.5, red: .3, blue: .3, dist: .1, cont: .4, angle: 90, colour: 1, top: 1 } } };
+  colour: { back: [.667, .667, .675], tint: [1, 1, 1, 1], soft: .12, rep: 1.5, red: .3, blue: .3, dist: .1, cont: .4, angle: 90, colour: 1, top: 1 } } , warmth() { /* the diamond the heat runs in, blurred twice, as Paper prepares it: reckoned here on a grid of 6 px, only its middle is kept. Red: the form, green: the wide blur, blue: the narrow one */
+  const N = 293, C = 146, a = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) a[y * N + x] = 1 - Math.min(1, Math.max(0, (374 - 6 * (Math.abs(x - C) + Math.abs(y - C))) / 6 + .5));
+  const box = (src, r) => { let s = src; for (const [st, ln] of [[1, N], [N, 1]]) { const o = new Float32Array(N * N); for (let l = 0; l < N; l++) { const at = i => s[l * ln + Math.min(N - 1, Math.max(0, i)) * st]; let sum = 0; for (let i = -r; i <= r; i++) sum += at(i); for (let i = 0; i < N; i++) { o[l * ln + i * st] = sum / (2 * r + 1); sum += at(i + r + 1) - at(i - r); } } s = o; } return s; };
+  const wide = box(box(box(a, 25), 25), 25), thin = box(box(box(a, 3), 3), 3), M = 164, px = new Float32Array(M * M * 4), f = (g, x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, p = j * N + i; return (g[p] * (1 - u) + g[p + 1] * u) * (1 - v) + (g[p + N] * (1 - u) + g[p + N + 1] * u) * v; };
+  for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) { const gx = C + ((x + .5) / M - .5) * .56 * 1750 / 6, gy = C + ((y + .5) / M - .5) * .56 * 1750 / 6; px.set([f(a, gx, gy), f(wide, gx, gy), f(thin, gx, gy), 1], (y * M + x) * 4); }
+  return { size: M, px }; } };
