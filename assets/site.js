@@ -35,12 +35,16 @@
   /* ================= the iris: one transition for every page change ================= */
   const irisC = $("#iris");
   let ictx = fit(irisC);
+  /* Safari on the iPhone paints the strips round the page in the colour of whatever is fixed at its edges, and keeps it: the white of the iris stayed there long after it was gone. So on a touch screen the iris is not fixed but lies in the page, where the hand happens to be (it then goes on under the strips as well), and it is there only while it runs */
+  const loose = matchMedia("(hover: none)").matches; let above = 0, tall = H;
+  const wipe = () => { ictx.clearRect(0, -above, W, tall); irisC.style.display = "none"; }; if (!root.classList.contains("arriving")) wipe();
+  const lay = () => { irisC.style.display = ""; if (!loose) return; above = Math.min(scrollY, 140); tall = Math.max(H, Math.min(H + 160, root.scrollHeight - scrollY)) + above; irisC.style.cssText = `position:absolute;top:${scrollY - above}px;bottom:auto;height:${tall}px`; ictx = fit(irisC, W, tall); ictx.translate(0, above); };
   function drawIris(o, p, grow) {
     const step = W < 600 ? 20 : 26, maxR = step * 0.74, feather = Math.max(W, H) * 0.3;
     const D = Math.max(Math.hypot(o.x, o.y), Math.hypot(W - o.x, o.y), Math.hypot(o.x, H - o.y), Math.hypot(W - o.x, H - o.y));
     const front = p * (D + feather);
-    ictx.clearRect(0, 0, W, H); ictx.fillStyle = "#fff"; ictx.beginPath();
-    for (let y = step / 2; y < H + step; y += step) for (let x = step / 2; x < W + step; x += step) {
+    ictx.clearRect(0, -above, W, tall); ictx.fillStyle = "#fff"; ictx.beginPath();
+    for (let y = step / 2 - Math.ceil(above / step) * step; y < tall - above + step; y += step) for (let x = step / 2; x < W + step; x += step) {
       const k = ease(clamp((front - Math.hypot(x - o.x, y - o.y)) / feather));
       const r = maxR * (grow ? k : 1 - k);
       if (r < 0.4) continue;
@@ -48,13 +52,16 @@
     }
     ictx.fill();
   }
+  /* right after a page change Safari on the iPhone can still answer 980 for the width, and says nothing when it knows better: whatever was measured by then would stay squeezed. So look again, and tell everyone */
+  let sized = window.SIZED || W; const again = () => { if (innerWidth !== sized) dispatchEvent(new Event("resize")); };
+  addEventListener("resize", () => { sized = innerWidth; }); new ResizeObserver(again).observe(root); addEventListener("load", again); addEventListener("pageshow", again); for (const ms of [120, 400, 1200]) setTimeout(again, ms);
   let leaving = false;
   async function leave(url, origin) {
     if (leaving) return; leaving = true;
     store.set({ x: origin.x / W, y: origin.y / H, from: section, t: Date.now() });
     if (reduced) { location.href = url; return; }
     root.classList.add("busy");
-    prefetch(url);
+    prefetch(url); lay();
     const t = setTimeout(() => { location.href = url; }, 900); // if animation frames are throttled
     await tween(520, p => drawIris(origin, p, true));
     clearTimeout(t); location.href = url;
@@ -62,17 +69,17 @@
   async function arrive() {
     const s = store.get(); store.clear();
     if (!root.classList.contains("arriving")) return;
-    if (!s || Date.now() - s.t > 6000 || reduced) { root.classList.remove("arriving"); return; }
+    if (!s || Date.now() - s.t > 6000 || reduced) { root.classList.remove("arriving"); wipe(); return; }
     let o = { x: s.x * W, y: s.y * H };
     if (page === "home" && s.from) { const w = wordCenter(s.from); if (w) o = w; }
-    drawIris(o, 1, true);
+    lay(); drawIris(o, 1, true);
     root.classList.remove("arriving");
-    const safety = setTimeout(() => ictx.clearRect(0, 0, W, H), 2000);
+    const safety = setTimeout(wipe, 2000);
     await new Promise(r => setTimeout(r, 40));
     await tween(680, p => drawIris(o, p, false));
-    clearTimeout(safety); ictx.clearRect(0, 0, W, H);
+    clearTimeout(safety); wipe();
   }
-  addEventListener("pageshow", e => { if (e.persisted) { leaving = false; root.classList.remove("busy", "arriving"); ictx.clearRect(0, 0, W, H); } });
+  addEventListener("pageshow", e => { if (e.persisted) { leaving = false; root.classList.remove("busy", "arriving"); wipe(); } });
 
   const sameSite = a => a.origin === location.origin && !a.hasAttribute("download") && a.target !== "_blank" &&
     !(a.pathname === location.pathname && a.hash) && !a.href.startsWith("mailto:");
@@ -1141,7 +1148,7 @@
   }
 
   /* ================= resize + arrive ================= */
-  addEventListener("resize", () => { W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2); ictx = fit(irisC); });
+  addEventListener("resize", () => { W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2); if (!loose) { tall = H; ictx = fit(irisC); } });
   arrive();
 })();
 

@@ -30,7 +30,7 @@
     float swell = sin(q.x * 1.5 + 1.1 * sin(q.y * 1.7 + t * .23) - t * .29 + k * 3.) * .62 + sin(q.y * 2.1 - .9 * sin(q.x * 1.3 - t * .19) + t * .17) * .48;
     float in_ = smoothstep(0., .5 + .22 * sin(q0.y * 3.1 + t * .23 + lamp * 2.), side); v = mix(.62, mix(v, .5 + .5 * v, smoothstep(.05, -.62, q0.x)), in_); v = mix(1., v, smoothstep(.45, 1., warm));
     vec3 col = paint(v, lamp * 4. + swell * in_ + .5 * (b - .3) * in_) * warm; o = vec4(ofLab(col) + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .014 * warm, 1.); }`;
-  const phone0 = innerWidth < 760, DOTS = phone0 ? 1700 : 3400, N = phone0 ? 6000 : 15000, FIB = phone0 ? 20 : 30, PER = N / 2 / FIB;
+  const phone0 = Math.min(innerWidth, screen.width) < 760, DOTS = phone0 ? 1700 : 3400, N = phone0 ? 6000 : 15000, FIB = phone0 ? 20 : 30, PER = N / 2 / FIB;
   let P, U, buf, ready = false;
   const make = () => {
     P = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(P, h); } gl.linkProgram(P); gl.useProgram(P);
@@ -43,7 +43,7 @@
 
   const run = () => {
     const ROOM = window.ROOM, calm = ROOM.calm, M = document.querySelector(".manifesto") ? 1 : 0, ACT = M ? [0, 1, 2, 3, 4, 5] : [0, 1, 3, 4, 5];
-    let W, H, dpr, phone, R, R0, key = ""; const fit = () => { [W, H] = ROOM.dims(); phone = W < 760; dpr = min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); R = phone ? min(W * .4, H * .215) : min(H * .39, W * .265); R0 = phone ? min(W * .36, H * .2) : min(H * .34, W * .24); key = ""; }; fit(); addEventListener("resize", fit);
+    let W, H, dpr, phone, R, R0, key = ""; const fit = () => { [W, H] = ROOM.dims(); phone = W < 760 && W <= H * 1.5; dpr = min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); const low = !phone && H <= 500; /* a phone on its side: clear of the menu and of the words */ R = phone ? min(W * .4, H * .215) : low ? min(H * .32, W * .18) : min(H * .39, W * .265); R0 = phone ? min(W * .36, H * .2) : low ? min(H * .3, W * .17) : min(H * .34, W * .24); key = ""; }; fit(); addEventListener("resize", fit);
     /* the same crowd on every visit, no two alike */
     let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, F = n => new Float32Array(n), X = F(N), Y = F(N), Z = F(N), VX = F(N), VY = F(N), VZ = F(N), hx = F(N), hy = F(N), hz = F(N), A = F(N), C = F(N), D = F(N), rr = F(N), rad = F(N), see = F(N), now_ = F(N), px = F(N), chase = F(N);
     for (let i = 0; i < N; i++) { A[i] = rnd(); C[i] = rnd(); D[i] = rnd(); chase[i] = 2.2 + rnd() * rnd() * 9; rr[i] = .75 + rnd() * rnd() * 1.45; rad[i] = (phone0 ? .0112 : .0072) * (.9 + .2 * rnd()); see[i] = (phone0 ? .0062 : .00345) * (.82 + .36 * rnd()) * (rnd() < .024 ? 2.1 : 1); }
@@ -100,7 +100,8 @@
     /* ---- the eye ---- */
     const small = () => [W * (phone ? .5 : .735), H * (phone ? .2856 : .42), .92 * R0 / (.87 * R), 0], first = () => [W * (phone ? .5 : .27), H * (phone ? .34 : .5), 1, 0], at = (x, y, z, t) => phone ? [W * .5, H * .42, z, t] : [W * x, H * y, z, t], go = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
     const wide_ = () => phone ? at(.5, .5, 1.3, 0) : at(.56, .52, 1.62, 0); /* once it is all around the words */
-    const seen = (k, q) => k < 3 ? first() : k === 3 ? go(at(.56, .5, .78, 0), phone ? at(0, 0, .86, 0) : at(.53, .53, 1.22, 0), ramp(.1, .85, q)) : k === 4 ? go(at(.62, .5, .96, 0), phone ? [W * .5, H * .335, 1, 0] : [W * .72, H * .5, 1, 0], ramp(.45, .85, q)) : q < .4 ? go(at(.68, .5, 1, 0), wide_(), ramp(.17, .37, q)) : q < .65 ? go(wide_(), at(.7, .5, .94, 0), ramp(.46, .6, q)) : go(at(.7, .5, .94, 0), small(), ramp(.76, .92, q));
+    const last_ = (x, z) => phone ? [W * .5, H * .385, z * .9, 0] : at(x, .5, z, 0); /* on a phone the last heading has three lines: higher and a little smaller, clear of them */
+    const seen = (k, q) => k < 3 ? first() : k === 3 ? go(at(.56, .5, .78, 0), phone ? at(0, 0, .86, 0) : at(.53, .53, 1.22, 0), ramp(.1, .85, q)) : k === 4 ? go(at(.62, .5, .96, 0), phone ? [W * .5, H * .335, 1, 0] : [W * .72, H * .5, 1, 0], ramp(.45, .85, q)) : q < .4 ? go(last_(.68, 1), wide_(), ramp(.17, .37, q)) : q < .65 ? go(wide_(), last_(.7, .94), ramp(.46, .6, q)) : go(last_(.7, .94), small(), ramp(.76, .92, q));
     const WAIT = { 3: .5, 4: .2, 5: 1.1 }, LONG = { 3: 4.6, 4: 4.8, 5: 11.4 }; let clock = 0, q5 = 0; /* seconds */
     let was5 = 0, lastS = -1, slim = 1, solid = 0, y = null, last = 0, born = 0, eye = null, deep = 0, shown = -1, lastP = 0; let tx = -1e4, ty = -1e4, ux = 0, uy = 0;
     /* ---- colour. At rest all is black and white. A hand going sideways wakes the colours, and they flow as long as the hand goes. On it words and forms have no colour of their own: they are the ground under them, lifted a good way as with a curve (LIFT, laid on with "screen" in rooms.css), so every part of them has another colour. Once the hand is still the colour leaves again */
@@ -172,7 +173,7 @@
       const to = seen(act, q); if (!eye || calm) eye = to.slice(); else { const e = 1 - exp(-dt * (act < 3 ? 6 : 3.2)); eye = eye.map((v, i) => v + (to[i] - v) * e); } const [ex, ey, ez, tilt] = eye, ct = cos(tilt), st = sin(tilt), flat = act === 5 ? ramp(.905, .97, q) : 0, thin = act === 4 ? .86 : act === 5 ? .92 : 1, fill = .87 * 1.9 / sqrt(N), swell = act === 5 ? ramp(.83, .888, q) : 0;
       if (calm) slim = thin; else slim += (thin - slim) * min(1, dt * 4);
       const push = goal && (ux || uy) && !calm, sp = min(1, hypot(ux, uy) / 60); if (push && (act > 4 || V.eta > .16)) heat = max(heat, .6);
-      if (sc !== lastS || calm) { lastS = sc; for (const e of lines) { const r = e.getBoundingClientRect(), o = r.bottom < -50 || r.top > H ? "" : String(+cl((r.top - 44) / 60).toFixed(3)); if (e._o !== o) { e._o = o; e.style.opacity = o === "1" ? "" : o; } } bar.style.setProperty("--band", stay.getBoundingClientRect().bottom < H - 1 ? 1 : 0); }
+      if (sc !== lastS || calm) { lastS = sc; for (const e of lines) { const r = e.getBoundingClientRect(), o = r.bottom < -50 || r.top > H ? "" : String(+cl(H <= 500 ? (r.top - 38) / 22 : (r.top - 44) / 60).toFixed(3)); if (e._o !== o) { e._o = o; e.style.opacity = o === "1" ? "" : o; } } bar.style.setProperty("--band", stay.getBoundingClientRect().bottom < H - 1 ? 1 : 0); }
       bins.fill(0); let n = 0; for (let i = 0; i < N; i++) { let x, yy, z, r; x = X[i]; yy = Y[i]; z = Z[i]; r = see[i] * slim * (goal ? near_[i] : 1); if (swell) r = mix(r, fill * (2.3 - 1.9 * flat), swell);
         const v = yy * ct - z * st, w = z * ct + yy * st, away = EYE - w; if (away < .35) continue; const g = EYE / away; if (solid > .01 && flat < 1) { /* the ball is solid: its far side is not seen */ const l = hypot(x, yy, away), t = -(x * x + v * v + (w - EYE) * w) / (l * l), bx = x + (0 - x) * t, by = v + (0 - v) * t, bz = w + (EYE - w) * t; if (t > 0 && bx * bx + by * by + bz * bz < .8) r *= max(flat, 1 - solid); }
         const X_ = ex + x * R * ez * g, Y_ = ey - v * R * ez * g; let pr = r * R * ez * g; { pr = mix(px[i], pr, dd);
