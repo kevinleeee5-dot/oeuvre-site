@@ -21,6 +21,7 @@ html, body { margin: 0; background: var(--bg); color: var(--fg); }
 @supports selector(::-webkit-scrollbar) {
   ::-webkit-scrollbar { width: 14px; height: 14px; background: transparent; }
   ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  body::-webkit-scrollbar-track { background: var(--rim, transparent); }
   ::-webkit-scrollbar-button { display: none; }
   ::-webkit-scrollbar-thumb { min-height: 64px; border: solid transparent; border-width: 6px 4px 6px 8px; background: color-mix(in srgb, currentColor 42%, transparent) padding-box; }
   ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { border-left-width: 6px; background-color: currentColor; }

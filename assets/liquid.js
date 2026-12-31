@@ -1,4 +1,4 @@
-/* Liquid metal: the fragment shader of Paper Shaders (https://github.com/paper-design/shaders), Copyright Paper Design, Apache License 2.0. Changed for this page: only the form that fills the canvas is kept, the hand presses and slides it, it can take on the colours of the page, and it goes out when the hand is still. */
+/* Liquid metal: the fragment shader of Paper Shaders (https://github.com/paper-design/shaders), Copyright Paper Design, Apache License 2.0. Changed for this page: only the form that fills the canvas and the round one are kept, the hand presses and slides it, it can take on the colours of the page, and it goes out when the hand is still. */
 window.LIQUID = { src: `#version 300 es
 precision highp float;
 
@@ -16,8 +16,7 @@ uniform float u_distortion;
 uniform float u_contour;
 uniform float u_angle;
 
-uniform float warm, lamp, colour, top; uniform vec3 hand, tone[5]; /* hand: where it is, and how strongly it presses */
-#define u_shape 0.
+uniform float u_shape, u_scale, slide, warm, lamp, colour, top; uniform vec3 hand, tone[5]; /* hand: where it is, and how strongly it presses */
 #define u_isImage false
 #define v_responsiveBoxGivenSize u_resolution
 #define v_responsiveUV at
@@ -90,6 +89,8 @@ void main() {
   vec2 at = gl_FragCoord.xy / u_resolution - .5, ratio2 = vec2(u_resolution.x / u_resolution.y, 1.), away = (at - hand.xy) * ratio2;
   at -= away / ratio2 * exp(-dot(away, away) * 9.) * .55 * hand.z; /* the metal gives way under the hand */
 
+  if (u_shape > .5) at = (gl_FragCoord.xy / u_resolution - .5) * u_resolution / min(u_resolution.x, u_resolution.y) / u_scale; /* the round form, so near that its rim is never seen */
+
   const float firstFrameOffset = 2.8;
   float t = .3 * (u_time + firstFrameOffset);
 
@@ -140,6 +141,11 @@ void main() {
       cycleWidth *= 2.;
       contOffset = 1.5;
 
+    } else {
+      // circle
+      vec2 shapeUV = uv - .5;
+      shapeUV *= .67;
+      edge = pow(clamp(3. * length(shapeUV), 0., 1.), 18.);
     }
 
     edge = mix(smoothstep(.9 - 2. * fwidth(edge), .9, edge), edge, smoothstep(0.0, 0.4, u_contour));
@@ -148,7 +154,8 @@ void main() {
 
   float opacity = 0.;
   if (u_contour <= 0.) edge = 0.; /* no frame round the window */
-  opacity = 1. - smoothstep(u_contour > 0. ? -.09 : -.24, 0., gl_FragCoord.x / u_resolution.x - 1.) * (1. - colour);
+  if (u_shape > .5) { opacity = 1. - smoothstep(.9 - 2. * fwidth(edge), .9, edge); edge = 1.2 * edge; }
+  else opacity = 1. - smoothstep(u_contour > 0. ? -.09 : -.24, 0., gl_FragCoord.x / u_resolution.x - 1.) * (1. - colour);
 
   float diagBLtoTR = rotatedUV.x - rotatedUV.y;
   float diagTLtoBR = rotatedUV.x + rotatedUV.y;
@@ -194,7 +201,7 @@ void main() {
 
   direction *= (.5 + .5 * pow(uv.y, 2.));
   direction *= cycleWidth;
-  direction -= t - (lamp - .5) * 1.1; /* and slides with it */
+  direction -= t - (lamp - .5) * slide; /* and slides with it */
 
   float colorDispersion = (1. - bump);
   colorDispersion = clamp(colorDispersion, 0., 1.);
@@ -245,6 +252,7 @@ void main() {
   fragColor = vec4(color, 1.);
 }
 `, sets: {
+  tide: { back: [0, 0, 0], tint: [44 / 255, 93 / 255, 114 / 255, 1], soft: 6, rep: 2.39, red: .99, blue: -.64, dist: .44, cont: .79, angle: 0, shape: 1, scale: 3.24, speed: .5, slide: .5, colour: 0, top: 1 },
   silver: { back: [.667, .667, .675], tint: [1, 1, 1, 1], soft: .05, rep: 1.5, red: .3, blue: .3, dist: .1, cont: .4, angle: 90, colour: 0, top: .92 },
   noir: { back: [0, 0, 0], tint: [.38, .38, .38, 1], soft: 1, rep: .75, red: 0, blue: 0, dist: 0, cont: 0, angle: 90, colour: 0, top: .84 },
   paper: { back: [0, 0, 0], tint: [.38, .38, .38, 1], soft: .45, rep: .75, red: 0, blue: 0, dist: 0, cont: 0, angle: 90, colour: 0, top: .84 },
