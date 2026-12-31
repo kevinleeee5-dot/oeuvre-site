@@ -199,7 +199,7 @@ void main() {
   FC = gl_FragCoord; vec4 fd = vec4(0); float go = clamp(pull, 0., 1.);
   if (pull > 0.) { if (inner < .5 && go > .995) { fragColor = vec4(0, 0, 0, 1); return; }
     vec2 uv = gl_FragCoord.xy / u_resolution, g = soft4(slope, uv).xy; fd = soft4(field, uv); g /= .45 + length(g);
-    float an = .55 * sin(u_time * .6 + uv.x * 3.); g = mat2(cos(an), sin(an), -sin(an), cos(an)) * g; FC.xy -= g * pull * .36 * min(u_resolution.x, u_resolution.y); FC.xy = (FC.xy - .5 * u_resolution) * (1. + .35 * pull) + .5 * u_resolution; /* it is drawn together as well */ }
+    float an = .55 * sin(u_time * .6 + uv.x * 3.); g = mat2(cos(an), sin(an), -sin(an), cos(an)) * g; FC.xy -= g * pull * .36 * (1. - .7 * min(1., fd.y * 1.4)) * min(u_resolution.x, u_resolution.y); FC.xy = (FC.xy - .5 * u_resolution) * (1. + .35 * pull) + .5 * u_resolution; /* it is drawn together as well */ }
   vec2 at = FC.xy / u_resolution - .5, ratio2 = vec2(u_resolution.x / u_resolution.y, 1.), away = (at - hand.xy) * ratio2;
   at -= away / ratio2 * exp(-dot(away, away) * 9.) * .55 * hand.z; /* the metal gives way under the hand */
 
@@ -373,11 +373,13 @@ void main() {
       float hot = h * mix(.14, .8, m) + m * (.3 + .6 * press * exp(-max(far, 0.) * max(far, 0.) * 4.)); hot = min(hot, .6) + .34 * (1. - exp(-max(hot - .6, 0.) / .34)); /* the hottest comes slowly, so that it stays a core and never a flat patch */
       hot = mix(m * .4, hot, w); /* it cools through its own colours, back to blue */ color = ofLab(mix(c, toLab(glow(hot)), smoothstep(0., .5, w))); } }
   color = pow(max(color * top, 0.), vec3(mix(3.4, 1., warm))) * smoothstep(0., .35, warm); /* it goes out from the dark side, the lights last */
-  if (pull > 0.) { float sway = .09 * sin(FC.x / u_resolution.x * 5. + u_time * .9) * sin(FC.y / u_resolution.y * 4. - u_time * .7) * go;
+  if (pull > 0.) { float sway = .15 * sin(FC.x / u_resolution.x * 5. + u_time * .9) * sin(FC.y / u_resolution.y * 4. - u_time * .7) * go;
+    /* within a form the light is not faded over: it runs through it like water, and where it has passed the inverse colour has turned into the colour itself, in the same place */
+    vec2 pt = gl_FragCoord.xy / u_resolution.y; float run = .5 + .5 * sin(pt.x * 3.4 + 1.1 * sin(pt.y * 4.2 + u_time * .5) + u_time * .35), t0 = .3 + .36 * mix(run, 1. - pt.y, .45), into = smoothstep(.1, .38, fd.z);
     if (inner < .5) { /* the ground: what is far from words and forms goes first, what is close is drawn together, glows once more and is gone */
-      float k = 1. - smoothstep(fd.x * .6 + sway, fd.x * .6 + sway + .42, go * 1.75); color = pow(max(color, 0.), vec3(mix(2.6, 1., k))) * k * (1. + 1.4 * go * (1. - go) * fd.x); }
+      float at = mix(fd.w, fd.x, .45) * .62 + sway, k = 1. - smoothstep(at, at + .55, go * 1.9); k = mix(k, 1. - smoothstep(t0 - .09, t0 + .03, go), into); color = pow(max(color, 0.), vec3(mix(2.6, 1., k))) * k * (1. + 1.4 * go * (1. - go) * fd.x); }
     else { /* the same light within them. Where it is dark, forms fall back to a dim grey and words stay nearly white, so that they can always be read; with no light about, all is white */
-      float l = max(color.r, max(color.g, color.b)), m = smoothstep(.46, .97, go + sway * .6) /* only once the ground has let go of the form: the inverse colour and the colour itself, one over the other, would turn to mud */; vec3 base = mix(mix(vec3(.64, .68, .78), mix(vec3(.03, .045, .16), vec3(.09, .2, .62), pow(.5 + .5 * sin(FC.x / u_resolution.y * 3.1 - u_time * .8 + 1.4 * sin(FC.y / u_resolution.y * 3.6 + u_time * .55)), 1.6)), smoothstep(.1, .5, fd.z)), vec3(.84, .86, .92), smoothstep(.0, .9, fd.y)); base = mix(base, vec3(1), (1. - lit) * (1. - smoothstep(.1, .5, fd.z))); vec3 c = color * 1.15 + base * (1. - clamp(l, 0., 1.)); c = mix(c, vec3(1), .3 * fd.y * fd.y * lit); color = pow(clamp(c, .004, 1.), vec3(m)); /* from white through its own colour, never through grey */ } }
+      float l = max(color.r, max(color.g, color.b)), m = mix(smoothstep(.46, .97, go + sway * .6), smoothstep(t0 - .02, t0 + .13, go), into) /* only once the ground has let go of the form: the inverse colour and the colour itself, one over the other, would turn to mud */; vec3 base = mix(mix(vec3(.64, .68, .78), mix(vec3(.03, .045, .16), vec3(.09, .2, .62), pow(.5 + .5 * sin(FC.x / u_resolution.y * 3.1 - u_time * .8 + 1.4 * sin(FC.y / u_resolution.y * 3.6 + u_time * .55)), 1.6)), smoothstep(.1, .5, fd.z)), vec3(.84, .86, .92), smoothstep(.0, .5, fd.y)); base = mix(base, vec3(1), (1. - lit) * (1. - smoothstep(.1, .5, fd.z))); vec3 c = color * 1.15 + base * (1. - clamp(l, 0., 1.)); c = mix(c, vec3(1), .62 * smoothstep(.7, 1., fd.y) * lit); color = pow(clamp(c, .004, 1.), vec3(m)); /* from white through its own colour, never through grey */ } }
   fragColor = vec4(color, 1.);
 }
 `, sets: {
