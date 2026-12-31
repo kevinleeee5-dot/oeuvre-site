@@ -15,7 +15,7 @@
 
   /* words go out before they reach the menu; on a phone, before they reach the picture */
   const lines = $$(".say1, .sv .in > *, .pr .in > *, .who p, .manifesto > *, .ai0 > *, .jobs > *");
-  const dim = () => { const wide = side(), low = H <= 500, T = lines.map(e => e.getBoundingClientRect().top); lines.forEach((e, i) => { if (T[i] > -H * .3 && T[i] < H * 1.2) e.style.opacity = (wide ? cl(low ? (T[i] - 38) / 22 : (T[i] - 64) / 80) : cl((T[i] - H * (H < 600 ? .36 : .4)) / (H * (H < 600 ? .08 : .11)))).toFixed(3); }); };
+  const shade = lines.map(() => ""); const dim = () => { const wide = side(), low = H <= 500, T = lines.map(e => e.getBoundingClientRect().top); lines.forEach((e, i) => { /* all of them, also those out of sight: a quick stroke can bring them back before anyone looks again */ const o = (wide ? cl(low ? (T[i] - 38) / 22 : (T[i] - 64) / 80) : cl((T[i] - H * (H < 600 ? .36 : .4)) / (H * (H < 600 ? .08 : .11)))).toFixed(3); if (o !== shade[i]) e.style.opacity = shade[i] = o; }); };
   addEventListener("scroll", dim, { passive: true }); addEventListener("resize", dim); dim();
 
   if (wheel) {

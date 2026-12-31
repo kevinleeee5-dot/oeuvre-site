@@ -145,7 +145,7 @@
         if (!mine) { mine = true; level = 0; tx = x0; } level = max(level, mix(.45, 1, so(cl((lean - LEAN) / 30)))); tx = x0; ty = y0; stir = min(1, max(stir, .31) + dx / (W * .3)); still = 0; }, { passive: true });
       const end = () => { off = true; }; addEventListener("touchend", end, { passive: true }); addEventListener("touchcancel", end, { passive: true }); }
     if (!calm && matchMedia("(hover: hover)").matches) addEventListener("pointermove", e => { if (tx > -9e3) { const dx = abs(e.clientX - tx); held = PULL && !!(e.target.closest && e.target.closest("a, button, summary, .bar nav, .langs")); if (!held && dx > abs(e.clientY - ty) * .6) { stir = min(1, stir + dx / (W * (PULL ? .3 : .16))); still = 0; } ux += e.clientX - tx; uy += e.clientY - ty; } tx = e.clientX; ty = e.clientY; }, { passive: true });
-    const lines = [...document.querySelectorAll(".over > * h1, .over > * h2, .over > * p")], bar = document.querySelector(".bar"), stay = document.querySelector(".stay");
+    const bar = document.querySelector(".bar"), stay = document.querySelector(".stay");
     const EYE = 2.7, order = new Uint16Array(N), depth = F(N), bins = new Int32Array(1025), out = F((N + 2) * 4), sx = F(N), sy = F(N), sr = F(N);
     for (let i = 0; i < N; i++) X[i] = 1e3;
 
@@ -153,10 +153,10 @@
       const sc = scrollY; y = y === null || calm || abs(sc - y) > H * 2.5 ? sc : y + (sc - y) * (1 - exp(-dt * 7)); if (abs(sc - y) < .05) y = sc; if (calm) { const k = sc + "/" + W + "/" + H; if (k === key) return; key = k; }
       const [p, k, q0] = ROOM.place(y), f = p - k, one = calm ? 1 : so(cl((S - 4) / 1.1)), nxt = min(k + 1, ACT.length - 1); let q = calm ? .85 : q0;
       /* a form is let go when the next words are on their way in, all at once; the page does not have to carry it over */
-      const over = k > 0 && f > (ACT[k] < 3 ? .3 : .42), due = over ? ACT[nxt] : ACT[k]; let act = due; if (over) q = 0; if (calm && act > 2) q = act === 3 ? .8 : .3;
-      /* from "need first" on the page only says which form it is. The form then plays by itself, once, from beginning to end, however far or fast the page is moved. Coming back up it is found as it was left at the end */
+      const late = phone ? .72 : ACT[k] < 3 ? .3 : .42 /* where the next words come into sight: on a phone they stand low, so that is later */, over = k > 0 && f > late - (shown === ACT[nxt] ? .12 : 0), due = over ? ACT[nxt] : ACT[k]; let act = due; if (over) q = 0; if (calm && act > 2) q = act === 3 ? .8 : .3;
+      /* from "need first" on the page only says which form it is. The form then plays by itself, once, from beginning to end, however far or fast the page is moved; and again each time its words come back */
       if (!calm) { if (shown === 5 && (due === 3 || due === 4) && q5 > .79) { act = 5; q5 -= dt * .42; clock = WAIT[5] + q5 * LONG[5] - dt; } /* the white round is many again before it can be anything else */
-        if (act > 2) { if (act !== shown) clock = shown > act ? 99 : 0; clock = min(clock + dt, WAIT[act] + LONG[act]); q = cl((clock - WAIT[act]) / LONG[act]); if (act === 5) q5 = q; } }
+        if (act > 2) { if (act !== shown) clock = 0; clock = min(clock + dt, WAIT[act] + LONG[act]); q = cl((clock - WAIT[act]) / LONG[act]); if (act === 5) q5 = q; } }
       if (act !== shown) { const was = shown; shown = act; heat = 0; if (act > 2) { if (act < 5 && was !== 3 && was !== 4) { Object.assign(V, want(act, q)); settle(was < 0 || was > 4 ? 0 : N / 60, ring); } else if (act === 5) { settle(0, i => ball(i, 0)); was5 = 0; } } }
       const goal = act < 3 ? 0 : 1; deep = calm ? goal : cl(deep + (goal ? dt * 1.1 : -dt * 2.2)); const dd = so(deep);
 
@@ -179,7 +179,7 @@
       const to = seen(act, q); if (!eye || calm) eye = to.slice(); else { const e = 1 - exp(-dt * (act < 3 ? 6 : 3.2)); eye = eye.map((v, i) => v + (to[i] - v) * e); } const [ex, ey, ez, tilt] = eye, ct = cos(tilt), st = sin(tilt), flat = act === 5 ? ramp(.905, .97, q) : 0, thin = act === 4 ? .86 : act === 5 ? .92 : 1, fill = .87 * 1.9 / sqrt(N), swell = act === 5 ? ramp(.83, .888, q) : 0;
       if (calm) slim = thin; else slim += (thin - slim) * min(1, dt * 4);
       const push = goal && (ux || uy) && !calm, sp = min(1, hypot(ux, uy) / 60); if (push && (act > 4 || V.eta > .16)) heat = max(heat, .6);
-      if (sc !== lastS || calm) { lastS = sc; for (const e of lines) { const r = e.getBoundingClientRect(), o = r.bottom < -50 || r.top > H ? "" : String(+cl(H <= 500 ? (r.top - 38) / 22 : (r.top - 44) / 60).toFixed(3)); if (e._o !== o) { e._o = o; e.style.opacity = o === "1" ? "" : o; } } bar.style.setProperty("--band", stay.getBoundingClientRect().bottom < H - 1 ? 1 : 0); }
+      if (sc !== lastS || calm) { lastS = sc; /* the words are faded in rooms.js, and only there */ bar.style.setProperty("--band", stay.getBoundingClientRect().bottom < H - 1 ? 1 : 0); }
       bins.fill(0); let n = 0; for (let i = 0; i < N; i++) { let x, yy, z, r; x = X[i]; yy = Y[i]; z = Z[i]; r = see[i] * slim * (goal ? near_[i] : 1); if (swell) r = mix(r, fill * (2.3 - 1.9 * flat), swell);
         const v = yy * ct - z * st, w = z * ct + yy * st, away = EYE - w; if (away < .35) continue; const g = EYE / away; if (solid > .01 && flat < 1) { /* the ball is solid: its far side is not seen */ const l = hypot(x, yy, away), t = -(x * x + v * v + (w - EYE) * w) / (l * l), bx = x + (0 - x) * t, by = v + (0 - v) * t, bz = w + (EYE - w) * t; if (t > 0 && bx * bx + by * by + bz * bz < .8) r *= max(flat, 1 - solid); }
         const X_ = ex + x * R * ez * g, Y_ = ey - v * R * ez * g; let pr = r * R * ez * g; { pr = mix(px[i], pr, dd);

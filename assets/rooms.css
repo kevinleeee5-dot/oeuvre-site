@@ -102,6 +102,8 @@ html:not(.no-js) body.p-contact { position: relative; min-height: 0; }
   .pr .in { justify-content: flex-end; max-width: none; padding-bottom: 96px; }
   .p-studio .manifesto { align-content: end; width: auto; margin: 0; padding-bottom: 14vh; }
 }
+/* Studio on a phone: words go out under the picture. A quick stroke on the iPhone moves the page some frames before rooms.js can fade them; the black that covers them belongs to the picture and stands still, so it is never late */
+@media (max-width: 760px) and (max-aspect-ratio: 3/2), (max-aspect-ratio: 17/20) { html:not(.hued) .p-studio .stay { z-index: 1; background: linear-gradient(#000 40%, transparent 51%); } }
 /* a tablet held upright: the picture above, the words below, as on a phone, in the sizes of a tablet */
 @media (min-width: 761px) and (max-aspect-ratio: 17/20) {
   #wheel { --d: min(96vw, 56vh); --x: 66vw; --y: 31vh; } .sv .in, .pr .in, .p-ai .do .in, .ai0, .p-services .open { padding-bottom: 9vh; } .tell .in { padding-bottom: 11vh; }
@@ -132,5 +134,7 @@ html:not(.no-js) body.p-contact { position: relative; min-height: 0; }
 /* or, with .differ, they are laid on as a difference: white on black, the opposite colour where the light runs under them */
 /* as the light settles the small links go back to their rest with it, not after it */ html.hued.calms .p-studio .bar nav a:not([aria-current]):not(:hover):not(:focus-visible) { opacity: .62; transition: opacity 1.6s ease; } html.hued.calms .p-studio .bar nav a { color: rgb(255 255 255); } html.hued.calms .p-studio .foot, html.hued.calms .p-studio .foot :is(p, a):not(:hover) { color: rgb(255 255 255 / .58); transition: color 1.6s ease; }
 .differ.hued .p-studio :is(.bar, .stay, .over, .cta, .foot) { mix-blend-mode: difference !important; } /* a thin stroke is half ground, and half of a colour with half of its opposite is grey: small words grow firmer as the light comes */ .differ.hued .p-studio :is(.bar nav, .langs, .over p, .cta, .foot, .mini) { -webkit-text-stroke: var(--firm, 0) currentColor; } .differ.hued :is(.dot-cursor, .cursor-dot, .cursor-ripple) { mix-blend-mode: difference; }
+/* pulled past its end while there is light, the page would show Safari's own white under it */
+@media (hover: none) { html.hued::before { content: ""; position: fixed; inset: 0; z-index: -2; background: #000; pointer-events: none; } }
 /* on the iPhone the strips behind the clock and under the page stay black: the light goes out before it gets there, with no edge */
 @media (hover: none) { #sheet { -webkit-mask-image: linear-gradient(transparent, rgb(0 0 0 / .25) 36px, #000 130px, #000 calc(100% - 110px), transparent); mask-image: linear-gradient(transparent, rgb(0 0 0 / .25) 36px, #000 130px, #000 calc(100% - 110px), transparent); } }
