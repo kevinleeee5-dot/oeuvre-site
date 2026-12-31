@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
-VERSION = "20270101f"  # bump to bust caches of css/js
+VERSION = "20270101h"  # bump to bust caches of css/js
 COVER = {"stillora": "stillora-silver"}   # pictures are kept 30 days by browsers: a changed cover gets a new name
 # the sound toggle: a speaker; off = a small cross, on = three bars as waves (css animates them)
 SOUND_ICON = ('<svg class="spk" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">'
@@ -31,7 +31,7 @@ SOUND_ICON = ('<svg class="spk" viewBox="0 0 20 20" width="20" height="20" aria-
 # with Inter Tight's heavy weights so Latin words in those titles match
 FONTS = "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..600&amp;family=Geist+Mono:wght@300;400&amp;display=swap"
 FONTS_ZH = ("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..900&amp;family=Geist+Mono:wght@300;400"
-            "&amp;family=Noto+Sans+SC:wght@300;500;900&amp;display=swap")
+            "&amp;family=Noto+Sans+SC:wght@300..900&amp;display=swap")
 
 
 def clarity(s):

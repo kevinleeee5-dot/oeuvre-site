@@ -329,7 +329,7 @@ html.arriving .page-title .ch, .page-title.late .ch { --d: 520ms; }
 /* the letters draw together (site.js measures every gap); thin words gain weight */
 .lt > span { letter-spacing: var(--rest); font-kerning: none; font-variant-ligatures: none; white-space: inherit; transition: letter-spacing .35s var(--ease); } .near .lt > span { letter-spacing: var(--near); }
 .mini a, .seen, .foot-link, .after button, .langs summary, .lang-menu a, .shut, .real a, .who a { transition: font-weight .3s var(--ease), opacity .2s, transform .3s var(--ease); }
-:is(.mini a, .seen, .foot-link, .after button, .langs summary, .lang-menu a, .shut, .real a, .who a).near { font-weight: 500; } .mini a { text-align: center; }
+:is(.mini a, .seen, .foot-link, .after button, .langs summary, .lang-menu a, .shut, .real a, .who a).near { font-weight: 440; } .mini a { text-align: center; }
 @media (prefers-reduced-motion: reduce) { .lt > span { transition: none; } }
 .mark, .chip, .seen, .foot-link, .langs summary { position: relative; }
 .chip::after, .seen::before, .foot-link::after, .langs summary::before { content: ""; position: absolute; inset: -10px -12px; }
