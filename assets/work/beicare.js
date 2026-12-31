@@ -183,7 +183,7 @@
   let cur = null;
   function pointer(on) {
     if (!on) { if (cur) { cur.stop(); cur = null; } return; }
-    if (cur || calm || document.querySelector(".dot-cursor") || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (cur || calm || document.querySelector('.dot-cursor, script[src*="/assets/site.js"]') /* the site has a pointer of its own: never two */ || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const mk = c => { const e = document.createElement("div"); e.className = c; e.setAttribute("aria-hidden", "true"); document.body.appendChild(e); return e; }, d = mk("dot-cursor"), dot = mk("cursor-dot"), ac = new AbortController(); let px = 0, py = 0, cx = 0, cy = 0, hot = null, seen = false, raf = 0;
     document.documentElement.classList.add("has-o");
     const tick = () => { let x = px, y = py; if (hot && hot.isConnected) { const a = hot.getBoundingClientRect(); x = a.left + a.width / 2; y = a.top + a.height / 2; } cx += (x - cx) * .3; cy += (y - cy) * .3; d.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`; raf = Math.abs(x - cx) + Math.abs(y - cy) > .2 || hot ? requestAnimationFrame(tick) : 0; };
