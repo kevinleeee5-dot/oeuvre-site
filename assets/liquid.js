@@ -16,7 +16,7 @@ uniform float u_distortion;
 uniform float u_contour;
 uniform float u_angle;
 
-uniform float u_shape, u_scale, slide, warm, lamp, colour, top; uniform vec3 hand, tone[5]; /* hand: where it is, and how strongly it presses */
+uniform float u_shape, u_scale, slide, many, warm, lamp, colour, top; uniform vec3 hand, tone[5]; /* hand: where it is, and how strongly it presses */
 #define u_isImage false
 #define v_responsiveBoxGivenSize u_resolution
 #define v_responsiveUV at
@@ -85,6 +85,9 @@ float getColorChanges(float c1, float c2, float stripe_p, vec3 w, float blur, fl
 
 vec3 ofLab(vec3 c){ float l = c.x + .3963377774 * c.y + .2158037573 * c.z, m = c.x - .1055613458 * c.y - .0638541728 * c.z, s = c.x - .0894841775 * c.y - 1.291485548 * c.z; l=l*l*l; m=m*m*m; s=s*s*s; vec3 v = clamp(vec3(4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s),0.,1.); return mix(v*12.92,1.055*pow(v,vec3(1./2.4))-.055,step(.0031308,v)); }
 vec3 paint(float v, float u){ u = clamp(u, 0., 3.999); int n = int(u); vec3 t = mix(tone[n], tone[n + 1], smoothstep(0., 1., u - float(n))); float h = t.z * .01745329; vec2 ab = t.y * vec2(cos(h), sin(h)); if (n == 1) { float f = u - 1., p = tone[1].z * .01745329, q = tone[2].z * .01745329; ab = tone[1].y * (1. - smoothstep(.12, .6, f)) * vec2(cos(p), sin(p)) + tone[2].y * smoothstep(.4, .88, f) * vec2(cos(q), sin(q)); t.x += .15 * smoothstep(0., .5, f) * (1. - smoothstep(.5, 1., f)); } return vec3(mix(.965, t.x, v), mix(vec2(0), ab, v)); }
+vec3 toLab(vec3 c){ c = clamp(c, 0., 1.); c = mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); vec3 q = pow(vec3(dot(c, vec3(.4122214708, .5363325363, .0514459929)), dot(c, vec3(.2119034982, .6806995451, .1073969566)), dot(c, vec3(.0883024619, .2817188376, .6299787005))), vec3(1. / 3.)); return vec3(dot(q, vec3(.2104542553, .793617785, -.0040720468)), dot(q, vec3(1.9779984951, -2.428592205, .4505937099)), dot(q, vec3(.0259040371, .7827717662, -.808675766))); }
+/* the same light in another colour: its body goes to the angle "to", and what lies beside it in the blue (the rim) goes "k" times as far to the side */
+vec3 turned(vec3 c, float to, float k, float strong){ float d = mod(atan(c.z, c.y) - 3.58 + PI, TWO_PI) - PI, h = to + k * d; return vec3(c.x, length(c.yz) * strong * (1. - .5 * smoothstep(.2, 1., abs(d))) * vec2(cos(h), sin(h))); }
 void main() {
   vec2 at = gl_FragCoord.xy / u_resolution - .5, ratio2 = vec2(u_resolution.x / u_resolution.y, 1.), away = (at - hand.xy) * ratio2;
   at -= away / ratio2 * exp(-dot(away, away) * 9.) * .55 * hand.z; /* the metal gives way under the hand */
@@ -248,11 +251,15 @@ void main() {
     float u = lamp * 4. + sin(q.x * 1.5 + 1.1 * sin(q.y * 1.7 + t * .8) - t) * .62 + sin(q.y * 2.1 - .9 * sin(q.x * 1.3 - t * .6)) * .48;
     vec3 c = paint(mix(1., .34, g), u); c.x *= mix(.72, 1., smoothstep(0., .75, g)); c = mix(c, paint(.62, lamp * 4.), smoothstep(-.12, 0., gl_FragCoord.x / u_resolution.x - 1.));
     color = ofLab(c) + (color - g) * .4 * smoothstep(0., -.12, gl_FragCoord.x / u_resolution.x - 1.); }
+  if (many > 0.) { /* where the hand is says which colour, and a slow swell of its own carries it on in one place and back in another */
+    vec2 q = (gl_FragCoord.xy / u_resolution - .5) * u_resolution / min(u_resolution.x, u_resolution.y); float p = lamp * 2., g = floor(p) + smoothstep(.22, .72, fract(p)) + .3 * sin(q.x * 1.5 + 1.1 * sin(q.y * 1.7 + t * .5) - t * .7) + .12 * sin(q.y * 2.3 - t * .4);
+    float a = smoothstep(.36, .64, g), b = smoothstep(1.15, 1.85, g); vec3 c = toLab(color), d = mix(mix(c, turned(c, 1.08, -.26, 1.3), a), turned(c, .16, .3, 1.45), b); d *= smoothstep(.0, .2, abs(g - .5)); /* blue and orange never touch, half of each is grey: the one sinks into the black before the other rises. Orange and pink run into each other */ color = ofLab(d); }
   color = pow(max(color * top, 0.), vec3(mix(3.4, 1., warm))) * smoothstep(0., .35, warm); /* it goes out from the dark side, the lights last */
   fragColor = vec4(color, 1.);
 }
 `, sets: {
   tide: { back: [0, 0, 0], tint: [44 / 255, 93 / 255, 114 / 255, 1], soft: 6, rep: 2.39, red: .99, blue: -.64, dist: .44, cont: .79, angle: 0, shape: 1, scale: 3.24, speed: .5, slide: .5, colour: 0, top: 1 },
+  tides: { back: [0, 0, 0], tint: [44 / 255, 93 / 255, 114 / 255, 1], soft: 6, rep: 2.39, red: .99, blue: -.64, dist: .44, cont: .79, angle: 0, shape: 1, scale: 3.24, speed: .5, slide: .5, colour: 0, many: 1, top: 1 },
   silver: { back: [.667, .667, .675], tint: [1, 1, 1, 1], soft: .05, rep: 1.5, red: .3, blue: .3, dist: .1, cont: .4, angle: 90, colour: 0, top: .92 },
   noir: { back: [0, 0, 0], tint: [.38, .38, .38, 1], soft: 1, rep: .75, red: 0, blue: 0, dist: 0, cont: 0, angle: 90, colour: 0, top: .84 },
   paper: { back: [0, 0, 0], tint: [.38, .38, .38, 1], soft: .45, rep: .75, red: 0, blue: 0, dist: 0, cont: 0, angle: 90, colour: 0, top: .84 },
