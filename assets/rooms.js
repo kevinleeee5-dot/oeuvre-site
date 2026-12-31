@@ -4,18 +4,18 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), so = t => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, wheel = $("#wheel"), cv = document.getElementById("grains"), stay = $(".stay"), stops = $$(".over > *");
   /* where we are, in stops: 0 the opening, 1 the first after it … and how far through the present one. A stop is reached when it fills the screen */
-  let H = 0, W = 0, at = []; const side = () => W > 760 || W > H * 1.5;   // words and picture side by side: also on a phone on its side
+  let H = 0, W = 0, at = []; const side = () => W > 760 && W > H * .85 || W > H * 1.5;   // words and picture side by side: also on a phone on its side, not on a tablet held upright
   const measure = () => { W = innerWidth; H = stay.clientHeight; at = stops.map(e => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.height]; }); };
   const place = (y = scrollY) => { let k = 0; while (k < at.length - 1 && y >= at[k + 1][0]) k++; const [a, h] = at[k], hold = Math.max(0, h - H), q = hold ? cl((y - a) / hold) : 1, over = k < at.length - 1 ? cl((y - a - hold) / Math.min(h, H)) : 0; return [k + over, k, q]; };
   window.SIZED = innerWidth;   // the width the first measuring went by (site.js)
   measure(); addEventListener("resize", measure); addEventListener("load", measure); if (document.fonts) document.fonts.ready.then(measure);
   let seen = true; new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(stay);
 
-  window.ROOM = { calm, place, seen: () => seen, dims: () => { measure(); return [W, H]; } };   // for a page with a picture of its own (hands.js)
+  window.ROOM = { side, calm, place, seen: () => seen, dims: () => { measure(); return [W, H]; } };   // for a page with a picture of its own (hands.js)
 
   /* words go out before they reach the menu; on a phone, before they reach the picture */
   const lines = $$(".say1, .sv .in > *, .pr .in > *, .who p, .manifesto > *, .ai0 > *, .jobs > *");
-  const dim = () => { const wide = side(), low = H <= 500, T = lines.map(e => e.getBoundingClientRect().top); lines.forEach((e, i) => { if (T[i] > -H * .3 && T[i] < H * 1.2) e.style.opacity = (wide ? cl(low ? (T[i] - 38) / 22 : (T[i] - 64) / 80) : cl((T[i] - H * .4) / (H * .11))).toFixed(3); }); };
+  const dim = () => { const wide = side(), low = H <= 500, T = lines.map(e => e.getBoundingClientRect().top); lines.forEach((e, i) => { if (T[i] > -H * .3 && T[i] < H * 1.2) e.style.opacity = (wide ? cl(low ? (T[i] - 38) / 22 : (T[i] - 64) / 80) : cl((T[i] - H * (H < 600 ? .36 : .4)) / (H * (H < 600 ? .08 : .11)))).toFixed(3); }); };
   addEventListener("scroll", dim, { passive: true }); addEventListener("resize", dim); dim();
 
   if (wheel) {
