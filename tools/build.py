@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
-VERSION = "20261231s1"  # bump to bust caches of css/js
+VERSION = "20261231t1"  # bump to bust caches of css/js
 COVER = {"stillora": "stillora-silver"}   # pictures are kept 30 days by browsers: a changed cover gets a new name
 # the sound toggle: a speaker; off = a small cross, on = three bars as waves (css animates them)
 SOUND_ICON = ('<svg class="spk" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">'
@@ -386,6 +386,7 @@ def ai(c, P):
 
 
 ROOMS = f'<link rel="stylesheet" href="/assets/rooms.css?v={VERSION}">\n<script src="/assets/rooms.js?v={VERSION}" defer></script>\n'   # services, studio and AI
+PLATE = f'<script src="/assets/plate.js?v={VERSION}" defer></script>\n'
 DEEP = f'<script src="/assets/deep.js?v={VERSION}" defer></script>\n'   # before rooms.js: it takes the canvas first
 HANDS = f'<script src="/assets/hands.js?v={VERSION}" defer></script>\n'
 # what each discipline is shown with: the disc's face, and the work it comes from (no page of its own: only the name)
@@ -395,6 +396,8 @@ FACES = {
     "web": ('<img src="/assets/work/m/disc-flower-1400.webp" alt="">', "", ("stillora.co.nz", "https://stillora.co.nz/")),
     "motion": ('<video muted loop playsinline preload="none" poster="/assets/work/stillora/m/so-sea.webp" data-src="/assets/work/stillora/m/so-sea.mp4" tabindex="-1"></video>', "", ("Stillora", "/work/stillora/")),
     "photography": ("", "", None),
+    "ai": ('<img src="/assets/work/m/disc-ai-1400.webp" alt="">', "", ("BeiCare", "/work/beicare/")),
+    "skincare": ('<img src="/assets/img/brand-workshop/tray.jpg" alt="">', "", None),
 }
 
 
@@ -412,18 +415,30 @@ def services(c, P):
     for it in V["items"]:
         face, attr, seen = FACES[it["id"]]
         faces.append(f'<div class="f {it["id"] if face else "none"}"{attr}>{face}</div>')
-        if seen and seen[1]:
+        if it.get("work"):
+            seen = it["work"]
+        said = f'<span class="lbl">{esc(L["work"])}</span>' if L.get("work") and seen else ""
+        if it.get("link"):
+            link = f'<a class="seen" href="{esc(local(c, it["link"][1]))}"><span>{esc(it["link"][0])}</span><span class="arr" aria-hidden="true">→</span></a>'
+        elif said:
+            link = f'<p class="seen-in">{said}<a class="seen" href="{local(c, seen[1])}"><span>{seen[0]}</span><span class="arr" aria-hidden="true">→</span></a></p>'
+        elif seen and seen[1]:
             link = f'<a class="seen" href="{seen[1] if seen[1].startswith("http") else local(c, seen[1])}"><span>{seen[0]}</span><span class="arr" aria-hidden="true">→</span></a>'
         elif seen:
             link = f'<p class="seen">{seen[0]}</p>'
         else:
             link = f'<a class="seen" href="{P}/contact/"><span>{esc(c["contact"]["write"])}</span><span class="arr" aria-hidden="true">→</span></a>'
-        time = "" if it.get("soon") else f'<dt>{esc(L["time"])}</dt><dd>{esc(it["time"])}</dd>'
-        rows.append(f"""<li class="sv" id="{it['id']}"><div class="in"><h2 class="big1">{esc(it['name'])}</h2>
-    <p class="txt1">{esc(it['what'])}</p>
-    <dl><dt>{esc(it['soon'] if it.get('soon') else L['get'])}</dt><dd>{esc(it['get'])}</dd>{time}</dl>
+        time = f'<dt>{esc(L["time"])}</dt><dd>{esc(it["time"])}</dd>' if L.get("time") and it.get("time") and not it.get("soon") else ""
+        what = "".join(f'<p class="txt1">{whole(esc(t))}</p>' for t in ([it["what"]] if isinstance(it["what"], str) else it["what"]))
+        tail = it.get("last") or it["name"].rpartition(" ")[2]   # stays on one line with the arrow
+        name = f'<a href="{esc(local(c, it["href"]))}">{esc(it["name"].removesuffix(tail))}<span class="nb">{esc(tail)}<span class="arr" aria-hidden="true">&nbsp;→</span></span></a>' if it.get("href") else esc(it["name"]) if " " in it["name"] else f'<span class="nb">{esc(it["name"])}</span>'
+        facts = f'<dl><dt>{esc(it["soon"] if it.get("soon") else L["get"])}</dt><dd>{whole(esc(it["get"]))}</dd>{time}</dl>' if it.get("get") else ""
+        rows.append(f"""<li class="sv" id="{it['id']}"><div class="in"><h2 class="big1">{name}</h2>
+    {what}
+    {facts}
     {link}</div></li>""")
-    doors = "".join(f"""<a class="door" href="{esc(local(c, w['href']))}"><b>{esc(w['name'])}<span class="arr" aria-hidden="true">→</span></b><span class="t">{esc(w['text'])}</span></a>""" for w in V["more"])
+    doors = "".join(f"""<a class="door" href="{esc(local(c, w['href']))}"><b>{esc(w['name'])}<span class="arr" aria-hidden="true">→</span></b><span class="t">{esc(w['text'])}</span></a>""" for w in V.get("more", []))
+    more = f"""<section class="doors">{doors}<figure><img src="/assets/img/brand-workshop/tray.jpg" width="1400" height="1750" alt="" loading="lazy"></figure></section>""" if doors else ""
     return f"""<main id="main">
   <h1 class="sr-only">{esc(V['title'])}</h1>
   <div class="stay" aria-hidden="true"><div id="wheel">{''.join(faces)}</div></div>
@@ -431,7 +446,7 @@ def services(c, P):
   <li class="scr open"><p class="say1">{phrases(V['intro'])}</p></li>
   {chr(10).join(rows)}
   </ul>
-  <section class="doors">{doors}<figure><img src="/assets/img/brand-workshop/tray.jpg" width="1400" height="1750" alt="" loading="lazy"></figure></section>
+  {more}
 </main>"""
 
 
@@ -474,19 +489,22 @@ def privacy(c, P):
 
 
 def contact(c, P):
+    """One screen: what to tell, and where. The plate beside it (plate.js) answers to the three things."""
     V, s = c["contact"], c["site"]
     m = s["email"]
     user, dom = m.split("@")
-    return f"""<main id="main" class="wrap">
-  {back(c, P + '/')}
-  <h1 class="page-title">{esc(V['title'])}</h1>
-  <p class="lead">{esc(V['lead'])}</p>
-  <a class="mail" href="mailto:{esc(m)}"><span>{esc(user)}</span><span>@{esc(dom)}</span></a>
-  <div class="contact-actions">
-    <a class="btn" href="mailto:{esc(m)}">{esc(V['write'])} <span aria-hidden="true">→</span></a>
-    <button class="btn ghost" type="button" id="copyMail" data-email="{esc(m)}" data-done="{esc(V['copied'])}" hidden>{esc(V['copy'])}</button>
+    three = "".join(f"<li>{esc(x)}</li>" for x in V["three"])
+    three = f'<ol class="three">{three}</ol>' if len(V["three"]) > 1 else f'<p class="three">{esc(V["three"][0])}</p>'
+    return f"""<main id="main">
+  <div class="stay" aria-hidden="true"><canvas id="plate"></canvas></div>
+  <div class="over">
+    <section class="tell"><div class="in">
+      <h1 class="big1">{phrases(V['h'])}</h1>
+      {three}
+      <p class="write"><a class="mail" href="mailto:{esc(m)}"><span>{esc(user)}</span><span>@{esc(dom)}</span></a></p>
+      <p class="after"><button type="button" id="copyMail" data-email="{esc(m)}" data-done="{esc(V['copied'])}" hidden>{esc(V['copy'])}</button><span>{esc(V['reply'])}</span><span>{esc(s['place'])}</span></p>
+    </div></section>
   </div>
-  <p class="contact-note">{esc(V['reply'])}<br>{esc(s['place'])}</p>
 </main>"""
 
 
@@ -518,11 +536,16 @@ def whole(s):
     return s
 
 
+def said(i):
+    """What a discipline is, in one run of text."""
+    return " ".join([i["what"]] if isinstance(i["what"], str) else i["what"]) + (" " + i["get"] if i.get("get") else "")
+
+
 def llms(c):
     """llms.txt: the facts of the site in plain text, for assistants that ask for it."""
     s, U = c["site"], c["site"]["url"]
     V, W, A = c["services"], c["work"], c["ai"]
-    svc = " ".join(f"{i['name']}: {i['what']} {i['get']}" + (f" Typical length {i['time']}." if not i.get("soon") else "") for i in V["items"])
+    svc = " ".join(f"{i['name']}: {said(i)}" for i in V["items"])
     work_rows = "\n".join(f"  - [{p['name']}]({U}/work/{k}/): {p['line']} {p.get('about', '')}".rstrip() if p.get("page") is not None else f"  - {p['name']}: {p['line']} {p.get('about', '')}".rstrip()
                           for k, p in ((k, W["projects"][k]) for k in W["order"]))
     names = "\n".join(f"- {l['name']}: {U}/{'' if l['code'] == 'en' else l['code'] + '/'}" for l in c["languages"] if l["ready"])
@@ -609,14 +632,14 @@ def build():
             written.append(write(rel, alone(c, k, whole) if by_itself else whole))
             if code in own:
                 listed.append((url, rel))
-        svc = [service(c, i["name"], i["what"] + " " + i["get"], here("/services/") + "#" + i["id"]) for i in c["services"]["items"] if not i.get("soon")]
+        svc = [service(c, i["name"], said(i), here("/services/") + "#" + i["id"]) for i in c["services"]["items"] if not i.get("soon")]
         put("/services/", "services", "services", "services", services(c, P), crumbs=[top("services")], extra=svc, head=ROOMS)
         if code in LANGS["/services/ai/"]:
             V = c["ai"]
             put("/services/ai/", "ai", "services", "ai", ai(c, P), own=LANGS["/services/ai/"], head=ROOMS + HANDS, crumbs=[top("services"), (V["title"], here("/services/ai/"))],
                 extra=[service(c, V["title"], V["metaDescription"], here("/services/ai/"), serviceType=V["service"])])
         put("/studio/", "studio", "studio", "studio", studio(c, P), crumbs=[top("studio")], head=DEEP + ROOMS)
-        put("/contact/", "contact", "contact", "contact", contact(c, P), crumbs=[top("contact")])
+        put("/contact/", "contact", "contact", "contact", contact(c, P), crumbs=[top("contact")], head=ROOMS + PLATE)
         put("/privacy/", "privacy", "", "privacy", privacy(c, P), crumbs=[top("privacy")])
         listed.append((here("/services/brand-workshop/"), base + "services/brand-workshop/index.html"))     # kept by hand
         # a 404 per language; the server shows /zh/404.html for missing pages under /zh/ (zh/.htaccess)

@@ -159,66 +159,73 @@
   },
   "services": {
     "title": "Services",
-    "metaDescription": "Brand identity, websites, apps, AI tools for small business, motion and content from one Auckland studio. Hire one discipline, or all of them.",
-    "intro": "Five disciplines, one team. Hire one, or all of them.",
+    "metaTitle": "Services — Brand, web and digital product design | Oeuvre",
+    "metaDescription": "Brand, digital products, web, motion, AI and business systems from one Auckland studio. Different disciplines, one connected approach.",
+    "intro": "Different disciplines. One connected approach.",
     "closing": "One team, start to finish — and after.",
     "cta": "Start a project",
     "labels": {
       "what": "What it is",
-      "get": "What you get",
-      "time": "Typical length"
+      "get": "Capabilities",
+      "work": "Selected work"
     },
     "items": [
       {
         "id": "brand",
         "name": "Brand",
-        "what": "Naming, identity and voice.",
-        "get": "Logo system, type, colour, tone of voice and guidelines.",
-        "time": "4–8 weeks"
+        "what": "We create distinct identities and give brands a clear voice.",
+        "get": "Brand strategy, naming, visual identity, typography and brand guidelines."
       },
       {
         "id": "product",
-        "name": "Digital product",
-        "what": "Apps and tools people use every day, with AI where it helps.",
-        "get": "Research, UX, UI, build, launch and care.",
-        "time": "8–20 weeks"
+        "name": "Digital Product",
+        "what": "We design and develop digital products around the way people actually use them.",
+        "get": "Product research, UX/UI design, app development and ongoing refinement."
       },
       {
         "id": "web",
         "name": "Web",
-        "what": "Sites and shops that are easy to run, and interactive ones when the idea asks for it.",
-        "get": "Content design, build, hosting, search basics and a care plan.",
-        "time": "4–10 weeks"
+        "what": "We build websites and online stores that bring brands to life and support their businesses.",
+        "get": "Web design, development, e-commerce, interactive experiences, SEO and maintenance.",
+        "work": [
+          "Stillora",
+          "/work/stillora/"
+        ]
       },
       {
         "id": "motion",
-        "name": "Motion & content",
-        "what": "Moving image for screens and social.",
-        "get": "Motion design, video and social templates.",
-        "time": "2–6 weeks"
+        "name": "Motion & Content",
+        "what": "We bring ideas to life through moving images and visual storytelling.",
+        "get": "Art direction, campaign visuals, motion design, video and social content."
       },
       {
         "id": "photography",
         "name": "Photography",
         "soon": "2027",
-        "what": "Product, space and portrait — in the same eye.",
-        "get": "Opening in 2027. Ask early to book a first shoot.",
-        "time": "—"
-      }
-    ],
-    "metaTitle": "Services — Brand, web and digital product design | Oeuvre",
-    "more": [
-      {
-        "kicker": "New",
-        "name": "AI for small business",
-        "text": "Custom tools that let AI take part in daily work.",
-        "href": "/services/ai/"
+        "what": [
+          "Product, space and portrait photography.",
+          "Launching in 2027."
+        ],
+        "link": [
+          "Get in touch",
+          "/contact/"
+        ]
       },
       {
-        "kicker": "New",
+        "id": "ai",
+        "name": "AI & Business Systems",
+        "href": "/services/ai/",
+        "what": "We integrate AI into existing workflows and build digital systems around the way businesses operate.",
+        "get": "Workflow design, data integration, custom applications and AI integration."
+      },
+      {
+        "id": "skincare",
         "name": "Brand Workshop",
-        "text": "Your own skincare brand, from idea to shelf.",
-        "href": "/services/brand-workshop/"
+        "what": "Develop your own skincare brand, from concept to shelf.",
+        "link": [
+          "Explore Brand Workshop",
+          "/services/brand-workshop/"
+        ]
       }
     ]
   },
@@ -252,7 +259,8 @@
   "contact": {
     "title": "Contact",
     "metaDescription": "Start a brand, website, app or AI project with Oeuvre, a studio in Auckland, New Zealand. Write to info@bnbmanagement.co.nz.",
-    "lead": "Tell us three things: what you make, what's not working, and when you'd like it fixed.",
+    "h": "Tell us three things.",
+    "three": ["Who you are.", "What you have in mind.", "When you'd like to get started."],
     "copy": "Copy email",
     "copied": "Copied",
     "write": "Write to us",

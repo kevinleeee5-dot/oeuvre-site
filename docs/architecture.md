@@ -110,7 +110,7 @@ Closing line: "One team, start to finish — and after." + a button to Contact.
 
 ### Contact
 - The email, huge: info＠bnbmanagement.co.nz (click = mailto, second button = copy).
-- "Tell us three things: what you make, what's not working, when you'd like it fixed."
+- "Tell us three things: who you are, what you have in mind, when you'd like to get started."
 - Auckland, NZ · Response within two working days.
 - No form in v1 (no backend needed, nothing to store, nothing to leak).
 

@@ -90,7 +90,7 @@
     "labels": {
       "what": "He aha",
       "get": "Ka whiwhi koe",
-      "time": "Te roa"
+      "time": "Te roa", "work": ""
     },
     "items": [
       {
@@ -176,7 +176,8 @@
     "title": "Whakapā mai",
     "metaTitle": "Whakapā mai ki a Oeuvre — Tīmatahia he kaupapa i Tāmaki Makaurau",
     "metaDescription": "Tīmatahia he kaupapa waitohu, paetukutuku, hua matihiko rānei me Oeuvre i Tāmaki Makaurau. Tuhia mai ki info@bnbmanagement.co.nz.",
-    "lead": "Kōrerotia mai ngā mea e toru: he aha tāu e hanga ana, he aha kāore e pai ana, ā, āhea koe hiahia ai kia whakatikaina.",
+    "h": "Kōrerotia mai ngā mea e toru.",
+    "three": ["He aha tāu e hanga ana.", "He aha kāore e pai ana.", "Āhea koe hiahia ai kia whakatikaina."],
     "copy": "Tāruatia te īmēra",
     "copied": "Kua tāruatia",
     "write": "Tuhia mai",

@@ -41,9 +41,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;800;900&amp;family=Geist+Mono:wght@300;400&amp;family=Noto+Sans+SC:wght@300;900&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;800;900&amp;family=Geist+Mono:wght@300;400&amp;family=Noto+Sans+SC:wght@300;900&amp;display=swap"></noscript>
-<link rel="stylesheet" href="/assets/site.css?v=20261231s1">
+<link rel="stylesheet" href="/assets/site.css?v=20261231t1">
 <script>(function(d){d.className=d.className.replace('no-js','js');try{if(sessionStorage.getItem('oeuvre-iris')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.className+=' arriving'}catch(e){}})(document.documentElement)</script>
-<script src="/assets/site.js?v=20261231s1" defer></script>
+<link rel="stylesheet" href="/assets/rooms.css?v=20261231t1">
+<script src="/assets/rooms.js?v=20261231t1" defer></script>
+<script src="/assets/plate.js?v=20261231t1" defer></script>
+<script src="/assets/site.js?v=20261231t1" defer></script>
 </head>
 <body class="p-contact" data-page="contact" data-section="contact">
 <a class="skip" href="#main">跳到正文</a>
@@ -52,16 +55,16 @@
   <nav class="mini" aria-label="栏目"><ul><li><a href="/zh/work/">作品</a></li><li><a href="/zh/services/">服务</a></li><li><a href="/zh/studio/">工作室</a></li><li><a href="/zh/contact/" aria-current="page">联系</a></li></ul></nav>
   
 </header>
-<main id="main" class="wrap">
-  <a class="back" href="/zh/"><span aria-hidden="true">←</span> 返回</a>
-  <h1 class="page-title">联系</h1>
-  <p class="lead">不需要准备一份完美的需求书。告诉我们你在做什么、遇到了什么，以及你希望它变成什么样。</p>
-  <a class="mail" href="mailto:info@bnbmanagement.co.nz"><span>info</span><span>@bnbmanagement.co.nz</span></a>
-  <div class="contact-actions">
-    <a class="btn" href="mailto:info@bnbmanagement.co.nz">开始聊聊 <span aria-hidden="true">→</span></a>
-    <button class="btn ghost" type="button" id="copyMail" data-email="info@bnbmanagement.co.nz" data-done="已复制" hidden>复制邮箱</button>
+<main id="main">
+  <div class="stay" aria-hidden="true"><canvas id="plate"></canvas></div>
+  <div class="over">
+    <section class="tell"><div class="in">
+      <h1 class="big1"><span class="ph">让想象发生。</span></h1>
+      <p class="three">欢迎与我们交流您的项目及合作意向。</p>
+      <p class="write"><a class="mail" href="mailto:info@bnbmanagement.co.nz"><span>info</span><span>@bnbmanagement.co.nz</span></a></p>
+      <p class="after"><button type="button" id="copyMail" data-email="info@bnbmanagement.co.nz" data-done="已复制" hidden>复制邮箱</button><span>每一封来信，我们都会认真阅读，并在两个工作日内回复。</span><span>新西兰奥克兰</span></p>
+    </div></section>
   </div>
-  <p class="contact-note">每一封来信，我们都会认真阅读，并在两个工作日内回复。<br>新西兰奥克兰</p>
 </main>
 
 <footer class="foot">
