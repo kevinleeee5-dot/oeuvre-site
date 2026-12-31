@@ -8,10 +8,13 @@
 .big1 { margin: 0; font-size: clamp(54px, 7.4vw, 128px); font-weight: 500; line-height: .92; letter-spacing: -.015em; }
 .txt1 { font-size: clamp(17px, 1.45vw, 23px); line-height: 1.42; text-wrap: pretty; }
 :lang(zh) .say1, :lang(zh) .big1 { font-weight: 900; line-height: 1.12; letter-spacing: 0; }
+/* Chinese: lines end after a comma or a stop, not inside a word */
+:lang(zh) .p-studio .txt1, :lang(zh) .who p, :lang(zh) .manifesto p { text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
 :lang(zh) .say1 { font-size: clamp(32px, 4.2vw, 72px); font-weight: 300; line-height: 1.25; }
 :lang(mi) .say1 { font-size: clamp(34px, 4.6vw, 80px); }
 .p-services .cta, .p-studio .cta, .p-ai .cta { margin-top: 0; }
 .p-services .doors, .p-services .cta, .p-studio .cta, .p-ai .ask, .p-ai .cta { position: relative; background: #000; box-shadow: 0 0 0 100vmax #000; clip-path: inset(0 -100vmax); }
+.cta.own .seen { display: inline-block; font-size: clamp(17px, 1.4vw, 22px); }
 .p-services .cta-link, .p-studio .cta-link, .p-ai .cta-link { letter-spacing: -.02em; }
 
 /* ---------- services ---------- */
@@ -29,6 +32,7 @@
 .sv dl { margin: 30px 0 0; display: grid; grid-template-columns: 7.6em 1fr; gap: 10px 20px; font-size: clamp(16px, 1.2vw, 19px); line-height: 1.42; max-width: 30em; }
 .sv dt { color: rgba(255, 255, 255, .6); font-size: 14px; line-height: 1.7; } .sv dd { margin: 0; }
 .seen { align-self: flex-start; margin-top: 30px; font-size: 15px; padding: 6px 0; text-decoration: none; }
+.nb { white-space: nowrap; }
 a.seen span:first-child { border-bottom: 1px solid var(--faint); transition: border-color .3s; } a.seen:hover span:first-child { border-color: var(--fg); }
 .seen .arr { display: inline-block; margin-left: .35em; transition: transform .5s var(--ease); } a.seen:hover .arr { transform: translateX(.25em); }
 .doors { display: grid; grid-template-columns: minmax(0, 1fr) min(34vw, 560px); grid-template-rows: 1fr auto auto 1fr; column-gap: 5vw; row-gap: clamp(36px, 6vh, 72px); max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto; padding: clamp(90px, 16vh, 180px) var(--gutter) clamp(90px, 18vh, 200px); }
@@ -42,16 +46,21 @@ a.seen span:first-child { border-bottom: 1px solid var(--faint); transition: bor
 
 /* ---------- studio ---------- */
 #grains, #hands { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* here the grains go behind the navigation, and the words fade before they reach it (deep.js) */
+body.p-studio:not(.p-home):not(.p-show) .bar::before { opacity: var(--band, 1); transition: opacity .3s; }
 .p-studio .open { align-items: flex-end; padding-bottom: clamp(64px, 11vh, 120px); }
 .p-studio .open .say1 { max-width: 10.4em; mix-blend-mode: difference; }
 :lang(zh) .p-studio .open .say1 { max-width: 13em; }
-.p-studio .who { min-height: 150vh; justify-content: flex-end; }
-.who div { display: grid; gap: 1.15em; width: min(100%, 27em); margin-right: 2vw; } .who p { margin: 0; }
+/* beside the crowd of grains, which stands at the left of the window however wide that is */
+.p-studio { --beside: calc(54vw - max(var(--gutter), (100vw - var(--max)) / 2)); }
+.p-studio .who { min-height: 150vh; }
+.who div { display: grid; gap: 1.15em; max-width: 27em; margin-left: var(--beside); } .who p { margin: 0; }
 .who a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.pr { min-height: 165vh; display: block; } .pr .in { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; max-width: min(44vw, 680px); }
+.pr { min-height: 165vh; display: block; } .p-studio .pr { min-height: 160vh; } .p-studio .pr:last-child { min-height: 180vh; } .p-studio .pr p { color: var(--fg); } .pr .in { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; max-width: min(44vw, 680px); }
 .pr .big1 { font-size: clamp(48px, 6.4vw, 112px); text-wrap: balance; } .pr .txt1 { margin: 26px 0 0; max-width: 20em; }
 :lang(zh) .pr .big1 { font-size: clamp(34px, 4.4vw, 76px); } :lang(mi) .pr .big1 { font-size: clamp(38px, 5vw, 88px); }
-.p-studio .manifesto { min-height: 100vh; align-content: center; margin: 0 0 0 auto; width: min(100%, 41vw); max-width: none; }
+.p-studio .manifesto { min-height: 100vh; align-content: center; margin: 0 0 0 var(--beside); max-width: none; }
+:lang(zh) .p-studio .open .ph, :lang(zh) .pr .ph { display: block; }
 .p-studio .mf-lines { font-size: clamp(34px, 4.4vw, 76px); }
 .ph { display: inline-block; }
 
@@ -77,4 +86,12 @@ a.seen span:first-child { border-bottom: 1px solid var(--faint); transition: bor
   .pr .in { justify-content: flex-end; max-width: none; padding-bottom: 96px; }
   .p-studio .manifesto { align-content: end; width: auto; margin: 0; padding-bottom: 14vh; }
 }
+/* a low phone: three lines of heading must stay clear of the piece above them */
+@media (max-width: 759px) and (max-height: 720px) { .pr .in { padding-bottom: 62px; } .pr .big1 { font-size: 37px; } .pr .txt1 { margin-top: 16px; } }
 .no-js .sv, .no-js .pr, .no-js .scr { min-height: 0; padding: 48px 0; } .no-js .sv .in, .no-js .pr .in { position: static; height: auto; } .no-js .open { padding-top: 140px; }
+/* Studio: while the hand goes sideways the ground is flowing colour behind the page (deep.js); what is black elsewhere lets it through */
+#sheet { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; visibility: hidden; } .hued #sheet { visibility: visible; } body.p-studio { background: transparent; }
+.hued .p-studio .cta { background: transparent; box-shadow: none; } html.hued body.p-studio:not(.p-home):not(.p-show) .bar::before { background: none; }
+.hued0 .p-studio .open .say1 { mix-blend-mode: normal; color: var(--fg); } html.hued body.p-studio .langs summary { color: var(--fg); } html.hued body.p-studio .langs, html.hued body.p-studio .langs summary { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* on the colours nothing is painted over the ground: words, forms and the ring of the hand only lift it */
+.hued .p-studio .bar, .hued .p-studio .stay, .hued .p-studio .over, .hued .p-studio .cta, .hued .p-studio .foot { mix-blend-mode: screen !important; } .hued .dot-cursor, .hued .cursor-dot, .hued .cursor-ripple { mix-blend-mode: screen; border-color: var(--fg); } .hued .cursor-dot { background: var(--fg); } .hued .p-studio .mini a { opacity: 1; color: var(--dim); } html.hued, .hued body.p-studio { color: rgb(255 255 255); /* the scrollbar */ } .hued .p-studio :is(.bar, .over, .cta, .foot) { color: var(--fg); }

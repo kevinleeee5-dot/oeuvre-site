@@ -224,30 +224,30 @@
   },
   "studio": {
     "title": "Studio",
-    "metaDescription": "Oeuvre is a small brand and digital studio in Auckland, New Zealand. Designers and engineers on the same brief: brands, websites, apps and AI for small business.",
-    "statement": "We create brands, websites and digital experiences that help businesses stand out.",
+    "metaDescription": "Oeuvre is a creative and technology studio in Auckland, New Zealand. Brand identity, campaigns, websites, apps, digital systems and AI for everyday business.",
+    "statement": "We design how brands look, feel and work.",
     "body": [
-      "Oeuvre is a small brand and digital studio in Auckland, New Zealand. Designers and engineers in the same room, on the same brief.",
-      "We design brands, websites and apps, and help small businesses put AI into their daily work. [BeiCare](/work/beicare/) is one example.",
-      "No hand-offs between agencies. The people who start your project are the people who look after it.",
-      "We take on projects across New Zealand and overseas, in English, Chinese and te reo Māori."
+      "Oeuvre is a creative and technology studio based in Auckland, New Zealand.",
+      "Our work spans brand identity, visual communication, campaigns, websites and apps. We also develop digital systems and integrate AI into everyday business operations.",
+      "We start by understanding the business and what it needs. That helps us decide what to make and how to make it.",
+      "We work with clients in New Zealand and overseas."
     ],
     "principlesTitle": "Principles",
     "principles": [
       {
-        "name": "Whole, not parts.",
-        "text": "Brand, product and web are one experience. We treat them as one."
+        "name": "Form follows need.",
+        "text": "We don't decide what to make until we understand what it needs to do."
       },
       {
-        "name": "Quiet by default.",
-        "text": "Clear beats loud. We remove until it works."
+        "name": "Clarity takes craft.",
+        "text": "If an idea is difficult to explain or a product is difficult to use, there is still work to be done."
       },
       {
-        "name": "Built to be looked after.",
-        "text": "Launch is the middle, not the end."
+        "name": "Launch is the middle, not the end.",
+        "text": "Once something is out in the world, we can see how well it works and where it needs to improve."
       }
     ],
-    "metaTitle": "Studio — A brand and digital studio in Auckland | Oeuvre"
+    "metaTitle": "Studio — A creative and technology studio in Auckland | Oeuvre"
   },
   "contact": {
     "title": "Contact",

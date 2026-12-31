@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
-VERSION = "20261230k"  # bump to bust caches of css/js
+VERSION = "20261231s1"  # bump to bust caches of css/js
 COVER = {"stillora": "stillora-silver"}   # pictures are kept 30 days by browsers: a changed cover gets a new name
 # the sound toggle: a speaker; off = a small cross, on = three bars as waves (css animates them)
 SOUND_ICON = ('<svg class="spk" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">'
@@ -214,7 +214,7 @@ def page(c, *, path, page_id, section, title, description, body, crumbs=(), extr
   {'<button class="snd-btn" type="button" id="soundToggle" aria-pressed="false" aria-label="' + esc(s['sound_on']) + '" data-on="' + esc(s['sound_off']) + '" data-off="' + esc(s['sound_on']) + '">' + SOUND_ICON + '</button>\n  <button class="chip" type="button" id="indexToggle" aria-pressed="false" data-on="' + esc(s['float']) + '" data-off="' + esc(s['index']) + '"' + (' data-hover="' + esc(s['indexHover']) + '"' if s.get('indexHover') else '') + '>' + esc(s['index']) + '</button>' if page_id == 'home' else ''}{'<button class="shut" type="button" hidden>' + esc(c['work']['close']) + '</button>' if page_id == 'show' else ''}
 </header>
 {body}
-{cta(c, lang_prefix) if page_id not in ("home", "contact", "notfound", "show") else ""}
+{cta(c, lang_prefix, c["studio"].get("close") if page_id == "studio" else None) if page_id not in ("home", "contact", "notfound", "show") else ""}
 {'' if page_id == "show" else f"""<footer class="foot">
   <p class="foot-legal">{esc(s['legal'])} <a class="foot-link" href="{lang_prefix}/privacy/">{esc(c['privacy']['link'])}</a></p>
   <details class="langs"><summary aria-label="{esc(s['languages'])}: {esc(cur_label)}">{esc(cur_label)}</summary><div class="lang-menu" role="group" aria-label="{esc(s['languages'])}">{''.join(langs)}</div></details>
@@ -226,8 +226,12 @@ def page(c, *, path, page_id, section, title, description, body, crumbs=(), extr
 """
 
 
-def cta(c, P):
+def cta(c, P, own=None):
+    """The way to the contact page. A page may have its own last line, with its own link under it."""
     s = c["site"]
+    if own:
+        return (f'<aside class="cta wrap own"><h2 class="big1">{phrases(own["line"])}</h2>'
+                f'<a class="seen" href="{P}/contact/"><span>{esc(own["link"])}</span><span class="arr" aria-hidden="true">→</span></a></aside>')
     return (f'<aside class="cta wrap"><p class="kicker">{esc(s["ctaLead"])}</p>'
             f'<a class="cta-link" href="{P}/contact/"><span>{esc(s["ctaLink"])}</span><span class="arr" aria-hidden="true">→</span></a></aside>')
 
@@ -382,6 +386,7 @@ def ai(c, P):
 
 
 ROOMS = f'<link rel="stylesheet" href="/assets/rooms.css?v={VERSION}">\n<script src="/assets/rooms.js?v={VERSION}" defer></script>\n'   # services, studio and AI
+DEEP = f'<script src="/assets/deep.js?v={VERSION}" defer></script>\n'   # before rooms.js: it takes the canvas first
 HANDS = f'<script src="/assets/hands.js?v={VERSION}" defer></script>\n'
 # what each discipline is shown with: the disc's face, and the work it comes from (no page of its own: only the name)
 FACES = {
@@ -439,7 +444,7 @@ def studio(c, P):
   <div class="stay" aria-hidden="true"><canvas id="grains"></canvas></div>
   <div class="over">
   <section class="scr open"><p class="say1">{phrases(V['statement'])}</p></section>
-  <section class="scr who"><div class="txt1">{''.join(f'<p>{links(c, esc(t))}</p>' for t in V['body'])}</div></section>
+  <section class="scr who"><div class="txt1">{''.join(f'<p>{whole(links(c, esc(t)))}</p>' for t in V['body'])}</div></section>
   {manifesto(V.get('manifesto'))}
   {prs}
   </div>
@@ -451,7 +456,7 @@ def manifesto(m):
     if not m:
         return ""
     lines = "".join(f"<span>{esc(t)}</span>" for t in m["lines"])
-    return f'<section class="manifesto"><p class="mf-lines">{lines}</p><p class="mf-text">{esc(m["text"])}</p></section>'
+    return f'<section class="manifesto"><p class="mf-lines">{lines}</p><p class="mf-text">{whole(esc(m["text"]))}</p></section>'
 
 
 def privacy(c, P):
@@ -502,6 +507,15 @@ def write(rel, text):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")
     return rel
+
+
+def whole(s):
+    """Words that must not break across two lines, and Chinese lines that have no comma to break at."""
+    for w in ("e-commerce", "UX/UI 设计", "Oeuvre 是一家"):
+        s = s.replace(w, f'<span class="nb">{w}</span>')
+    for a, z in (("融入", "网站"), ("新西兰奥克兰的", "创意"), ("寻找", "切实"), ("我们在意", "人们")):
+        s = s.replace(a + z, f"{a}<wbr>{z}")
+    return s
 
 
 def llms(c):
@@ -601,7 +615,7 @@ def build():
             V = c["ai"]
             put("/services/ai/", "ai", "services", "ai", ai(c, P), own=LANGS["/services/ai/"], head=ROOMS + HANDS, crumbs=[top("services"), (V["title"], here("/services/ai/"))],
                 extra=[service(c, V["title"], V["metaDescription"], here("/services/ai/"), serviceType=V["service"])])
-        put("/studio/", "studio", "studio", "studio", studio(c, P), crumbs=[top("studio")], head=ROOMS)
+        put("/studio/", "studio", "studio", "studio", studio(c, P), crumbs=[top("studio")], head=DEEP + ROOMS)
         put("/contact/", "contact", "contact", "contact", contact(c, P), crumbs=[top("contact")])
         put("/privacy/", "privacy", "", "privacy", privacy(c, P), crumbs=[top("privacy")])
         listed.append((here("/services/brand-workshop/"), base + "services/brand-workshop/index.html"))     # kept by hand

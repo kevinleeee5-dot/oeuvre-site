@@ -105,7 +105,7 @@ Closing line: "One team, start to finish — and after." + a button to Contact.
 - Short text: who we are (small team in Auckland, design + engineering in one room), how we work
   (one brief, one team, no hand-offs between agencies), the languages we work in (English, 中文, te reo
   Māori later).
-- Principles (three): *Whole, not parts.* · *Quiet by default.* · *Built to be looked after.*
+- Principles (three): *Form follows need.* · *Clarity takes craft.* · *Launch is the middle, not the end.*
 - Company line: Oeuvre is a trading name of BNB Management Consulting Ltd.
 
 ### Contact
