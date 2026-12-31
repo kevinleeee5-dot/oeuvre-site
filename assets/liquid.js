@@ -1,0 +1,248 @@
+/* Liquid metal: the fragment shader of Paper Shaders (https://github.com/paper-design/shaders), Copyright Paper Design, Apache License 2.0. Changed for this page: only the form that fills the canvas is kept, the hand presses and slides it, it can take on the colours of the page, and it goes out when the hand is still. */
+window.LIQUID = { src: `#version 300 es
+precision highp float;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+
+uniform vec4 u_colorBack;
+uniform vec4 u_colorTint;
+
+uniform float u_softness;
+uniform float u_repetition;
+uniform float u_shiftRed;
+uniform float u_shiftBlue;
+uniform float u_distortion;
+uniform float u_contour;
+uniform float u_angle;
+
+uniform float warm, lamp, colour, top; uniform vec3 hand, tone[5]; /* hand: where it is, and how strongly it presses */
+#define u_shape 0.
+#define u_isImage false
+#define v_responsiveBoxGivenSize u_resolution
+#define v_responsiveUV at
+#define v_objectUV at
+out vec4 fragColor;
+
+#define TWO_PI 6.28318530718
+#define PI 3.14159265358979323846
+
+vec2 rotate(vec2 uv, float th) {
+  return mat2(cos(th), sin(th), -sin(th), cos(th)) * uv;
+}
+
+vec3 permute(vec3 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
+float snoise(vec2 v) {
+  const vec4 C = vec4(0.211324865405187, 0.366025403784439,
+    -0.577350269189626, 0.024390243902439);
+  vec2 i = floor(v + dot(v, C.yy));
+  vec2 x0 = v - i + dot(i, C.xx);
+  vec2 i1;
+  i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+  vec4 x12 = x0.xyxy + C.xxzz;
+  x12.xy -= i1;
+  i = mod(i, 289.0);
+  vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0))
+    + i.x + vec3(0.0, i1.x, 1.0));
+  vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy),
+      dot(x12.zw, x12.zw)), 0.0);
+  m = m * m;
+  m = m * m;
+  vec3 x = 2.0 * fract(p * C.www) - 1.0;
+  vec3 h = abs(x) - 0.5;
+  vec3 ox = floor(x + 0.5);
+  vec3 a0 = x - ox;
+  m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+  vec3 g;
+  g.x = a0.x * x0.x + h.x * x0.y;
+  g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+  return 130.0 * dot(m, g);
+}
+
+float getColorChanges(float c1, float c2, float stripe_p, vec3 w, float blur, float bump, float tint) {
+
+  float ch = mix(c2, c1, smoothstep(.0, 2. * blur, stripe_p));
+
+  float border = w[0];
+  ch = mix(ch, c2, smoothstep(border, border + 2. * blur, stripe_p));
+
+  border = w[0] + .4 * (1. - bump) * w[1];
+  ch = mix(ch, c1, smoothstep(border, border + 2. * blur, stripe_p));
+
+  border = w[0] + .5 * (1. - bump) * w[1];
+  ch = mix(ch, c2, smoothstep(border, border + 2. * blur, stripe_p));
+
+  border = w[0] + w[1];
+  ch = mix(ch, c1, smoothstep(border, border + 2. * blur, stripe_p));
+
+  float gradient_t = (stripe_p - w[0] - w[1]) / w[2];
+  float gradient = mix(c1, c2, smoothstep(0., 1., gradient_t));
+  ch = mix(ch, gradient, smoothstep(border, border + .5 * blur, stripe_p));
+
+  // Tint color is applied with color burn blending
+  ch = mix(ch, 1. - min(1., (1. - ch) / max(tint, 0.0001)), u_colorTint.a);
+  return ch;
+}
+
+vec3 ofLab(vec3 c){ float l = c.x + .3963377774 * c.y + .2158037573 * c.z, m = c.x - .1055613458 * c.y - .0638541728 * c.z, s = c.x - .0894841775 * c.y - 1.291485548 * c.z; l=l*l*l; m=m*m*m; s=s*s*s; vec3 v = clamp(vec3(4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s),0.,1.); return mix(v*12.92,1.055*pow(v,vec3(1./2.4))-.055,step(.0031308,v)); }
+vec3 paint(float v, float u){ u = clamp(u, 0., 3.999); int n = int(u); vec3 t = mix(tone[n], tone[n + 1], smoothstep(0., 1., u - float(n))); float h = t.z * .01745329; vec2 ab = t.y * vec2(cos(h), sin(h)); if (n == 1) { float f = u - 1., p = tone[1].z * .01745329, q = tone[2].z * .01745329; ab = tone[1].y * (1. - smoothstep(.12, .6, f)) * vec2(cos(p), sin(p)) + tone[2].y * smoothstep(.4, .88, f) * vec2(cos(q), sin(q)); t.x += .15 * smoothstep(0., .5, f) * (1. - smoothstep(.5, 1., f)); } return vec3(mix(.965, t.x, v), mix(vec2(0), ab, v)); }
+void main() {
+  vec2 at = gl_FragCoord.xy / u_resolution - .5, ratio2 = vec2(u_resolution.x / u_resolution.y, 1.), away = (at - hand.xy) * ratio2;
+  at -= away / ratio2 * exp(-dot(away, away) * 9.) * .55 * hand.z; /* the metal gives way under the hand */
+
+  const float firstFrameOffset = 2.8;
+  float t = .3 * (u_time + firstFrameOffset);
+
+  vec2 uv;
+  if (u_isImage == false) {
+    uv = v_objectUV + .5;
+    uv.y = 1. - uv.y;
+  }
+
+  float cycleWidth = u_repetition;
+  float edge = 0.;
+  float contOffset = 1.;
+
+  vec2 rotatedUV = uv - vec2(.5);
+  float angle = (-u_angle + 70.) * PI / 180.;
+  float cosA = cos(angle);
+  float sinA = sin(angle);
+  rotatedUV = vec2(
+  rotatedUV.x * cosA - rotatedUV.y * sinA,
+  rotatedUV.x * sinA + rotatedUV.y * cosA
+  ) + vec2(.5);
+
+  // u_contour is applied in 2 separate ranges:
+  // - 0 to .4 sets the edge hardness, saturated above .4 (both branches below)
+  // - .5 to 1 warps the stripes direction along the edges, inactive below .5 (see u_contour range 2)
+  {
+    if (u_shape < 1.) {
+      // full-fill on canvas
+      vec2 borderUV = v_responsiveUV + .5;
+      float ratio = v_responsiveBoxGivenSize.x / v_responsiveBoxGivenSize.y;
+      vec2 mask = min(borderUV, 1. - borderUV);
+      vec2 pixel_thickness = min(250. / v_responsiveBoxGivenSize, vec2(.5));
+      float maskX = smoothstep(0.0, pixel_thickness.x, mask.x);
+      float maskY = smoothstep(0.0, pixel_thickness.y, mask.y);
+      maskX = pow(maskX, .25);
+      maskY = pow(maskY, .25);
+      edge = clamp(1. - maskX * maskY, 0., 1.);
+
+      uv = v_responsiveUV;
+      if (ratio > 1.) {
+        uv.y /= ratio;
+      } else {
+        uv.x *= ratio;
+      }
+      uv += .5;
+      uv.y = 1. - uv.y;
+
+      cycleWidth *= 2.;
+      contOffset = 1.5;
+
+    }
+
+    edge = mix(smoothstep(.9 - 2. * fwidth(edge), .9, edge), edge, smoothstep(0.0, 0.4, u_contour));
+
+  }
+
+  float opacity = 0.;
+  opacity = 1. - smoothstep(-.09, 0., gl_FragCoord.x / u_resolution.x - 1.) * (1. - colour);
+
+  float diagBLtoTR = rotatedUV.x - rotatedUV.y;
+  float diagTLtoBR = rotatedUV.x + rotatedUV.y;
+
+  vec3 color = vec3(0.);
+  vec3 color1 = vec3(.98, 0.98, 1.);
+  vec3 color2 = vec3(.1, .1, .1 + .1 * smoothstep(.7, 1.3, diagTLtoBR));
+
+  vec2 grad_uv = uv - .5;
+
+  float dist = length(grad_uv + vec2(0., .2 * diagBLtoTR));
+  grad_uv = rotate(grad_uv, (.25 - .2 * diagBLtoTR) * PI);
+  float direction = grad_uv.x;
+
+  float bump = pow(1.8 * dist, 1.2);
+  bump = 1. - bump;
+  bump *= pow(uv.y, .3);
+
+  float thin_strip_1_ratio = .12 / cycleWidth * (1. - .4 * bump);
+  float thin_strip_2_ratio = .07 / cycleWidth * (1. + .4 * bump);
+  float wide_strip_ratio = (1. - thin_strip_1_ratio - thin_strip_2_ratio);
+
+  float thin_strip_1_width = cycleWidth * thin_strip_1_ratio;
+  float thin_strip_2_width = cycleWidth * thin_strip_2_ratio;
+
+  float noise = snoise(uv - t);
+
+  edge += (1. - edge) * u_distortion * noise;
+
+  direction += diagBLtoTR;
+  direction -= 2. * noise * diagBLtoTR * (smoothstep(0., 1., edge) * (1.0 - smoothstep(0., 1., edge)));
+  // u_contour range 2
+  direction *= mix(1., 1. - edge, smoothstep(.5, 1., u_contour));
+  direction -= 1.7 * edge * smoothstep(.5, 1., u_contour);
+  direction += .2 * pow(u_contour, 4.) * (1.0 - smoothstep(0., 1., edge));
+
+  bump *= clamp(pow(uv.y, .1), .3, 1.);
+  direction *= (.1 + (1.1 - edge) * bump);
+
+  direction *= (.4 + .6 * (1.0 - smoothstep(.5, 1., edge)));
+  direction += .18 * (smoothstep(.1, .2, uv.y) * (1.0 - smoothstep(.2, .4, uv.y)));
+  direction += .03 * (smoothstep(.1, .2, 1. - uv.y) * (1.0 - smoothstep(.2, .4, 1. - uv.y)));
+
+  direction *= (.5 + .5 * pow(uv.y, 2.));
+  direction *= cycleWidth;
+  direction -= t - (lamp - .5) * 1.1; /* and slides with it */
+
+  float colorDispersion = (1. - bump);
+  colorDispersion = clamp(colorDispersion, 0., 1.);
+  float dispersionRed = colorDispersion;
+  dispersionRed += .03 * bump * noise;
+  dispersionRed += 5. * (smoothstep(-.1, .2, uv.y) * (1.0 - smoothstep(.1, .5, uv.y))) * (smoothstep(.4, .6, bump) * (1.0 - smoothstep(.4, 1., bump)));
+  dispersionRed -= diagBLtoTR;
+
+  float dispersionBlue = colorDispersion;
+  dispersionBlue *= 1.3;
+  dispersionBlue += (smoothstep(0., .4, uv.y) * (1.0 - smoothstep(.1, .8, uv.y))) * (smoothstep(.4, .6, bump) * (1.0 - smoothstep(.4, .8, bump)));
+  dispersionBlue -= .2 * edge;
+
+  dispersionRed *= (u_shiftRed / 20.);
+  dispersionBlue *= (u_shiftBlue / 20.);
+
+  float blur = 0.;
+  float rExtraBlur = 0.;
+  float gExtraBlur = 0.;
+  blur = u_softness / 15.;
+
+  vec3 w = vec3(thin_strip_1_width, thin_strip_2_width, wide_strip_ratio);
+  w[1] -= .02 * smoothstep(.0, 1., edge + bump);
+  float stripe_r = fract(direction + dispersionRed);
+  float r = getColorChanges(color1.r, color2.r, stripe_r, w, blur + fwidth(stripe_r) + rExtraBlur, bump, u_colorTint.r);
+  float stripe_g = fract(direction);
+  float g = getColorChanges(color1.g, color2.g, stripe_g, w, blur + fwidth(stripe_g) + gExtraBlur, bump, u_colorTint.g);
+  float stripe_b = fract(direction - dispersionBlue);
+  float b = getColorChanges(color1.b, color2.b, stripe_b, w, blur + fwidth(stripe_b), bump, u_colorTint.b);
+
+  color = vec3(r, g, b);
+  color *= opacity;
+
+  vec3 bgColor = u_colorBack.rgb * u_colorBack.a;
+  color = color + bgColor * (1. - opacity);
+  opacity = opacity + u_colorBack.a * (1. - opacity);
+
+  
+  color += 1. / 256. * (fract(sin(dot(.014 * gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453123) - .5);
+
+  if (colour > 0.) { /* the ground of flowing colour, seen in metal: light where the metal is light, deep where it is dark */
+    float g = dot(color, vec3(.3, .55, .15)); vec2 q = at * ratio2;
+    float u = lamp * 4. + sin(q.x * 1.5 + 1.1 * sin(q.y * 1.7 + t * .8) - t) * .62 + sin(q.y * 2.1 - .9 * sin(q.x * 1.3 - t * .6)) * .48;
+    vec3 c = paint(mix(1., .34, g), u); c.x *= mix(.72, 1., smoothstep(0., .75, g)); c = mix(c, paint(.62, lamp * 4.), smoothstep(-.12, 0., gl_FragCoord.x / u_resolution.x - 1.));
+    color = ofLab(c) + (color - g) * .4 * smoothstep(0., -.12, gl_FragCoord.x / u_resolution.x - 1.); }
+  color = pow(max(color * top, 0.), vec3(mix(3.4, 1., warm))) * smoothstep(0., .35, warm); /* it goes out from the dark side, the lights last */
+  fragColor = vec4(color, 1.);
+}
+`, sets: {
+  silver: { back: [.667, .667, .675], tint: [1, 1, 1, 1], soft: .05, rep: 1.5, red: .3, blue: .3, dist: .1, cont: .4, angle: 90, colour: 0, top: .92 },
+  noir: { back: [0, 0, 0], tint: [.5, .5, .5, 1], soft: .1, rep: 1.5, red: .2, blue: .2, dist: .1, cont: .4, angle: 90, colour: 0, top: .7 },
+  colour: { back: [.667, .667, .675], tint: [1, 1, 1, 1], soft: .12, rep: 1.5, red: .3, blue: .3, dist: .1, cont: .4, angle: 90, colour: 1, top: 1 } } };

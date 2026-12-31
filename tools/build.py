@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
-VERSION = "20261231t1"  # bump to bust caches of css/js
+VERSION = "20261231u4"  # bump to bust caches of css/js
 COVER = {"stillora": "stillora-silver"}   # pictures are kept 30 days by browsers: a changed cover gets a new name
 # the sound toggle: a speaker; off = a small cross, on = three bars as waves (css animates them)
 SOUND_ICON = ('<svg class="spk" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">'
@@ -387,7 +387,7 @@ def ai(c, P):
 
 ROOMS = f'<link rel="stylesheet" href="/assets/rooms.css?v={VERSION}">\n<script src="/assets/rooms.js?v={VERSION}" defer></script>\n'   # services, studio and AI
 PLATE = f'<script src="/assets/plate.js?v={VERSION}" defer></script>\n'
-DEEP = f'<script src="/assets/deep.js?v={VERSION}" defer></script>\n'   # before rooms.js: it takes the canvas first
+DEEP = f'<script src="/assets/liquid.js?v={VERSION}" defer></script>\n<script src="/assets/deep.js?v={VERSION}" defer></script>\n'   # before rooms.js: it takes the canvas first
 HANDS = f'<script src="/assets/hands.js?v={VERSION}" defer></script>\n'
 # what each discipline is shown with: the disc's face, and the work it comes from (no page of its own: only the name)
 FACES = {
