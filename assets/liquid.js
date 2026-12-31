@@ -17,7 +17,7 @@ uniform float u_contour;
 uniform float u_angle;
 
 uniform float u_shape, u_scale, slide, many, both, press;
-uniform sampler2D u_image, field, slope; uniform float pull, inner, lit; vec4 FC; /* where we look: the place itself, or, while the light is drawn into the words and forms, a place further out */
+uniform sampler2D u_image, field, slope; uniform float pull, inner, lit, ebb; vec4 FC; /* where we look: the place itself, or, while the light is drawn into the words and forms, a place further out */
 uniform float warm, lamp, colour, top; uniform vec3 hand, tone[5]; /* hand: where it is, and how strongly it presses */
 #define u_isImage false
 #define v_responsiveBoxGivenSize u_resolution
@@ -377,9 +377,9 @@ void main() {
     /* within a form the light is not faded over: it runs through it like water, and where it has passed the inverse colour has turned into the colour itself, in the same place */
     vec2 pt = gl_FragCoord.xy / u_resolution.y; float run = .5 + .5 * sin(pt.x * 3.4 + 1.1 * sin(pt.y * 4.2 + u_time * .5) + u_time * .35), t0 = .3 + .36 * mix(run, 1. - pt.y, .45), into = smoothstep(.1, .38, fd.z);
     if (inner < .5) { /* the ground: what is far from words and forms goes first, what is close is drawn together, glows once more and is gone */
-      float at = mix(fd.w, fd.x, .45) * .62 + sway, k = 1. - smoothstep(at, at + .55, go * 1.9); k = mix(k, 1. - smoothstep(t0 - .09, t0 + .03, go), into); color = pow(max(color, 0.), vec3(mix(2.6, 1., k))) * k * (1. + 1.4 * go * (1. - go) * fd.x); }
-    else { /* the same light within them. Where it is dark, forms fall back to a dim grey and words stay nearly white, so that they can always be read; with no light about, all is white */
-      float l = max(color.r, max(color.g, color.b)), m = mix(smoothstep(.46, .97, go + sway * .6), smoothstep(t0 - .02, t0 + .13, go), into) /* only once the ground has let go of the form: the inverse colour and the colour itself, one over the other, would turn to mud */; vec3 base = mix(mix(vec3(.64, .68, .78), mix(vec3(.03, .045, .16), vec3(.09, .2, .62), pow(.5 + .5 * sin(FC.x / u_resolution.y * 3.1 - u_time * .8 + 1.4 * sin(FC.y / u_resolution.y * 3.6 + u_time * .55)), 1.6)), smoothstep(.1, .5, fd.z)), vec3(.84, .86, .92), smoothstep(.0, .5, fd.y)); base = mix(base, vec3(1), (1. - lit) * (1. - smoothstep(.1, .5, fd.z))); vec3 c = color * 1.15 + base * (1. - clamp(l, 0., 1.)); c = mix(c, vec3(1), .62 * smoothstep(.7, 1., fd.y) * lit); color = pow(clamp(c, .004, 1.), vec3(m)); /* from white through its own colour, never through grey */ } }
+      float near = mix(fd.w, fd.x, .6) * (1. - .45 * fd.y) /* forms hold it longer than words: it goes to them */, at = near * .72 + sway, k = 1. - smoothstep(at, at + .55, go * 1.9); k = mix(k, 1. - smoothstep(t0 - .09, t0 + .03, go), into); color = mix(color, vec3(.06, .2, .95) * max(color.r, max(color.g, color.b)), .92 * smoothstep(1., .45, k)); /* it cools to blue as it goes; yellow going dark would be olive */ color = pow(max(color, 0.), vec3(mix(2., 1., k))) * k * (1. + 1.4 * go * (1. - go) * fd.x); }
+    else { /* the same light within them. They are white and stay white: only the light that was drawn in colours them, where it lies */
+      float l = max(color.r, max(color.g, color.b)), m = mix(smoothstep(.36, .74, go + sway * .5), smoothstep(t0 - .02, t0 + .13, go), into) /* only once the ground has let go of the form: the inverse colour and the colour itself, one over the other, would turn to mud */; vec3 c = color * 1.1 + 1. - smoothstep(0., .92, l); c = mix(c, vec3(1), .62 * smoothstep(.7, 1., fd.y) * lit); /* and once within it runs through one time, settles, and is the white of the form: it does not go round and round */ float t1 = .22 * mix(run, 1. - fd.x, .5); m *= 1. - smoothstep(t1, t1 + .74, ebb); /* words and forms in one breath */ color = pow(clamp(c, .004, 1.), vec3(m)); /* from white through its own colour, never through grey */ } }
   fragColor = vec4(color, 1.);
 }
 `, sets: {
