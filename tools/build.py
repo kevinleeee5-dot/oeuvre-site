@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
-VERSION = "20261231zi"  # bump to bust caches of css/js
+VERSION = "20270101f"  # bump to bust caches of css/js
 COVER = {"stillora": "stillora-silver"}   # pictures are kept 30 days by browsers: a changed cover gets a new name
 # the sound toggle: a speaker; off = a small cross, on = three bars as waves (css animates them)
 SOUND_ICON = ('<svg class="spk" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">'
@@ -29,9 +29,9 @@ SOUND_ICON = ('<svg class="spk" viewBox="0 0 20 20" width="20" height="20" aria-
 
 # Latin: Inter Tight + Geist Mono. Chinese pages add Noto Sans SC (思源黑体): 900 for menus and titles, 300 for the rest,
 # with Inter Tight's heavy weights so Latin words in those titles match
-FONTS = "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&amp;family=Geist+Mono:wght@300;400&amp;display=swap"
-FONTS_ZH = ("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;800;900&amp;family=Geist+Mono:wght@300;400"
-            "&amp;family=Noto+Sans+SC:wght@300;900&amp;display=swap")
+FONTS = "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..600&amp;family=Geist+Mono:wght@300;400&amp;display=swap"
+FONTS_ZH = ("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..900&amp;family=Geist+Mono:wght@300;400"
+            "&amp;family=Noto+Sans+SC:wght@300;500;900&amp;display=swap")
 
 
 def clarity(s):
@@ -393,8 +393,8 @@ HANDS = f'<script src="/assets/hands.js?v={VERSION}" defer></script>\n'
 FACES = {
     "brand": ('<img src="/assets/work/m/disc-stillora-silver-1400.webp" alt="" fetchpriority="high">', "", ("Stillora", "/work/stillora/")),
     "product": ('<img src="/assets/work/m/disc-beicare-1400.webp" alt="">', "", ("BeiCare", "/work/beicare/")),
-    "web": ('<img src="/assets/work/m/disc-flower-1400.webp" alt="">', "", ("stillora.co.nz", "https://stillora.co.nz/")),
-    "motion": ('<video muted loop playsinline preload="none" poster="/assets/work/stillora/m/so-sea.webp" data-src="/assets/work/stillora/m/so-sea.mp4" tabindex="-1"></video>', "", ("Stillora", "/work/stillora/")),
+    "web": ('<img src="/assets/work/m/disc-floral-1400.webp" alt="">', "", ("stillora.co.nz", "https://stillora.co.nz/")),
+    "motion": (f'<div class="shore" data-fly="/assets/work/stillora/fly.js?v={VERSION}"><img class="round" src="/assets/work/stillora/m/so-sea-round.webp" alt="" loading="lazy"><img class="still" src="/assets/work/stillora/m/so-21.webp" alt=""><video muted loop playsinline preload="none" data-poster="/assets/work/stillora/m/so-sea.webp" data-src="/assets/work/stillora/m/so-sea.mp4" tabindex="-1"></video></div>', "", ("Stillora", "/work/stillora/")),
     "photography": ("", "", None),
     "ai": ('<img src="/assets/work/m/disc-ai-1400.webp" alt="">', "", ("BeiCare", "/work/beicare/")),
     "skincare": ('<img src="/assets/img/brand-workshop/tray.jpg" alt="">', "", None),

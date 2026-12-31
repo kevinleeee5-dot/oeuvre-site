@@ -947,6 +947,29 @@
   /* ================= words that can be pressed ================= */
   const NOT_WORDS = ".skip,.disc,.word-hit,.snd-btn,.lang-menu a,.word", wordOf = el => { const a = el && el.closest && el.closest("a,button,summary"); return a && !a.matches(NOT_WORDS) && !a.querySelector("img,video,canvas") && a.textContent.trim() ? a : null; };
 
+  /* a word under the hand draws together. Every gap between two letters is measured in the letters themselves (their ink, at the weight they will have) and closed by half or a little more; none gets narrower than a hair that can still be seen, and one that would be is opened to it, so no two letters ever touch. Thin words gain weight (site.css) */
+  const INK = new Map(), pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true }), IS = 100;
+  const inkOf = (ch, font) => { const k = font + ch; if (INK.has(k)) return INK.get(k); const c = pen.canvas; if (c.width !== 260) { c.width = 260; c.height = 200; } pen.font = font; pen.clearRect(0, 0, 260, 200); pen.fillText(ch, 60, 130); const d = pen.getImageData(0, 0, 260, 200).data, r = []; for (let y = 0; y < 200; y++) { let a = 1e4, z = -1e4; for (let x = 0; x < 260; x++) if (d[(y * 260 + x) * 4 + 3] > 80) { if (a > x) a = x; z = x; } r.push([a - 60, z - 59]); } INK.set(k, r); return r; };
+  const gapOf = (a, b, font) => { const A = inkOf(a, font), B = inkOf(b, font); pen.font = font; const w = pen.measureText(a).width; let g = 1e4; for (let y = 3; y < 197; y++) if (A[y][1] > -1e3) for (let q = -3; q <= 3; q++) { const o = B[y + q][0]; if (o < 1e3) g = Math.min(g, w + o - A[y][1]); } return g / IS; };
+  const split = new Map(), KEEP = ".mini a, .after button, .langs summary, .shut, .seen > span:first-child";
+  const undo = a => { const o = split.get(a); if (!o) return; split.delete(a); a.classList.remove("near"); for (const [box, node] of o.nodes) if (box.isConnected) box.replaceWith(node); for (const e of o.held) e.style.width = e.style.display = e.style.whiteSpace = ""; };
+  const letters = a => {
+    const had = split.get(a); if (had) { if (had.text === a.textContent) return; undo(a); }
+    const walk = document.createTreeWalker(a, NodeFilter.SHOW_TEXT), nodes = []; while (walk.nextNode()) { const n = walk.currentNode; if (n.data.trim() && !n.parentElement.closest(".arr, svg, [hidden]")) nodes.push(n); } if (!nodes.length) return;
+    const held = [a, ...a.querySelectorAll("span")].filter(e => e.matches(KEEP) && e.getClientRects().length === 1), wide = held.map(e => e.getBoundingClientRect().width), all = [], boxes = [];
+    for (const n of nodes) { const c = getComputedStyle(n.parentElement), size = parseFloat(c.fontSize), w0 = +c.fontWeight, was = `${w0} ${IS}px ${c.fontFamily}`, font = `${w0 < 450 ? 500 : w0} ${IS}px ${c.fontFamily}`, base = (parseFloat(c.letterSpacing) || 0) / size, up = c.textTransform === "uppercase", box = document.createElement("span"); box.className = "lt";
+      /* a line that is broken now stays broken there: a narrower line must not pull a word up */
+      const R = document.createRange(); let top = null; [...n.data.replace(/\s+/g, " ")].forEach((ch, i, s) => { if (s.length === n.data.length && ch !== " ") { R.setStart(n, i); R.setEnd(n, i + 1); const y = R.getBoundingClientRect(); if (top !== null && y.top - top > size * .5) box.append(document.createElement("br")); top = y.top; } const e = document.createElement("span"); e.textContent = ch; box.append(e); all.push({ e, ch: up ? ch.toUpperCase() : ch, size, was, font, base }); }); boxes.push([box, n]); }
+    all.forEach((o, i) => { const t = all[i + 1]; let rest = o.base, to = o.base; if (t && t.font === o.font) { const wid = (s, f) => { pen.font = f; return pen.measureText(s).width / IS; }, kern = f => wid(o.ch + t.ch, f) - wid(o.ch, f) - wid(t.ch, f); rest += kern(o.was);
+        if (o.ch === " " || t.ch === " ") to = rest - .02; else { const g = gapOf(o.ch, t.ch, o.font), k = o.base + kern(o.font), now = g + k, floor = o.size < 30 ? .42 / o.size : .03; to = k - (g > 10 ? .03 : Math.min(.07, now - Math.max(floor, now * (o.size < 30 ? .42 : .6)))); } }
+      o.e.style.setProperty("--rest", rest.toFixed(4) + "em"); o.e.style.setProperty("--near", to.toFixed(4) + "em"); });
+    held.forEach((e, i) => { if (getComputedStyle(e).display === "inline") e.style.display = "inline-block"; e.style.width = wide[i].toFixed(2) + "px"; e.style.whiteSpace = "nowrap"; }); for (const [box, n] of boxes) n.replaceWith(box); split.set(a, { nodes: boxes, held, text: a.textContent }); };
+  const nearer = (a, on) => { if (!a || a.matches(".mark")) return; /* the name is as close as it can be */ if (on) { letters(a); void a.offsetWidth; } a.classList.toggle("near", on); };
+  document.addEventListener("pointerover", e => { const a = e.pointerType !== "touch" && wordOf(e.target); if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) nearer(a, true); });
+  document.addEventListener("pointerout", e => { const a = e.pointerType !== "touch" && wordOf(e.target); if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) nearer(a, false); });
+  document.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) nearer(wordOf(e.target), true); }); document.addEventListener("focusout", e => { if (!e.target.matches(":hover")) nearer(wordOf(e.target), false); });
+  addEventListener("resize", () => [...split.keys()].forEach(undo)); if (document.fonts) document.fonts.addEventListener("loadingdone", () => { INK.clear(); });
+
   /* ================= the O cursor ================= */
   // a thin white ring replaces the pointer on mouse devices (touch is unchanged). Over the figure's iframe the page gets no
   // pointer events, so the figure posts {type:'oeuvre-cursor', x, y, inside, hover, down} and the ring follows from there

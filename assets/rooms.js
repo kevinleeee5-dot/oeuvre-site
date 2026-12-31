@@ -17,18 +17,27 @@
   addEventListener("scroll", dim, { passive: true }); addEventListener("resize", dim); dim();
 
   if (wheel) {
-    const F = $$(".f", wheel), film = $("video", wheel), n = F.length; let p = null, spin = 0, last = 0, was = "";
+    const F = $$(".f", wheel), film = $("video", wheel), shore = $(".shore", wheel), n = F.length; let p = null, spin = 0, last = 0, was = "";
     /* a picture opens only once it is here; until then the one before it stays. A lost one is asked for again */
     const here = F.map(f => !$("img, video", f)), got = i => { here[i] = true; was = ""; };
-    F.forEach((f, i) => { const e = $("img, video", f); if (!e) return; const src = e.poster || e.src, get = n => { const m = !n && !e.poster ? e : new Image(); if (m !== e) m.src = src + (n ? "?" + n : ""); m.decode().then(() => { if (n) { if (e.poster) e.poster = m.src; else e.src = m.src; } got(i); }).catch(() => { if (n < 3) setTimeout(get, 900 * (n + 1), n + 1); }); }; get(0); });
-    const frame = t => { requestAnimationFrame(frame); const dt = Math.min(50, t - last); last = t; if (!seen) return;
+    F.forEach((f, i) => { const e = $("img:not(.round), video", f); if (!e) return; const src = e.poster || e.src, get = n => { const m = !n && !e.poster ? e : new Image(); if (m !== e) m.src = src + (n ? "?" + n : ""); m.decode().then(() => { if (n) { if (e.poster) e.poster = m.src; else e.src = m.src; } got(i); }).catch(() => { if (n < 3) setTimeout(get, 900 * (n + 1), n + 1); }); }; get(0); });
+    /* the sea. The picture is 1920 x 1080, the handpan in it at 1320, 264 round; it stands just inside the right edge of the screen, with room for the butterflies beside it */
+    let flies = null, told = null, asked = false, ox = 0, oy = 0, unit = 1; const kv = { tall: false, moving: false, listen(f) { told = f; }, cam: () => ({ s: unit, x: ox, y: oy }) };
+    /* on a wide screen the disc is cut by the screen above and below: there the picture may be smaller, with more air for the butterflies */
+    const lay = () => { if (!shore) return; const d = wheel.offsetWidth, k = W > 760 ? .86 : 1; unit = d / 1080 * k; oy = d * (1 - k) * .54; ox = Math.min(0, W - wheel.offsetLeft - (1320 + (k < 1 ? 372 : 304)) * unit); for (const [n, v] of [["--ox", ox], ["--oy", oy], ["--u", unit]]) shore.style.setProperty(n, v.toFixed(4)); if (told) told("size"); }; lay(); addEventListener("resize", lay);
+    const bring = () => { if (asked || calm || !shore) return; asked = true; const sea = new Image(), s = document.createElement("script"); sea.src = film.dataset.poster;
+      s.onload = async () => { try { flies = window.Flies(shore, kv); await Promise.all([sea.decode(), flies.ready]); film.poster = sea.src; lay(); shore.classList.add("live"); was = ""; } catch { flies = null; /* the still picture has them too */ } }; s.src = shore.dataset.fly; document.head.append(s); };
+    const live = on => { if (flies && shore.classList.contains("live") && flies.on !== on) { flies.on = on; on ? flies.play() : flies.pause(); } };
+    for (const n of ["touchstart", "touchmove"]) addEventListener(n, e => { if (flies && flies.on) flies.at(e.touches[0].clientX, e.touches[0].clientY, n === "touchstart"); }, { passive: true }); for (const n of ["touchend", "touchcancel"]) addEventListener(n, () => { if (flies) setTimeout(flies.off, 420); }, { passive: true });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) live(false); else was = ""; });
+    const frame = t => { requestAnimationFrame(frame); const dt = Math.min(50, t - last); last = t; if (!seen) return live(false);
       const to = place()[0]; p = p === null || calm ? to : p + (to - p) * (1 - Math.exp(-dt * .009)); if (Math.abs(to - p) < .0004) p = to; if (!calm) spin += dt * .012;
       const key = p.toFixed(4); if (key === was && !(p > n - 2 && p < n)) return; was = key;
       /* the opening is the first disc seen from very near; it draws back as the first discipline arrives */
       const near = so(cl(1 - p)) * (W > 760 ? 1 : .45); wheel.style.transform = `translate3d(${(near * W * .115).toFixed(1)}px,${(near * H * .08).toFixed(1)}px,0) scale(${(1 + near * .5).toFixed(4)})`;
       F.forEach((f, i) => { const k = Math.max(0, p - 1), o = !here[i] ? 0 : i ? cl((k - i + 1 - .12) / .76) : 1, gone = i < n - 1 && k - i >= .9 && here[i + 1]; f.style.visibility = o > 0 && !gone ? "visible" : "hidden"; if (o <= 0 || gone) return;
         f.style.clipPath = o < 1 ? `circle(${(so(o) * 50.2).toFixed(2)}% at 50% 50%)` : "none"; const c = f.firstElementChild; if (c) c.style.transform = `rotate(${((i - (i ? k : p - 1)) * 64 + (f.dataset.spin ? spin : 0)).toFixed(2)}deg)`; });
-      if (film) { if (p > 2.4 && !film.src && !calm) { film.preload = "auto"; film.src = film.dataset.src; } const on = p > 4 - .9 && p < 4.95; if (on && film.paused && !calm) { if (!film.src) film.src = film.dataset.src; film.play().catch(() => {}); } else if (!on && !film.paused) film.pause(); } };
+      if (film) { if (p > 2.2) bring(); live(p > 3.15 && p < 4.95); if (p > 2.4 && !film.src && !calm) { film.preload = "auto"; film.src = film.dataset.src; } const on = p > 4 - .9 && p < 4.95; if (on && film.paused && !calm) { if (!film.src) film.src = film.dataset.src; film.play().catch(() => {}); } else if (!on && !film.paused) film.pause(); } };
     requestAnimationFrame(frame);
   }
 
