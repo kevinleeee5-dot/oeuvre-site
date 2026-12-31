@@ -147,7 +147,8 @@ void main() {
   }
 
   float opacity = 0.;
-  opacity = 1. - smoothstep(-.09, 0., gl_FragCoord.x / u_resolution.x - 1.) * (1. - colour);
+  if (u_contour <= 0.) edge = 0.; /* no frame round the window */
+  opacity = 1. - smoothstep(u_contour > 0. ? -.09 : -.24, 0., gl_FragCoord.x / u_resolution.x - 1.) * (1. - colour);
 
   float diagBLtoTR = rotatedUV.x - rotatedUV.y;
   float diagTLtoBR = rotatedUV.x + rotatedUV.y;
@@ -234,6 +235,7 @@ void main() {
   
   color += 1. / 256. * (fract(sin(dot(.014 * gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453123) - .5);
 
+  if (u_contour <= 0.) color = mix(color, vec3(dot(color, vec3(.3, .55, .15))), .85); /* plain silver, no violet in the dark */
   if (colour > 0.) { /* the ground of flowing colour, seen in metal: light where the metal is light, deep where it is dark */
     float g = dot(color, vec3(.3, .55, .15)); vec2 q = at * ratio2;
     float u = lamp * 4. + sin(q.x * 1.5 + 1.1 * sin(q.y * 1.7 + t * .8) - t) * .62 + sin(q.y * 2.1 - .9 * sin(q.x * 1.3 - t * .6)) * .48;
@@ -244,5 +246,6 @@ void main() {
 }
 `, sets: {
   silver: { back: [.667, .667, .675], tint: [1, 1, 1, 1], soft: .05, rep: 1.5, red: .3, blue: .3, dist: .1, cont: .4, angle: 90, colour: 0, top: .92 },
-  noir: { back: [0, 0, 0], tint: [.5, .5, .5, 1], soft: .1, rep: 1.5, red: .2, blue: .2, dist: .1, cont: .4, angle: 90, colour: 0, top: .7 },
+  noir: { back: [0, 0, 0], tint: [.38, .38, .38, 1], soft: 1, rep: .75, red: 0, blue: 0, dist: 0, cont: 0, angle: 90, colour: 0, top: .84 },
+  paper: { back: [0, 0, 0], tint: [.38, .38, .38, 1], soft: .45, rep: .75, red: 0, blue: 0, dist: 0, cont: 0, angle: 90, colour: 0, top: .84 },
   colour: { back: [.667, .667, .675], tint: [1, 1, 1, 1], soft: .12, rep: 1.5, red: .3, blue: .3, dist: .1, cont: .4, angle: 90, colour: 1, top: 1 } } };
