@@ -173,6 +173,7 @@ def page(c, *, path, page_id, section, title, description, body, crumbs=(), extr
 <title>{esc(full_title)}</title>
 <meta name="description" content="{esc(description)}">
 <meta name="google-site-verification" content="HdM9d1ZrdcDQDWXiHn4fNgn0pB8N0wssrnslsydQ_Ps">
+<meta name="msvalidate.01" content="D5CFA2035A028D127F41CD17BF8670DD">
 {'<meta name="robots" content="noindex">' if lost else '<meta name="robots" content="max-image-preview:large">' + chr(10) + f'<link rel="canonical" href="{esc(canonical)}">'}
 {alt_links}
 <meta property="og:type" content="website">
