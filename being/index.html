@@ -1825,7 +1825,7 @@
   var SYNTH = window.speechSynthesis || null, UTTER = window.SpeechSynthesisUtterance || null, VOICE = null, primed = false;
   var SP = null, speakIdx = 0, speakNext = 0, MT = [0, 0, 0];
   var SPEAK_LINES = ["i am made of borrowed movements and weather of my own.", "every few seconds i become someone slightly different. it doesn't hurt.",
-    "oeuvre is a small studio in auckland. we make things that pay attention.", "none of these faces belongs to anyone. i only borrow them for a while."];
+    "oeuvre is a studio in auckland. we make things that pay attention.", "none of these faces belongs to anyone. i only borrow them for a while."];
   var VOICE_ZH = null;
   function loadVoices() { try { var l = SYNTH.getVoices(); VOICE = pickVoice(l); VOICE_ZH = pickZhVoice(l); } catch (e) {} }
   if (SYNTH) { loadVoices(); try { SYNTH.addEventListener("voiceschanged", loadVoices); } catch (e) { try { SYNTH.onvoiceschanged = loadVoices; } catch (e2) {} } }
